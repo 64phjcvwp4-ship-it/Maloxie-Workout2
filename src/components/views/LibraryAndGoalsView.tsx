@@ -8,7 +8,7 @@ import {
   Target01Icon,
 } from '@hugeicons/core-free-icons';
 import { useMaloxie } from '../../context/MaloxieContext';
-import { MaloxieButton } from '../ui/MaloxieButton';
+import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
 import { MUSCLE_GROUPS } from '../../data/presets';
 import { fromKg, toKg } from '../../utils/units';
 import type {
@@ -302,13 +302,15 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                             Mark Hit
                           </MaloxieButton>
                         )}
-                        <button
-                          type="button"
+                        <MaloxieIconButton
+                          variant="subtle"
+                          aria-label="Delete goal"
+                          title="Delete goal"
                           onClick={() => deleteGoal(g.id)}
-                          className="p-1.5 text-zinc-500 hover:text-red-400 cursor-pointer"
+                          className="hover:!text-red-400"
                         >
                           <HugeiconsIcon icon={Delete02Icon} size={15} />
-                        </button>
+                        </MaloxieIconButton>
                       </div>
                     </div>
                     <div className="space-y-1.5">
@@ -326,7 +328,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                           className={`h-full rounded-full transition-all ${
                             g.status === 'achieved'
                               ? 'bg-emerald-400'
-                              : 'bg-gradient-to-r from-[#E89B3C] to-[#F4C77B]'
+                              : 'bg-gradient-to-r from-[#E89B3C] to-[#F4B86A]'
                           }`}
                         />
                       </div>
@@ -386,8 +388,9 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-medium text-zinc-400">Exercises</p>
-                <button
-                  type="button"
+                <MaloxieButton
+                  variant="secondary"
+                  size="xs"
                   onClick={() =>
                     setTplExercises((prev) => [
                       ...prev,
@@ -400,11 +403,10 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                       },
                     ])
                   }
-                  className="text-xs text-[#F4B86A] hover:text-white flex items-center gap-1 cursor-pointer"
                 >
                   <HugeiconsIcon icon={Add01Icon} size={13} />
                   Add Movement
-                </button>
+                </MaloxieButton>
               </div>
               {tplExercises.map((te, idx) => (
                 <div key={idx} className="grid grid-cols-12 gap-2 items-center">
@@ -458,15 +460,17 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                     className="col-span-3 maloxie-input px-2 py-1.5 text-xs font-mono"
                     title="Reps"
                   />
-                  <button
-                    type="button"
+                  <MaloxieIconButton
+                    variant="subtle"
+                    aria-label="Remove movement"
+                    title="Remove movement"
                     onClick={() =>
                       setTplExercises((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="col-span-1 text-zinc-500 hover:text-red-400 cursor-pointer"
+                    className="col-span-1 !w-7 !h-7 hover:!text-red-400"
                   >
                     ×
-                  </button>
+                  </MaloxieIconButton>
                 </div>
               ))}
             </div>
@@ -497,13 +501,15 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                         {tpl.name}
                       </h3>
                     </div>
-                    <button
-                      type="button"
+                    <MaloxieIconButton
+                      variant="subtle"
+                      aria-label="Delete template"
+                      title="Delete template"
                       onClick={() => deleteTemplate(tpl.id)}
-                      className="text-zinc-500 hover:text-red-400 cursor-pointer"
+                      className="hover:!text-red-400"
                     >
                       <HugeiconsIcon icon={Delete02Icon} size={15} />
-                    </button>
+                    </MaloxieIconButton>
                   </div>
                   {tpl.description && (
                     <p className="text-xs text-zinc-400">{tpl.description}</p>
@@ -597,18 +603,14 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-1.5">
               {(['All', ...MUSCLE_GROUPS] as const).map((mg) => (
-                <button
+                <MaloxieButton
                   key={mg}
-                  type="button"
+                  variant={exFilterMuscle === mg ? 'primary' : 'subtle'}
+                  size="xs"
                   onClick={() => setExFilterMuscle(mg)}
-                  className={`px-3 py-1.5 rounded-xl text-xs cursor-pointer transition-colors ${
-                    exFilterMuscle === mg
-                      ? 'bg-[#E89B3C] text-[#09090B] font-semibold'
-                      : 'bg-white/[0.04] text-zinc-400 hover:text-white border border-white/[0.06]'
-                  }`}
                 >
                   {mg}
-                </button>
+                </MaloxieButton>
               ))}
             </div>
             <input
@@ -634,14 +636,15 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                     </p>
                   </div>
                   {ex.isCustom && (
-                    <button
-                      type="button"
-                      onClick={() => deleteExercise(ex.id)}
-                      className="text-zinc-500 hover:text-red-400 cursor-pointer"
+                    <MaloxieIconButton
+                      variant="subtle"
+                      aria-label="Delete custom exercise"
                       title="Delete custom exercise"
+                      onClick={() => deleteExercise(ex.id)}
+                      className="hover:!text-red-400"
                     >
                       <HugeiconsIcon icon={Delete02Icon} size={14} />
-                    </button>
+                    </MaloxieIconButton>
                   )}
                 </div>
                 {ex.cues && <p className="text-xs text-zinc-400 leading-relaxed">{ex.cues}</p>}

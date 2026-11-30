@@ -64,7 +64,7 @@ const SIZE_CLASSES: Record<MaloxieButtonSize, string> = {
 };
 
 const VARIANT_TEXT_CLASSES: Record<MaloxieButtonVariant, string> = {
-  primary: '!text-white',
+  primary: '!text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.55)]',
   secondary: '!text-[#F5F5F7]',
   subtle: '!text-zinc-300 hover:!text-white',
 };
@@ -108,7 +108,7 @@ export const MaloxieIconButton = forwardRef<HTMLButtonElement, MaloxieIconButton
         ref={ref}
         {...material}
         {...props}
-        className={`!w-[2.125rem] !h-[2.125rem] !min-h-0 text-zinc-300 hover:text-white ${className}`.trim()}
+        className={`!w-[2rem] !h-[2rem] !min-h-0 !text-zinc-400 hover:!text-white ${className}`.trim()}
       />
     );
   },

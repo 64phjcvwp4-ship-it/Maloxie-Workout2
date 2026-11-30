@@ -16,7 +16,7 @@ import { MagicBento, MagicBentoCard } from '../ui/MagicBento';
 import InfiniteSpiral from '../InfiniteSpiral';
 import GradualBlur from '../GradualBlur';
 import Strands from '../Strands';
-import { GlassSlabLogo } from '../glass-slab-logo';
+import MetallicPaint from '../MetallicPaint';
 import AnimatedContent from '../AnimatedContent';
 import { MaloxieButton } from '../ui/MaloxieButton';
 import { TactilePillButton } from '../ui/UiverseControls';
@@ -46,6 +46,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   } = useMaloxie();
 
   const [quickPrompt, setQuickPrompt] = useState('');
+  const [emblemReplayKey, setEmblemReplayKey] = useState(0);
 
   const metrics = useMemo(() => {
     const now = new Date();
@@ -207,21 +208,40 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="w-full">
-                <GlassSlabLogo
-                  logo="/assets/maloxie-logo-mask.png"
-                  slabs={17}
-                  depth={0.75}
-                  elevation={60}
-                  colors={['#e89b3c', '#f4b86a', '#d9822b', '#27272a', '#141418']}
+            <div className="lg:col-span-5 flex items-center justify-center">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setEmblemReplayKey((k) => k + 1)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setEmblemReplayKey((k) => k + 1);
+                  }
+                }}
+                title="Replay metallic reveal"
+                aria-label="Maloxie Metallic Paint Emblem"
+                className="relative w-full h-[270px] cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-[#F4B86A]"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(232,155,60,0.22)_0%,rgba(180,100,20,0.08)_48%,transparent_74%)] blur-xl"
+                />
+                <MetallicPaint
+                  key={emblemReplayKey}
+                  imageSrc="/assets/maloxie-logo-mask.png"
+                  color="#f4b86a"
                   backgroundColor="transparent"
-                  lightColor="#fff2ed"
-                  ambient={0.18}
-                  exposure={1.16}
-                  reflectivity={1.65}
-                  style={{ height: 270 }}
-                  className="w-full"
+                  density={2.35}
+                  softness={0.12}
+                  dispersion={0.32}
+                  distortion={0.08}
+                  edgeBend={0.68}
+                  angle={68}
+                  speed={1.0}
+                  scale={0.82}
+                  mouseTilt={0.75}
+                  intro
                 />
               </div>
             </div>
@@ -414,7 +434,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
                 <div
                   style={{ width: `${goalStats.pct}%` }}
-                  className="h-full bg-gradient-to-r from-[#E89B3C] to-[#F4C77B] rounded-full transition-all"
+                  className="h-full bg-gradient-to-r from-[#E89B3C] to-[#F4B86A] rounded-full transition-all"
                 />
               </div>
               <p className="text-[11px] font-mono text-zinc-400">
@@ -488,13 +508,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Training Graphs &amp; Charts
               </h2>
             </div>
-            <button
-              type="button"
+            <MaloxieButton
+              variant="subtle"
+              size="xs"
               onClick={() => onNavigate('progress')}
-              className="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               View Charts →
-            </button>
+            </MaloxieButton>
           </div>
           <div className="relative flex-1 min-h-[360px]">
             <InfiniteSpiral

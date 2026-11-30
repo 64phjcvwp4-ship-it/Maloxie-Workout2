@@ -32,12 +32,18 @@ function MaloxieShell() {
   const [aiInitialPrompt, setAiInitialPrompt] = useState<string>('');
   const [introPhase, setIntroPhase] = useState<'visible' | 'fading' | 'done'>('visible');
 
-  const handleStartFadeOut = useCallback(() => {
-    setIntroPhase((prev) => (prev === 'visible' ? 'fading' : prev));
+  const handleEnterStudio = useCallback(() => {
+    setIntroPhase((prev) => {
+      if (prev !== 'visible') return prev;
+      window.setTimeout(() => {
+        setIntroPhase('done');
+      }, 460);
+      return 'fading';
+    });
   }, []);
 
-  const handleIntroComplete = useCallback(() => {
-    setIntroPhase('done');
+  const handleShowCover = useCallback(() => {
+    setIntroPhase('visible');
   }, []);
 
   const navItems: { id: WorkspaceTab; label: string }[] = [
@@ -84,14 +90,15 @@ function MaloxieShell() {
       {introPhase !== 'done' && (
         <IntroSplash
           fadingOut={introPhase === 'fading'}
-          onStartFadeOut={handleStartFadeOut}
-          onComplete={handleIntroComplete}
+          user={user}
+          onEnter={handleEnterStudio}
+          onSignIn={signInWithGoogle}
         />
       )}
 
       <div
         aria-hidden={introPhase === 'visible'}
-        className={`relative z-10 flex flex-col flex-1 transition-opacity duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`relative z-10 flex flex-col flex-1 transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           introPhase === 'visible' ? 'opacity-0 pointer-events-none select-none' : 'opacity-100'
         }`}
       >
@@ -99,9 +106,12 @@ function MaloxieShell() {
       <header className="sticky top-0 z-40 bg-[#08080A]/65 backdrop-blur-2xl border-b border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between gap-8">
           {/* Zone 1: Brand mark + wordmark */}
-          <button
-            type="button"
-            onClick={() => setActiveTab('dashboard')}
+          <a
+            href="#dashboard"
+            onClick={(e) => {
+              e.preventDefault();
+              setActiveTab('dashboard');
+            }}
             className="inline-flex items-center gap-2.5 text-[21px] font-display font-bold tracking-[-0.035em] text-white whitespace-nowrap shrink-0 cursor-pointer"
           >
             <img
@@ -111,25 +121,21 @@ function MaloxieShell() {
               className="h-5 w-auto object-contain select-none pointer-events-none shrink-0"
             />
             <span>Maloxie</span>
-          </button>
+          </a>
 
           {/* Zone 2: 5 concise single-line text nav links */}
-          <nav className="hidden md:flex items-center gap-7 text-[13px] font-medium">
+          <nav className="hidden md:flex items-center gap-2.5 text-[13px] font-medium">
             {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
-                <button
+                <MaloxieButton
                   key={item.id}
-                  type="button"
+                  variant={active ? 'primary' : 'subtle'}
+                  size="xs"
                   onClick={() => setActiveTab(item.id)}
-                  className={`whitespace-nowrap shrink-0 py-1 transition-colors cursor-pointer border-b-2 ${
-                    active
-                      ? 'text-white border-[#E89B3C]'
-                      : 'text-zinc-400 border-transparent hover:text-zinc-100'
-                  }`}
                 >
                   {item.label}
-                </button>
+                </MaloxieButton>
               );
             })}
           </nav>
@@ -147,18 +153,16 @@ function MaloxieShell() {
         </div>
 
         {/* Mobile Nav Strip */}
-        <div className="md:hidden border-t border-white/[0.06] px-4 py-2 flex items-center gap-5 overflow-x-auto">
+        <div className="md:hidden border-t border-white/[0.06] px-4 py-2 flex items-center gap-2 overflow-x-auto">
           {navItems.map((item) => (
-            <button
+            <MaloxieButton
               key={item.id}
-              type="button"
+              variant={activeTab === item.id ? 'primary' : 'subtle'}
+              size="xs"
               onClick={() => setActiveTab(item.id)}
-              className={`text-xs whitespace-nowrap shrink-0 py-1 ${
-                activeTab === item.id ? 'text-[#F4B86A] font-semibold' : 'text-zinc-400'
-              }`}
             >
               {item.label}
-            </button>
+            </MaloxieButton>
           ))}
         </div>
       </header>
@@ -181,18 +185,17 @@ function MaloxieShell() {
                   : 'Initializing Workspace...'}
             </span>
             <span aria-hidden="true" className="text-zinc-600">·</span>
-            <div className="inline-flex rounded-xl bg-white/[0.05] border border-white/[0.07] p-0.5">
+            <div className="inline-flex items-center gap-1">
               {(['kg', 'lbs'] as const).map((u) => (
-                <button
+                <MaloxieButton
                   key={u}
-                  type="button"
+                  variant={unit === u ? 'primary' : 'subtle'}
+                  size="xs"
                   onClick={() => toggleUnit(u)}
-                  className={`px-2.5 py-0.5 rounded-lg font-mono text-[11px] transition-colors cursor-pointer ${
-                    unit === u ? 'bg-[#E89B3C] text-[#09090B] font-semibold' : 'text-zinc-400 hover:text-white'
-                  }`}
+                  className="!min-h-[1.5rem] !px-2.5 font-mono"
                 >
                   {u}
-                </button>
+                </MaloxieButton>
               ))}
             </div>
           </div>
@@ -206,6 +209,13 @@ function MaloxieShell() {
                 Retry Cloud Sync
               </MaloxieButton>
             )}
+            <MaloxieButton
+              variant="subtle"
+              size="xs"
+              onClick={handleShowCover}
+            >
+              Cover
+            </MaloxieButton>
             <MaloxieButton
               variant="subtle"
               size="xs"
@@ -238,15 +248,15 @@ function MaloxieShell() {
         <div className="relative z-10 max-w-7xl w-full mx-auto px-6 pt-4">
           <div className="rounded-2xl bg-red-500/10 backdrop-blur-xl border border-red-500/25 p-3.5 text-xs text-red-200 flex items-center justify-between gap-4">
             <span>{actionError}</span>
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0">
               {user && cloudSyncStatus === 'error' && (
-                <button type="button" onClick={retryCloudSync} className="underline font-medium cursor-pointer">
+                <MaloxieButton variant="secondary" size="xs" onClick={retryCloudSync}>
                   Retry Sync
-                </button>
+                </MaloxieButton>
               )}
-              <button type="button" onClick={clearActionError} className="underline cursor-pointer">
+              <MaloxieButton variant="subtle" size="xs" onClick={clearActionError}>
                 Dismiss
-              </button>
+              </MaloxieButton>
             </div>
           </div>
         </div>

@@ -9,7 +9,7 @@ import {
   Delete02Icon,
 } from '@hugeicons/core-free-icons';
 import { useMaloxie } from '../../context/MaloxieContext';
-import { MaloxieButton } from '../ui/MaloxieButton';
+import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
 import { MUSCLE_GROUPS } from '../../data/presets';
 import {
   calculateE1RM,
@@ -641,14 +641,14 @@ export const ProgressAnalyticsView: React.FC = () => {
         <path
           d={pathD}
           fill="none"
-          stroke="#f4c77b"
+          stroke="#f4b86a"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         {pts.map((p, idx) => (
           <g key={idx}>
-            <circle cx={p.x} cy={p.y} r={4} fill="#08080A" stroke="#f4c77b" strokeWidth="2" />
+            <circle cx={p.x} cy={p.y} r={4} fill="#08080A" stroke="#f4b86a" strokeWidth="2" />
             <text
               x={p.x}
               y={p.y - 8}
@@ -1038,7 +1038,7 @@ export const ProgressAnalyticsView: React.FC = () => {
                   </span>
                   <div
                     style={{ height: `${pct}%` }}
-                    className="w-full max-w-[36px] rounded-t-lg bg-gradient-to-t from-[#E89B3C]/50 to-[#F4C77B]"
+                    className="w-full max-w-[36px] rounded-t-lg bg-gradient-to-t from-[#E89B3C]/50 to-[#F4B86A]"
                   />
                   <span className="text-[10px] font-mono text-zinc-500">{wk.label}</span>
                 </div>
@@ -1386,13 +1386,15 @@ export const ProgressAnalyticsView: React.FC = () => {
                         {m.notes || '—'}
                       </td>
                       <td className="py-2 pl-3 text-right">
-                        <button
-                          type="button"
+                        <MaloxieIconButton
+                          variant="subtle"
+                          aria-label="Delete measurement"
+                          title="Delete measurement"
                           onClick={() => deleteMeasurement(m.id)}
-                          className="text-zinc-500 hover:text-red-400 cursor-pointer"
+                          className="hover:!text-red-400"
                         >
                           <HugeiconsIcon icon={Delete02Icon} size={14} />
-                        </button>
+                        </MaloxieIconButton>
                       </td>
                     </tr>
                   ))}

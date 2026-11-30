@@ -324,15 +324,16 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-2">
                   {STARTER_PROMPTS.map((sp) => (
-                    <button
+                    <MaloxieButton
                       key={sp}
-                      type="button"
+                      variant="subtle"
+                      size="xs"
                       onClick={() => submitQuestion(sp)}
                       disabled={loading}
-                      className="text-left text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] text-zinc-200 transition-colors cursor-pointer"
+                      className="!whitespace-normal !text-left !py-1.5 !h-auto"
                     >
                       {sp}
-                    </button>
+                    </MaloxieButton>
                   ))}
                 </div>
                 <form

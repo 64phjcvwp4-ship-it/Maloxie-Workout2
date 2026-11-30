@@ -10,7 +10,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { useMaloxie } from '../../context/MaloxieContext';
 import { DEFAULT_WARMUP_ITEMS, MUSCLE_GROUPS } from '../../data/presets';
-import { MaloxieButton } from '../ui/MaloxieButton';
+import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
 import { GlassRadioSelector, TactilePillButton } from '../ui/UiverseControls';
 import {
   calculateE1RM,
@@ -936,14 +936,15 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                         )}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => removeExerciseFromSession(ex.id)}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-white/[0.05] cursor-pointer"
+                    <MaloxieIconButton
+                      variant="subtle"
+                      aria-label="Remove exercise"
                       title="Remove exercise"
+                      onClick={() => removeExerciseFromSession(ex.id)}
+                      className="hover:!text-red-400"
                     >
                       <HugeiconsIcon icon={Delete02Icon} size={16} />
-                    </button>
+                    </MaloxieIconButton>
                   </div>
 
                   {/* Quick-Fill Sets x Reps x Weight Bar */}
@@ -1108,14 +1109,15 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                                     }
                                     className="w-16 maloxie-input px-2 py-1.5 font-mono tabular-nums"
                                   />
-                                  <button
-                                    type="button"
+                                  <MaloxieButton
+                                    variant="secondary"
+                                    size="xs"
                                     onClick={() => startRestTimer(s.restSeconds)}
                                     title="Start rest timer"
-                                    className="px-2 py-1.5 rounded-lg bg-white/[0.06] hover:bg-[#E89B3C] hover:text-[#09090B] text-[11px] font-medium transition-colors cursor-pointer"
+                                    className="!px-2.5"
                                   >
                                     Go
-                                  </button>
+                                  </MaloxieButton>
                                 </div>
                               </td>
                               <td className="py-2 px-2 font-mono tabular-nums text-[#F4B86A] whitespace-nowrap">
@@ -1133,14 +1135,15 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                                 />
                               </td>
                               <td className="py-2 pl-2 text-right">
-                                <button
-                                  type="button"
-                                  onClick={() => removeSet(ex.id, s.id)}
-                                  className="text-zinc-500 hover:text-red-400 cursor-pointer"
+                                <MaloxieIconButton
+                                  variant="subtle"
+                                  aria-label="Delete set"
                                   title="Delete set"
+                                  onClick={() => removeSet(ex.id, s.id)}
+                                  className="!w-7 !h-7 hover:!text-red-400"
                                 >
                                   ×
-                                </button>
+                                </MaloxieIconButton>
                               </td>
                             </tr>
                           );
@@ -1179,34 +1182,34 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
 
             <div className="flex flex-wrap gap-1.5">
               {(['All', ...MUSCLE_GROUPS] as const).map((mg) => (
-                <button
+                <MaloxieButton
                   key={mg}
-                  type="button"
+                  variant={pickerMuscle === mg ? 'primary' : 'subtle'}
+                  size="xs"
                   onClick={() => setPickerMuscle(mg)}
-                  className={`px-3 py-1 rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap ${
-                    pickerMuscle === mg
-                      ? 'bg-[#E89B3C] text-[#09090B] font-semibold'
-                      : 'bg-white/[0.04] text-zinc-400 hover:text-white border border-white/[0.06]'
-                  }`}
                 >
                   {mg}
-                </button>
+                </MaloxieButton>
               ))}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">
               {filteredLibrary.map((ex) => (
-                <button
+                <MaloxieButton
                   key={ex.id}
-                  type="button"
+                  variant="subtle"
+                  size="sm"
+                  radius={14}
                   onClick={() => addExerciseToSession(ex.name, ex.muscleGroup)}
-                  className="text-left rounded-xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.06] hover:border-[#E89B3C]/35 px-3 py-2 transition-colors cursor-pointer"
+                  className="!justify-start !text-left !py-2 !px-3 !h-auto w-full"
                 >
-                  <p className="text-xs font-medium text-white truncate">{ex.name}</p>
-                  <p className="text-[11px] text-zinc-400">
-                    {ex.muscleGroup} · {ex.equipment}
-                  </p>
-                </button>
+                  <div className="min-w-0 text-left">
+                    <p className="text-xs font-medium text-white truncate">{ex.name}</p>
+                    <p className="text-[11px] text-zinc-400 font-normal truncate">
+                      {ex.muscleGroup} · {ex.equipment}
+                    </p>
+                  </div>
+                </MaloxieButton>
               ))}
             </div>
 
@@ -1355,14 +1358,15 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                       >
                         Edit
                       </MaloxieButton>
-                      <button
-                        type="button"
-                        onClick={() => deleteWorkout(w.id)}
-                        className="p-1.5 rounded-lg text-zinc-400 hover:text-red-400 cursor-pointer"
+                      <MaloxieIconButton
+                        variant="subtle"
+                        aria-label="Delete workout"
                         title="Delete workout"
+                        onClick={() => deleteWorkout(w.id)}
+                        className="hover:!text-red-400"
                       >
                         <HugeiconsIcon icon={Delete02Icon} size={16} />
-                      </button>
+                      </MaloxieIconButton>
                     </div>
                   </div>
 
