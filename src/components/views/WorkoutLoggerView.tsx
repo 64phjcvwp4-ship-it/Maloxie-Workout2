@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Add01Icon,
   Award01Icon,
+  BellDotIcon,
   CheckmarkCircle02Icon,
   Delete02Icon,
   Dumbbell01Icon,
@@ -12,6 +13,19 @@ import { useMaloxie } from '../../context/MaloxieContext';
 import { DEFAULT_WARMUP_ITEMS, MUSCLE_GROUPS } from '../../data/presets';
 import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
 import { GlassRadioSelector, TactilePillButton } from '../ui/UiverseControls';
+import {
+  getNotificationPermission,
+  loadRestTimerAlertsEnabled,
+  playTimerChime,
+  saveRestTimerAlertsEnabled,
+  sendBrowserNotification,
+  type NotificationPermissionState,
+} from '../../services/notifications';
+import {
+  cancelServerRestTimer,
+  enableServerPush,
+  scheduleServerRestTimer,
+} from '../../services/webPush';
 import {
   calculateE1RM,
   formatRestDuration,
@@ -104,9 +118,17 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
   const [customExName, setCustomExName] = useState('');
   const [customExMuscle, setCustomExMuscle] = useState<MuscleGroup>('Chest');
 
-  // Rest countdown timer state
+  // Rest countdown timer state (wall-clock anchored so background tab throttling never drifts)
   const [restRemaining, setRestRemaining] = useState(0);
   const [restRunning, setRestRunning] = useState(false);
+  const [restFinishedFlash, setRestFinishedFlash] = useState(false);
+  const [timerAlertsEnabled, setTimerAlertsEnabled] = useState<boolean>(() =>
+    loadRestTimerAlertsEnabled()
+  );
+  const [notifPermission, setNotifPermission] = useState<NotificationPermissionState>(() =>
+    getNotificationPermission()
+  );
+  const restEndAtRef = useRef<number | null>(null);
 
   // History filter state
   const [historySearch, setHistorySearch] = useState('');
@@ -114,23 +136,116 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
   const [saveBanner, setSaveBanner] = useState<string | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
+  const handleTimerComplete = useCallback(() => {
+    restEndAtRef.current = null;
+    setRestRunning(false);
+    setRestRemaining(0);
+    setRestFinishedFlash(true);
+    window.setTimeout(() => setRestFinishedFlash(false), 4500);
+    void cancelServerRestTimer();
+
+    if (timerAlertsEnabled) {
+      playTimerChime();
+      void sendBrowserNotification({
+        title: 'Rest Complete — Back Under the Bar',
+        body: `${title || 'Working set'} rest interval finished. Time for your next set.`,
+        tag: 'maloxie-rest-timer',
+      });
+    }
+  }, [timerAlertsEnabled, title]);
+
   useEffect(() => {
     if (!restRunning) return;
-    const timer = window.setInterval(() => {
-      setRestRemaining((prev) => {
-        if (prev <= 1) {
-          setRestRunning(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [restRunning]);
+    if (!restEndAtRef.current) {
+      restEndAtRef.current = Date.now() + Math.max(1, restRemaining) * 1000;
+    }
+
+    const syncTimer = () => {
+      const target = restEndAtRef.current;
+      if (!target) return;
+      const secsLeft = Math.ceil((target - Date.now()) / 1000);
+      if (secsLeft <= 0) {
+        handleTimerComplete();
+      } else {
+        setRestRemaining(secsLeft);
+      }
+    };
+
+    syncTimer();
+    const timer = window.setInterval(syncTimer, 500);
+    const onVisibility = () => {
+      if (!document.hidden) syncTimer();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [handleTimerComplete, restRemaining, restRunning]);
 
   const startRestTimer = (seconds: number) => {
-    setRestRemaining(Math.max(5, seconds));
+    const safeSeconds = Math.max(5, seconds);
+    restEndAtRef.current = Date.now() + safeSeconds * 1000;
+    setRestFinishedFlash(false);
+    setRestRemaining(safeSeconds);
     setRestRunning(true);
+    if (timerAlertsEnabled) {
+      void scheduleServerRestTimer(
+        safeSeconds,
+        'Rest Complete — Back Under the Bar',
+        `${title || 'Working set'} rest interval finished. Time for your next set.`
+      );
+    }
+  };
+
+  const handleToggleTimerPause = () => {
+    if (restRunning) {
+      restEndAtRef.current = null;
+      setRestRunning(false);
+      void cancelServerRestTimer();
+    } else if (restRemaining > 0) {
+      restEndAtRef.current = Date.now() + restRemaining * 1000;
+      setRestRunning(true);
+      if (timerAlertsEnabled) {
+        void scheduleServerRestTimer(
+          restRemaining,
+          'Rest Complete — Back Under the Bar',
+          `${title || 'Working set'} rest interval finished. Time for your next set.`
+        );
+      }
+    }
+  };
+
+  const handleToggleTimerAlerts = async () => {
+    if (notifPermission !== 'granted' && notifPermission !== 'unsupported') {
+      const result = await enableServerPush();
+      const nextPerm = getNotificationPermission();
+      setNotifPermission(nextPerm);
+      if (nextPerm === 'granted' || result.ok) {
+        setTimerAlertsEnabled(true);
+        saveRestTimerAlertsEnabled(true);
+        if (restRunning && restRemaining > 0) {
+          void scheduleServerRestTimer(
+            restRemaining,
+            'Rest Complete — Back Under the Bar',
+            `${title || 'Working set'} rest interval finished. Time for your next set.`
+          );
+        }
+        return;
+      }
+    }
+    const next = !timerAlertsEnabled;
+    setTimerAlertsEnabled(next);
+    saveRestTimerAlertsEnabled(next);
+    if (!next) {
+      void cancelServerRestTimer();
+    } else if (restRunning && restRemaining > 0) {
+      void scheduleServerRestTimer(
+        restRemaining,
+        'Rest Complete — Back Under the Bar',
+        `${title || 'Working set'} rest interval finished. Time for your next set.`
+      );
+    }
   };
 
   const applyTemplate = (tpl: WorkoutTemplate) => {
@@ -480,11 +595,21 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
         </div>
 
         {/* Live Rest Timer Control Bar */}
-        <div className="flex flex-wrap items-center gap-3 maloxie-block px-5 py-3.5">
+        <div
+          className={`flex flex-wrap items-center gap-3 maloxie-block px-5 py-3.5 transition-colors ${
+            restFinishedFlash ? 'ring-1 ring-[#F4B86A]/70' : ''
+          }`}
+        >
           <HugeiconsIcon icon={Timer01Icon} size={18} className="text-[#E89B3C]" />
           <div className="pr-2">
-            <p className="text-[11px] font-medium text-zinc-400">Rest Timer</p>
-            <p className="text-lg font-mono tabular-nums font-semibold text-white leading-none mt-0.5">
+            <p className="text-[11px] font-medium text-zinc-400">
+              {restFinishedFlash ? 'Rest Complete!' : 'Rest Timer'}
+            </p>
+            <p
+              className={`text-lg font-mono tabular-nums font-semibold leading-none mt-0.5 ${
+                restFinishedFlash ? 'text-[#F4B86A]' : 'text-white'
+              }`}
+            >
               {formatRestDuration(restRemaining)}
             </p>
           </div>
@@ -505,7 +630,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                 <MaloxieButton
                   variant="primary"
                   size="xs"
-                  onClick={() => setRestRunning((r) => !r)}
+                  onClick={handleToggleTimerPause}
                 >
                   {restRunning ? 'Pause' : 'Resume'}
                 </MaloxieButton>
@@ -513,14 +638,35 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   variant="subtle"
                   size="xs"
                   onClick={() => {
+                    restEndAtRef.current = null;
                     setRestRunning(false);
                     setRestRemaining(0);
+                    void cancelServerRestTimer();
                   }}
                 >
                   Reset
                 </MaloxieButton>
               </>
             )}
+            <MaloxieButton
+              variant={timerAlertsEnabled && notifPermission === 'granted' ? 'secondary' : 'subtle'}
+              size="xs"
+              onClick={() => void handleToggleTimerAlerts()}
+              title={
+                notifPermission === 'denied'
+                  ? 'Browser notifications blocked in settings (chime active)'
+                  : 'Toggle browser notification & chime when rest finishes'
+              }
+            >
+              <HugeiconsIcon icon={BellDotIcon} size={13} />
+              <span>
+                {notifPermission !== 'granted' && notifPermission !== 'unsupported'
+                  ? 'Enable Alerts'
+                  : timerAlertsEnabled
+                    ? 'Alerts On'
+                    : 'Muted'}
+              </span>
+            </MaloxieButton>
           </div>
         </div>
       </div>
@@ -1195,13 +1341,11 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">
               {filteredLibrary.map((ex) => (
-                <MaloxieButton
+                <button
                   key={ex.id}
-                  variant="subtle"
-                  size="sm"
-                  radius={14}
+                  type="button"
                   onClick={() => addExerciseToSession(ex.name, ex.muscleGroup)}
-                  className="!justify-start !text-left !py-2 !px-3 !h-auto w-full"
+                  className="w-full rounded-[14px] border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-left transition-colors hover:border-[#E89B3C]/45 hover:bg-white/[0.06] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E89B3C]"
                 >
                   <div className="min-w-0 text-left">
                     <p className="text-xs font-medium text-white truncate">{ex.name}</p>
@@ -1209,7 +1353,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                       {ex.muscleGroup} · {ex.equipment}
                     </p>
                   </div>
-                </MaloxieButton>
+                </button>
               ))}
             </div>
 

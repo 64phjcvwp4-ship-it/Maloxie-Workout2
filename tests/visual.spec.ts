@@ -1,0 +1,130 @@
+import { expect, test } from '@playwright/test';
+
+async function assertNoHorizontalOverflow(page: import('@playwright/test').Page, label: string) {
+  const dims = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(
+    dims.scrollWidth,
+    `${label}: horizontal overflow detected (${dims.scrollWidth} > ${dims.clientWidth})`
+  ).toBeLessThanOrEqual(dims.clientWidth + 1);
+}
+
+test.describe('Maloxie visual regression & PWA checks', () => {
+  test('cover page renders cleanly with full-bleed backdrop and no horizontal overflow', async ({
+    page,
+  }, testInfo) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('heading', { name: /Heavy iron/i }).waitFor({ state: 'visible' });
+    await page.waitForTimeout(450);
+
+    await assertNoHorizontalOverflow(page, `${testInfo.project.name}-cover`);
+    const installBtn = page.getByRole('button', { name: /Install App/i });
+    await expect(installBtn).toBeVisible();
+    await installBtn.click();
+    const dialog = page.getByRole('dialog', { name: /Add Maloxie to Home Screen/i });
+    await expect(dialog).toBeVisible();
+    const onTop = await page.evaluate(() => {
+      const dlg = document.querySelector('[role="dialog"]');
+      if (!dlg) return false;
+      const topEl = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+      return Boolean(topEl && dlg.contains(topEl));
+    });
+    expect(onTop, 'Install dialog must sit cleanly above hero controls').toBe(true);
+    await page.getByRole('button', { name: 'Got it' }).click();
+    await expect(dialog).toBeHidden();
+
+    // Scroll to bottom on phone/iPad and verify SilkBackdrop still covers the viewport bottom
+    const bottomCheck = await page.evaluate(() => {
+      window.scrollTo(0, document.body.scrollHeight);
+      const canvas = document.querySelector('div[aria-label="Maloxie Sign In Page"] canvas');
+      if (!canvas) return { ok: false, bottom: 0, vh: window.innerHeight };
+      const rect = canvas.getBoundingClientRect();
+      return { ok: rect.bottom >= window.innerHeight - 2, bottom: rect.bottom, vh: window.innerHeight };
+    });
+    expect(bottomCheck.ok, `Cover backdrop must reach viewport bottom (${JSON.stringify(bottomCheck)})`).toBe(true);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(200);
+
+    await expect(page).toHaveScreenshot(`${testInfo.project.name}-cover.png`, {
+      fullPage: false,
+    });
+    expect(errors).toEqual([]);
+  });
+
+  test('workspace tabs, rest timer alerts, reminders, and offline mode render cleanly', async ({
+    page,
+    context,
+  }, testInfo) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    // Enter Guest Workspace
+    await page.getByRole('button', { name: /Continue as Guest/i }).click();
+    await page.getByRole('heading', { name: /Every set measured|Welcome back/i }).waitFor({
+      state: 'visible',
+    });
+    await page.waitForTimeout(450);
+
+    await assertNoHorizontalOverflow(page, `${testInfo.project.name}-dashboard`);
+    await expect(page).toHaveScreenshot(`${testInfo.project.name}-dashboard.png`, {
+      fullPage: false,
+    });
+
+    // Navigate to Workout Log & verify Rest Timer notification controls
+    await page.getByRole('button', { name: 'Workout Log' }).first().click();
+    await page.getByRole('heading', { name: /Log Sets, RPE/i }).waitFor({ state: 'visible' });
+    await expect(page.getByRole('button', { name: /Enable Alerts|Alerts On|Muted/i })).toBeVisible();
+    await page.waitForTimeout(300);
+
+    await assertNoHorizontalOverflow(page, `${testInfo.project.name}-logger`);
+    await expect(page).toHaveScreenshot(`${testInfo.project.name}-logger.png`, {
+      fullPage: false,
+    });
+
+    // Navigate to Library & open Reminders tab
+    await page.getByRole('button', { name: 'Library' }).first().click();
+    await page.getByRole('button', { name: 'Reminders' }).click();
+    await page.getByRole('heading', { name: /Training & Habit Alerts/i }).waitFor({
+      state: 'visible',
+    });
+    await page.waitForTimeout(250);
+
+    await assertNoHorizontalOverflow(page, `${testInfo.project.name}-reminders`);
+    await expect(page).toHaveScreenshot(`${testInfo.project.name}-reminders.png`, {
+      fullPage: false,
+    });
+
+    // Navigate to Maloxie AI Crystal Ball
+    await page.getByRole('button', { name: 'Maloxie AI' }).first().click();
+    await page.waitForTimeout(300);
+    await assertNoHorizontalOverflow(page, `${testInfo.project.name}-ai`);
+    await expect(page).toHaveScreenshot(`${testInfo.project.name}-ai.png`, {
+      fullPage: false,
+    });
+
+    // Verify Web App Manifest & offline indicator behavior
+    const manifestRes = await page.request.get('/manifest.webmanifest');
+    expect(manifestRes.status()).toBe(200);
+    const manifest = await manifestRes.json();
+    expect(manifest.short_name).toBe('Maloxie');
+    expect(manifest.display).toBe('standalone');
+    expect(Array.isArray(manifest.icons)).toBe(true);
+    expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
+
+    await context.setOffline(true);
+    await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+    await expect(page.getByTestId('offline-indicator')).toBeVisible();
+    await context.setOffline(false);
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+
+    expect(errors).toEqual([]);
+  });
+});

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="bg-glow" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#E89B3C" stop-opacity="0.28"/>
+      <stop offset="52%" stop-color="#4D2C09" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#08080A" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="amber-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE6BF"/>
+      <stop offset="48%" stop-color="#F4B86A"/>
+      <stop offset="100%" stop-color="#D98324"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#08080A"/>
+  <rect width="512" height="512" rx="112" fill="url(#bg-glow)"/>
+  <rect x="10" y="10" width="492" height="492" rx="104" stroke="#F4B86A" stroke-opacity="0.2" stroke-width="4"/>
+  <path
+    d="M120 374V146C120 132 131 122 145 122H186C198 122 208 129 213 140L256 244L299 140C304 129 314 122 326 122H367C381 122 392 132 392 146V374C392 385 383 394 372 394H342C331 394 322 385 322 374V242L277 344C272 354 264 360 256 360C248 360 240 354 235 344L190 242V374C190 385 181 394 170 394H140C129 394 120 385 120 374Z"
+    fill="url(#amber-metal)"
+  />
+</svg>

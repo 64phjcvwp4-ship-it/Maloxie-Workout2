@@ -518,6 +518,22 @@ const compile = (gl, type, source) => {
   return shader;
 };
 
+const shapeCache = new Map();
+
+const getCachedShape = (cacheKey, loader) => {
+  if (shapeCache.has(cacheKey)) return shapeCache.get(cacheKey);
+  const promise = loader().then(shape => {
+    if (!shape) shapeCache.delete(cacheKey);
+    return shape;
+  });
+  if (shapeCache.size > 8) {
+    const oldest = shapeCache.keys().next().value;
+    shapeCache.delete(oldest);
+  }
+  shapeCache.set(cacheKey, promise);
+  return promise;
+};
+
 export default function MetallicPaint({
   imageSrc,
   text,
@@ -537,6 +553,7 @@ export default function MetallicPaint({
   mouseTilt = 0.5,
   lightMode = false,
   intro = true,
+  replayKey = 0,
   paused = false,
   dpr,
   className = '',
@@ -626,7 +643,9 @@ export default function MetallicPaint({
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const state = {
       raf: 0,
+      resizeRaf: 0,
       last: 0,
+      lastDraw: 0,
       time: 0,
       visible: true,
       ready: !parallel,
@@ -653,8 +672,8 @@ export default function MetallicPaint({
     const resize = () => {
       const s = settingsRef.current;
       const rect = container.getBoundingClientRect();
-      const base = s.dpr ?? Math.min(window.devicePixelRatio || 1, 2);
-      let ratio = Math.max(base, 2);
+      const base = s.dpr ?? Math.min(window.devicePixelRatio || 1, 1.5);
+      let ratio = clamp(base, 1, 2);
       const pixels = rect.width * rect.height * ratio * ratio;
       if (pixels > MAX_PIXELS) ratio *= Math.sqrt(MAX_PIXELS / pixels);
       const width = Math.max(1, Math.round(rect.width * ratio));
@@ -745,13 +764,23 @@ export default function MetallicPaint({
       state.raf = 0;
       if (!state.alive) return;
       const s = settingsRef.current;
+      const pouring = state.reveal < 1 && !state.pending;
+      const tilting =
+        Math.abs(state.targetX * s.mouseTilt - state.tiltX) > 0.001 ||
+        Math.abs(state.targetY * s.mouseTilt - state.tiltY) > 0.001 ||
+        Math.abs(state.velocityX) + Math.abs(state.velocityY) > 0.002;
+      if (!pouring && !tilting && state.lastDraw && now - state.lastDraw < 32 && !reduce) {
+        if (state.visible && !document.hidden) state.raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = state.last ? Math.min(0.05, (now - state.last) / 1000) : 1 / 60;
       state.last = now;
+      state.lastDraw = now;
       const moving = !s.paused && !reduce && s.speed !== 0;
       if (moving) state.time += dt * s.speed;
 
       let busy = moving;
-      if (state.reveal < 1 && !state.pending) {
+      if (pouring) {
         if (state.revealStart < 0) state.revealStart = now;
         const progress = clamp((now - state.revealStart) / 1600, 0, 1);
         state.reveal = 1 - (1 - progress) ** 3;
@@ -778,19 +807,23 @@ export default function MetallicPaint({
       }
 
       draw();
-      if (busy && state.visible) state.raf = requestAnimationFrame(frame);
+      if (busy && state.visible && !document.hidden) state.raf = requestAnimationFrame(frame);
       else state.last = 0;
     };
 
     const wake = () => {
-      if (!state.raf && state.alive && state.visible) state.raf = requestAnimationFrame(frame);
+      if (!state.raf && state.alive && state.visible && !document.hidden) {
+        state.raf = requestAnimationFrame(frame);
+      }
     };
 
     const dispose = () => {
       state.alive = false;
       cancelAnimationFrame(state.raf);
+      cancelAnimationFrame(state.resizeRaf);
       resizeObserver.disconnect();
       visibility.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onLost);
       container.removeEventListener('pointermove', onMove);
       container.removeEventListener('pointerleave', onLeave);
@@ -836,8 +869,13 @@ export default function MetallicPaint({
     };
 
     const resizeObserver = new ResizeObserver(() => {
-      resize();
-      draw();
+      if (state.resizeRaf || !state.alive) return;
+      state.resizeRaf = requestAnimationFrame(() => {
+        state.resizeRaf = 0;
+        if (!state.alive) return;
+        resize();
+        draw();
+      });
     });
     resizeObserver.observe(container);
 
@@ -853,9 +891,17 @@ export default function MetallicPaint({
       cancelAnimationFrame(state.raf);
     };
 
+    const onVisibility = () => {
+      if (!document.hidden) {
+        state.last = 0;
+        wake();
+      }
+    };
+
     canvas.addEventListener('webglcontextlost', onLost);
-    container.addEventListener('pointermove', onMove);
+    container.addEventListener('pointermove', onMove, { passive: true });
     container.addEventListener('pointerleave', onLeave);
+    document.addEventListener('visibilitychange', onVisibility);
 
     const upload = shape => {
       state.pending = false;
@@ -905,6 +951,12 @@ export default function MetallicPaint({
         wake();
       },
       wake,
+      replay: () => {
+        state.reveal = 0;
+        state.revealStart = -1;
+        state.last = 0;
+        wake();
+      },
       redraw: () => {
         resize();
         draw();
@@ -923,14 +975,17 @@ export default function MetallicPaint({
 
   useEffect(() => {
     let active = true;
-    const source = text ? drawTextSource(text, fontFamily, fontWeight) : imageSrc ? drawImageSource(imageSrc) : null;
-    if (!source) {
+    const cacheKey = text ? `text:${text}:${fontFamily}:${fontWeight}` : imageSrc ? `img:${imageSrc}` : '';
+    if (!cacheKey) {
       engineRef.current?.setImage(null);
       return undefined;
     }
     engineRef.current?.setPending(true);
-    source
-      .then(canvas => (active && canvas ? processShape(canvas, () => active) : null))
+    getCachedShape(cacheKey, async () => {
+      const source = text ? await drawTextSource(text, fontFamily, fontWeight) : await drawImageSource(imageSrc);
+      if (!source) return null;
+      return processShape(source, () => true);
+    })
       .then(shape => {
         if (active && shape) engineRef.current?.setImage(shape);
       })
@@ -943,8 +998,12 @@ export default function MetallicPaint({
   }, [imageSrc, text, fontFamily, fontWeight]);
 
   useEffect(() => {
+    if (replayKey > 0) engineRef.current?.replay();
+  }, [replayKey]);
+
+  useEffect(() => {
     engineRef.current?.redraw();
-  });
+  }, [color, backgroundColor, density, softness, dispersion, distortion, edgeBend, angle, speed, scale, rotation, mouseTilt, lightMode, intro, paused, dpr]);
 
   return (
     <div ref={containerRef} className={`metallic-paint ${className}`.trim()} style={style}>

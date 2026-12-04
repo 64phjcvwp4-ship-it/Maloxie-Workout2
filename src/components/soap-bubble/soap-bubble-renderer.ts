@@ -619,6 +619,10 @@ export function createSoapBubbleRenderer(
       wantCoveredBackdrop(backdrop, covering, 1, coveringShown ? 1 : 0);
   };
 
+  let cachedCenterX = 0.5;
+  let cachedCenterY = 0.5;
+  let hasCachedCenter = false;
+
   /**
    * filmOnly: only the film has moved since the last draw, so the bubble's
    * outline and everything around it (bleed, track, fill) are unchanged and
@@ -634,18 +638,46 @@ export function createSoapBubbleRenderer(
     const [ex, ey] = extent();
     const cssRadius = Math.min(hostWidth, hostHeight) / 2;
     const radius = cssRadius * dpr;
-    // The bubble may move inside its canvas (a sliding thumb), so its centre
-    // is measured every frame.
-    const area = canvas.getBoundingClientRect();
-    const box = host.getBoundingClientRect();
-    const scale = area.width ? width / area.width : 1;
-    // Screen pixels per layout pixel, should the host be transformed.
-    const zoomX = box.width / boxWidth;
-    const zoomY = box.height / boxHeight;
-    const middleX = shape ? shape.x + shape.width / 2 : boxWidth / 2;
-    const middleY = shape ? shape.y + shape.height / 2 : boxHeight / 2;
-    const centerX = (box.left + middleX * zoomX - area.left) * scale;
-    const centerY = (box.top + middleY * zoomY - area.top) * scale;
+    const checkJoins =
+      isButton && !still && !host.parentElement?.matches('.soap-bubble-menu[data-open]');
+    let hasJoinCandidate = false;
+    if (checkJoins) {
+      if (pressStrength() > 0.001) {
+        hasJoinCandidate = true;
+      } else {
+        for (const [other, entry] of buttonSurfaces) {
+          if (other !== host && other.isConnected && entry.scope() === backdropElement && entry.strength() > 0.001) {
+            hasJoinCandidate = true;
+            break;
+          }
+        }
+      }
+    }
+    const needLiveRect =
+      !hasCachedCenter || Boolean(shape) || Boolean(layer) || Boolean(backdrop?.size) || hasJoinCandidate;
+    let centerX = cachedCenterX;
+    let centerY = cachedCenterY;
+    let box: DOMRect | null = null;
+    let zoomX = 1;
+    let zoomY = 1;
+    let middleX = boxWidth / 2;
+    let middleY = boxHeight / 2;
+    if (needLiveRect) {
+      const area = canvas.getBoundingClientRect();
+      box = host.getBoundingClientRect();
+      const scale = area.width ? width / area.width : 1;
+      zoomX = box.width / boxWidth;
+      zoomY = box.height / boxHeight;
+      middleX = shape ? shape.x + shape.width / 2 : boxWidth / 2;
+      middleY = shape ? shape.y + shape.height / 2 : boxHeight / 2;
+      centerX = (box.left + middleX * zoomX - area.left) * scale;
+      centerY = (box.top + middleY * zoomY - area.top) * scale;
+      if (!shape && area.width > 0 && box.width > 0) {
+        cachedCenterX = centerX;
+        cachedCenterY = centerY;
+        hasCachedCenter = true;
+      }
+    }
     let part: SoapBubbleRect | null = null;
     if (filmOnly) {
       // The resting outline sits in the host's box; two pixels more for its
@@ -664,7 +696,7 @@ export function createSoapBubbleRenderer(
     set.f2(u.uExtent, ex, ey);
     set.f1(u.uPressScale, pressScale());
     const joins: { box: DOMRect; entry: ButtonSurface; distance: number; spacing: number }[] = [];
-    if (isButton && !still && !host.parentElement?.matches('.soap-bubble-menu[data-open]')) {
+    if (hasJoinCandidate && box) {
       for (const [other, entry] of buttonSurfaces) {
         if (other === host || !other.isConnected || entry.scope() !== backdropElement) continue;
         if (other.parentElement?.matches('.soap-bubble-menu[data-open]')) continue;
@@ -717,7 +749,7 @@ export function createSoapBubbleRenderer(
     const colours = [u.uJoinTint0, u.uJoinTint1, u.uJoinTint2, u.uJoinTint3];
     for (let index = 0; index < 4; index++) {
       const peer = joins[index];
-      if (!peer) continue;
+      if (!peer || !box) continue;
       const { box: other, entry } = peer;
       const otherRadius = Math.min(other.width / zoomX, other.height / zoomY) / 2;
       const size = entry.scale();
@@ -847,7 +879,7 @@ export function createSoapBubbleRenderer(
     }
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, captured ? backdropTexture(gl, captured) : context.emptyTexture);
-    if (captured) {
+    if (captured && box) {
       const page = frameRect(captured.element);
       set.f2(
         u.uBackdropOrigin,
@@ -946,6 +978,7 @@ export function createSoapBubbleRenderer(
     requestSoapBubbleFrame(tick);
   }
 
+  let resizeRaf = 0;
   const resize = () => {
     const style = getComputedStyle(canvas);
     width = Math.max(1, Number.parseFloat(style.width) || canvas.clientWidth);
@@ -964,12 +997,23 @@ export function createSoapBubbleRenderer(
     const pixelHeight = Math.max(1, Math.round(height * dpr));
     if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
     if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    hasCachedCenter = false;
+    cachedCenterX = width / 2;
+    cachedCenterY = height / 2;
     showCovered();
     draw();
     request();
   };
 
-  const resizeObserver = new ResizeObserver(resize);
+  const scheduleResize = () => {
+    if (resizeRaf || disposed) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      if (!disposed) resize();
+    });
+  };
+
+  const resizeObserver = new ResizeObserver(scheduleResize);
   resizeObserver.observe(canvas);
   // A thumb can change size on its own (it swells while dragged), and a
   // growing menu keeps a fixed canvas while its box grows inside it.
@@ -993,12 +1037,22 @@ export function createSoapBubbleRenderer(
     request();
   };
   // Backdrop pixels are matched to its box; moving either needs a redraw.
+  let scrollListening = false;
   const onScroll = () => {
     if (backdrop?.size || layer) request();
   };
+  const syncScrollListener = () => {
+    const need = Boolean(backdropElement || layer);
+    if (need && !scrollListening) {
+      window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+      scrollListening = true;
+    } else if (!need && scrollListening) {
+      window.removeEventListener('scroll', onScroll, { capture: true });
+      scrollListening = false;
+    }
+  };
   reduced?.addEventListener?.('change', onMotion);
   document.addEventListener('visibilitychange', onMotion);
-  window.addEventListener('scroll', onScroll, { passive: true, capture: true });
   if (isButton)
     buttonSurfaces.set(host, {
       scale: pressScale,
@@ -1047,6 +1101,7 @@ export function createSoapBubbleRenderer(
       backdropElement = element;
       backdrop = null;
       delete canvas.dataset.backdrop;
+      syncScrollListener();
       releaseBackdrop = element
         ? subscribeBackdrop(element, (next) => {
             backdrop = next;
@@ -1070,6 +1125,7 @@ export function createSoapBubbleRenderer(
     },
     setLayer(next) {
       layer = next;
+      syncScrollListener();
       draw();
     },
     invalidate() {
@@ -1145,6 +1201,10 @@ export function createSoapBubbleRenderer(
     },
     dispose() {
       disposed = true;
+      if (resizeRaf) {
+        cancelAnimationFrame(resizeRaf);
+        resizeRaf = 0;
+      }
       if (isButton) {
         buttonSurfaces.delete(host);
         host.style.removeProperty('--soap-bubble-press');
@@ -1160,7 +1220,10 @@ export function createSoapBubbleRenderer(
       releaseResolution();
       reduced?.removeEventListener?.('change', onMotion);
       document.removeEventListener('visibilitychange', onMotion);
-      window.removeEventListener('scroll', onScroll, { capture: true });
+      if (scrollListening) {
+        window.removeEventListener('scroll', onScroll, { capture: true });
+        scrollListening = false;
+      }
     },
   };
 }

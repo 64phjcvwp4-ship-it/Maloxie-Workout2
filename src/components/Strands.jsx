@@ -462,7 +462,9 @@ export default function Strands({
       visible: typeof IntersectionObserver === 'undefined',
       lost: false,
       raf: 0,
+      resizeRaf: 0,
       last: 0,
+      lastDraw: 0,
       width: 0,
       height: 0,
       speechT: 0,
@@ -545,9 +547,21 @@ export default function Strands({
     const frame = now => {
       st.raf = 0;
       const p = propsRef.current;
+      const reduced = !!query?.matches;
+      const interactiveActive =
+        p.listening ||
+        st.hover > 0.005 ||
+        st.hoverTarget > 0 ||
+        st.burst > 0.005 ||
+        Math.abs(st.pulse) + Math.abs(st.pulseV) > 0.005 ||
+        st.intro < 0.999;
+      if (!interactiveActive && !reduced && st.lastDraw && now - st.lastDraw < 32) {
+        if (st.visible && !document.hidden && !st.lost) st.raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = st.last ? clamp((now - st.last) / 1000, 0, 0.05) : 0;
       st.last = now;
-      const reduced = !!query?.matches;
+      st.lastDraw = now;
       if (st.introStart < 0 && st.visible) st.introStart = now;
       if (p.intro && !reduced && st.introStart >= 0) {
         const t = clamp((now - st.introStart) / 1400, 0, 1);
@@ -635,8 +649,12 @@ export default function Strands({
     container.addEventListener('pointerdown', onDown);
 
     const resizeObserver = new ResizeObserver(() => {
-      resize();
-      draw();
+      if (st.resizeRaf) return;
+      st.resizeRaf = requestAnimationFrame(() => {
+        st.resizeRaf = 0;
+        resize();
+        draw();
+      });
     });
     resizeObserver.observe(container);
     resize();
@@ -657,6 +675,7 @@ export default function Strands({
 
     return () => {
       if (st.raf) cancelAnimationFrame(st.raf);
+      if (st.resizeRaf) cancelAnimationFrame(st.resizeRaf);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       container.removeEventListener('pointermove', onMove);

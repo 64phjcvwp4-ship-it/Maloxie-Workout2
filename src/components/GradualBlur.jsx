@@ -79,23 +79,32 @@ const GradualBlur = ({
       const from = level(i / count);
       const to = level((i + 1) / count);
       const radius = Math.sqrt(Math.max(to * to - from * from, 0));
-      const filter = [
-        `blur(calc(${radius.toFixed(3)}px * var(--gradual-blur-reveal, 1) * var(--gradual-blur-hover, 1)))`,
-        boost !== 1 ? `saturate(calc(1 + ${(boost - 1).toFixed(4)} * var(--gradual-blur-reveal, 1)))` : ''
-      ]
-        .filter(Boolean)
-        .join(' ');
+      const filter =
+        radius > 0.01 || boost !== 1
+          ? [
+              radius > 0.01
+                ? `blur(calc(${radius.toFixed(3)}px * var(--gradual-blur-reveal, 1) * var(--gradual-blur-hover, 1)))`
+                : '',
+              boost !== 1 ? `saturate(calc(1 + ${(boost - 1).toFixed(4)} * var(--gradual-blur-reveal, 1)))` : ''
+            ]
+              .filter(Boolean)
+              .join(' ')
+          : '';
       const mask = `linear-gradient(${direction}, transparent ${((i / count) * 100).toFixed(2)}%, #000 ${(((i + 1) / count) * 100).toFixed(2)}%)`;
       steps.push({
         position: 'absolute',
         inset: 0,
         borderRadius: 'inherit',
-        backdropFilter: filter,
-        WebkitBackdropFilter: filter,
+        ...(filter
+          ? {
+              backdropFilter: filter,
+              WebkitBackdropFilter: filter,
+              transition: `backdrop-filter ${fade}, -webkit-backdrop-filter ${fade}`
+            }
+          : {}),
         maskImage: mask,
         WebkitMaskImage: mask,
-        opacity,
-        transition: `backdrop-filter ${fade}, -webkit-backdrop-filter ${fade}`
+        opacity
       });
     }
     const stops = Array.from({ length: 9 }, (_, k) => {

@@ -126,30 +126,56 @@ export function SoapBubbleMaterial({
   );
 }
 
+type ThemeListener = () => void;
+const rootThemeListeners = new Set<ThemeListener>();
+let rootThemeObserver: MutationObserver | null = null;
+let rootThemeMedia: MediaQueryList | null = null;
+const notifyRootTheme = () => {
+  for (const listener of rootThemeListeners) listener();
+};
+
+function subscribeRootTheme(listener: ThemeListener) {
+  if (rootThemeListeners.size === 0 && typeof document !== 'undefined') {
+    rootThemeMedia = window.matchMedia?.('(prefers-color-scheme: dark)') ?? null;
+    rootThemeMedia?.addEventListener?.('change', notifyRootTheme);
+    rootThemeObserver = new MutationObserver(notifyRootTheme);
+    rootThemeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  }
+  rootThemeListeners.add(listener);
+  return () => {
+    rootThemeListeners.delete(listener);
+    if (rootThemeListeners.size === 0) {
+      rootThemeObserver?.disconnect();
+      rootThemeObserver = null;
+      rootThemeMedia?.removeEventListener?.('change', notifyRootTheme);
+      rootThemeMedia = null;
+    }
+  };
+}
+
 /**
  * Light or dark, from the nearest data-theme attribute (as sites with a theme
  * switch set it) or else the system preference.
  */
 function useColorScheme(host: RefObject<HTMLElement | null>) {
-  const [scheme, setScheme] = useState<'light' | 'dark'>('light');
+  const [scheme, setScheme] = useState<'light' | 'dark'>(() => {
+    if (typeof document === 'undefined') return 'dark';
+    const rootTheme = document.documentElement.getAttribute('data-theme');
+    if (rootTheme === 'dark') return 'dark';
+    if (rootTheme === 'light') return 'light';
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
   useEffect(() => {
-    const query = matchMedia('(prefers-color-scheme: dark)');
+    const query = window.matchMedia?.('(prefers-color-scheme: dark)');
     const read = () => {
       const theme = host.current?.closest('[data-theme]')?.getAttribute('data-theme');
-      setScheme(theme === 'dark' || (theme !== 'light' && query.matches) ? 'dark' : 'light');
+      setScheme(theme === 'dark' || (theme !== 'light' && Boolean(query?.matches)) ? 'dark' : 'light');
     };
     read();
-    const observer = new MutationObserver(read);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      subtree: true,
-      attributeFilter: ['data-theme'],
-    });
-    query.addEventListener('change', read);
-    return () => {
-      observer.disconnect();
-      query.removeEventListener('change', read);
-    };
+    return subscribeRootTheme(read);
   }, [host]);
   return scheme;
 }
@@ -198,6 +224,7 @@ export function useSoapBubble({
   const latest = useRef(tuning);
   latest.current = tuning;
   const key = JSON.stringify(tuning);
+  const appliedKeyRef = useRef<string | null>(null);
   useLayoutEffect(() => {
     host.current?.style.setProperty(
       '--soap-bubble-tint',
@@ -254,6 +281,7 @@ export function useSoapBubble({
       renderer = createSoapBubbleRenderer(canvas.current, host.current, latest.current, () =>
         setReady(true),
       );
+      appliedKeyRef.current = key;
     } catch {
       renderer = null;
     }
@@ -261,6 +289,7 @@ export function useSoapBubble({
     return () => {
       renderer?.dispose();
       engine.current = null;
+      appliedKeyRef.current = null;
     };
   }, [canvas, host]);
   useEffect(() => {
@@ -270,11 +299,15 @@ export function useSoapBubble({
       (explicit !== 'dark' && !matchMedia('(prefers-color-scheme: dark)').matches);
     engine.current?.setLightTheme(light);
   }, [scheme, host]);
-  useLayoutEffect(() => engine.current?.update(latest.current), [key]);
+  useLayoutEffect(() => {
+    if (!engine.current || appliedKeyRef.current === key) return;
+    appliedKeyRef.current = key;
+    engine.current.update(latest.current);
+  }, [key]);
   const backdropElement = backdrop && 'current' in backdrop ? backdrop.current : (backdrop ?? null);
   useEffect(() => {
     engine.current?.setBackdrop(backdropElement);
-  });
+  }, [backdropElement]);
 
   useEffect(() => {
     if (!interactive) return;

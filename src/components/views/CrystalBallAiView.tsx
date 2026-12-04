@@ -278,6 +278,7 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                 colors={['#d95b56', '#ba5046', '#e89b3c', '#ffe8c2', '#93f1ff', '#3569fa', '#193d9b']}
                 count={3}
                 speed={loading ? 1.55 : 0.95}
+                maxDevicePixelRatio={1.15}
                 interactive
                 clickPulse
               />
@@ -480,10 +481,10 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
             <GradualBlur
               position="bottom"
               height="2.5rem"
-              strength={1.2}
-              layers={4}
+              strength={0}
+              layers={1}
               zIndex={20}
-              tint="rgba(18, 18, 24, 0.72)"
+              tint="rgba(15, 15, 21, 0.88)"
             />
           </div>
         </div>

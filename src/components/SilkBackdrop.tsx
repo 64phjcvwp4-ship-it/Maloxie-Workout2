@@ -80,18 +80,24 @@ void main() {
   float silkRibbon = smoothstep(0.18, 0.92, fold);
   float crest = pow(smoothstep(0.58, 1.0, fold), 2.4);
 
-  // Subtle ambient focal glow biased slightly right toward the emblem
-  vec2 glowCenter = vec2(0.24 * aspect.x, 0.02);
+  // Centered ambient focal glow behind the MetallicPaint emblem
+  vec2 glowCenter = vec2(0.0, 0.16);
   float distToEmblem = length(centered - glowCenter);
-  float emblemGlow = exp(-distToEmblem * distToEmblem * 2.4);
+  float emblemGlow = exp(-distToEmblem * distToEmblem * 2.6);
 
-  // Subtle edge vignette
-  float radial = length((v_uv - 0.5) * vec2(1.15, 1.05));
-  float vignette = 1.0 - smoothstep(0.32, 1.12, radial) * 0.65;
+  // Sweeping arched horizon halo framing the hero and 3-column feature strip
+  float arcRadius = length((centered - vec2(0.0, -0.62)) * vec2(0.68, 1.04));
+  float arcBand = exp(-pow((arcRadius - 0.68) * 3.8, 2.0));
+  float horizonAura = arcBand * (0.58 + 0.42 * silkRibbon);
 
-  vec3 col = mix(u_baseColor, u_silkColor, silkRibbon * (0.48 + 0.52 * emblemGlow));
-  col += u_highlightColor * crest * (0.14 + 0.24 * emblemGlow);
-  col += u_silkColor * emblemGlow * 0.18;
+  // Subtle edge vignette preserving deep Obsidian framing
+  float radial = length((v_uv - 0.5) * vec2(1.12, 1.06));
+  float vignette = 1.0 - smoothstep(0.36, 1.15, radial) * 0.68;
+
+  vec3 col = mix(u_baseColor, u_silkColor, silkRibbon * (0.38 + 0.44 * emblemGlow) + horizonAura * 0.44);
+  col += u_highlightColor * crest * (0.10 + 0.18 * emblemGlow);
+  col += u_highlightColor * horizonAura * 0.16;
+  col += u_silkColor * emblemGlow * 0.16;
   col *= vignette;
 
   float grain = (hash(gl_FragCoord.xy + fract(u_time) * 100.0) - 0.5) * (0.018 * u_noise);
@@ -202,10 +208,13 @@ export const SilkBackdrop: React.FC<SilkBackdropProps> = ({
     const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let raf = 0;
-    let start = performance.now();
+    let resizeRaf = 0;
+    let lastDraw = 0;
+    const start = performance.now();
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const cap = window.innerWidth < 768 ? 0.85 : 1.0;
+      const dpr = Math.min(window.devicePixelRatio || 1, cap);
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -215,15 +224,30 @@ export const SilkBackdrop: React.FC<SilkBackdropProps> = ({
       gl.viewport(0, 0, w, h);
     };
 
+    const scheduleResize = () => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        resize();
+      });
+    };
+
     const onMove = (e: PointerEvent) => {
       pointer.tx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
       pointer.ty = 1 - (e.clientY / Math.max(1, window.innerHeight)) * 2;
     };
 
     const render = (now: number) => {
+      raf = 0;
+      if (document.hidden) return;
+      if (lastDraw && now - lastDraw < 32 && !reduce) {
+        raf = requestAnimationFrame(render);
+        return;
+      }
+      lastDraw = now;
       const elapsed = reduce ? 1.5 : (now - start) * 0.001;
-      pointer.x += (pointer.tx - pointer.x) * 0.04;
-      pointer.y += (pointer.ty - pointer.y) * 0.04;
+      pointer.x += (pointer.tx - pointer.x) * 0.06;
+      pointer.y += (pointer.ty - pointer.y) * 0.06;
 
       gl.useProgram(program);
       gl.bindVertexArray(vao);
@@ -239,21 +263,31 @@ export const SilkBackdrop: React.FC<SilkBackdropProps> = ({
       gl.uniform2f(locs.pointer, pointer.x, pointer.y);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-      if (!reduce) {
+      if (!reduce && !document.hidden) {
+        raf = requestAnimationFrame(render);
+      }
+    };
+
+    const onVisibility = () => {
+      if (!document.hidden && !raf) {
+        lastDraw = 0;
         raf = requestAnimationFrame(render);
       }
     };
 
     resize();
-    const ro = new ResizeObserver(resize);
+    const ro = new ResizeObserver(scheduleResize);
     ro.observe(canvas);
     window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
     raf = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(resizeRaf);
       ro.disconnect();
       window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('visibilitychange', onVisibility);
       gl.deleteBuffer(buf);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program);
@@ -263,7 +297,7 @@ export const SilkBackdrop: React.FC<SilkBackdropProps> = ({
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_72%_48%,rgba(232,155,60,0.18)_0%,rgba(92,52,12,0.12)_42%,#08080a_78%)] ${className}`}
+      className={`pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_48%,rgba(232,155,60,0.18)_0%,rgba(92,52,12,0.12)_42%,#08080a_78%)] ${className}`}
     >
       <canvas ref={canvasRef} className="block w-full h-full" />
     </div>

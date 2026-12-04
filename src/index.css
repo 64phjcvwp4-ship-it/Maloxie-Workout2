@@ -19,6 +19,12 @@
     background-color: var(--background);
     color: var(--text-primary);
     font-feature-settings: "ss01" on, "cv05" on;
+    overflow-x: clip;
+    overscroll-behavior-y: contain;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -38,13 +44,12 @@
 
 @layer components {
   .maloxie-block {
-    background: rgba(18, 18, 24, 0.56);
-    backdrop-filter: blur(36px) saturate(1.25);
-    -webkit-backdrop-filter: blur(36px) saturate(1.25);
+    background: rgba(15, 15, 21, 0.88);
+    contain: layout style;
     border-radius: 1.75rem;
     border: 1px solid rgba(255, 255, 255, 0.065);
     box-shadow:
-      0 24px 52px -18px rgba(0, 0, 0, 0.72),
+      0 20px 44px -18px rgba(0, 0, 0, 0.7),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.065);
   }
 
@@ -96,14 +101,12 @@
   width: 72px;
   margin-right: 18px;
   padding: 6px;
-  background-color: rgba(255, 255, 255, 0.035);
+  background-color: rgba(24, 24, 32, 0.78);
   border-radius: 26px;
   box-shadow:
     rgba(0, 0, 0, 0.55) 0px 20px 40px -12px,
     rgba(232, 155, 60, 0.08) 0px 8px 24px -12px,
     rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 

@@ -58,22 +58,41 @@ const InfiniteSpiral = ({
     const root = rootRef.current;
     if (!root || normalizedItems.length === 0) return;
 
-    let frameId;
+    let frameId = 0;
+    let resizeFrameId = 0;
     let previousTime = performance.now();
     let bounds = root.getBoundingClientRect();
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const scrollEnabled = animationMode === 'scroll' || animationMode === 'all';
     const scrollSpeedMultiplier = Math.max(speed, 0) / 0.55;
     let lastScrollY = window.scrollY;
+    const lastZIndices = new Array(normalizedItems.length);
+    const lastTransforms = new Array(normalizedItems.length);
+    const lastOpacities = new Array(normalizedItems.length);
+    const lastFilters = new Array(normalizedItems.length);
+    const lastPointerEvents = new Array(normalizedItems.length);
+
+    const wake = () => {
+      if (!frameId && visibleRef.current && !document.hidden) {
+        previousTime = performance.now();
+        frameId = requestAnimationFrame(render);
+      }
+    };
 
     const resizeObserver = new ResizeObserver(() => {
-      bounds = root.getBoundingClientRect();
+      if (resizeFrameId) return;
+      resizeFrameId = requestAnimationFrame(() => {
+        resizeFrameId = 0;
+        bounds = root.getBoundingClientRect();
+        wake();
+      });
     });
     resizeObserver.observe(root);
 
     const intersectionObserver = new IntersectionObserver(
       ([entry]) => {
         visibleRef.current = entry.isIntersecting;
+        if (visibleRef.current) wake();
       },
       { threshold: 0.02 }
     );
@@ -89,10 +108,18 @@ const InfiniteSpiral = ({
         -1.5,
         1.5
       );
+      wake();
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
 
+    const onVisibility = () => {
+      if (!document.hidden && visibleRef.current) wake();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     const render = time => {
+      frameId = 0;
+      if (!visibleRef.current || document.hidden) return;
       const delta = Math.min((time - previousTime) / 1000, 0.05);
       previousTime = time;
 
@@ -118,6 +145,7 @@ const InfiniteSpiral = ({
       const responsiveRadius = Math.min(radius, Math.max(72, width * 0.36)) * fit;
       const fadeStart = clamp(1 - edgeFade, 0, 0.98);
       const turnSize = Math.max(cardsPerTurn, 1);
+      const applyBlur = edgeBlur > 0.05;
 
       cardRefs.current.forEach((card, index) => {
         if (!card) return;
@@ -135,24 +163,59 @@ const InfiniteSpiral = ({
         const depthScale = clamp(perspective / Math.max(perspective - z, 1), 0.72, 1.45);
         const visualScale = scale * depthScale;
         const depth = (z / Math.max(responsiveRadius, 1) + 1) / 2;
-        const blur = edgeBlur * smoothstep(0.35, 1, edge);
-        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${offset * verticalSpacing * fit}px, 0) rotateZ(${cardTilt}deg) scale(${visualScale})`;
-        card.style.opacity = opacity.toFixed(3);
-        card.style.filter = blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : 'none';
-        card.style.zIndex = String(Math.round(depth * 100000) + index);
-        card.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
+
+        const nextTransform = `translate3d(-50%, -50%, 0) translate3d(${x.toFixed(1)}px, ${(offset * verticalSpacing * fit).toFixed(1)}px, 0)${cardTilt ? ` rotateZ(${cardTilt}deg)` : ''} scale(${visualScale.toFixed(3)})`;
+        if (lastTransforms[index] !== nextTransform) {
+          lastTransforms[index] = nextTransform;
+          card.style.transform = nextTransform;
+        }
+        const nextOpacity = opacity.toFixed(2);
+        if (lastOpacities[index] !== nextOpacity) {
+          lastOpacities[index] = nextOpacity;
+          card.style.opacity = nextOpacity;
+        }
+        if (applyBlur) {
+          const blur = edgeBlur * smoothstep(0.35, 1, edge);
+          const nextFilter = blur > 0.08 ? `blur(${blur.toFixed(1)}px)` : 'none';
+          if (lastFilters[index] !== nextFilter) {
+            lastFilters[index] = nextFilter;
+            card.style.filter = nextFilter;
+          }
+        }
+        const nextZ = Math.round(depth * 1000) + index;
+        if (lastZIndices[index] !== nextZ) {
+          lastZIndices[index] = nextZ;
+          card.style.zIndex = String(nextZ);
+        }
+        const nextPointer = opacity > 0.25 ? 'auto' : 'none';
+        if (lastPointerEvents[index] !== nextPointer) {
+          lastPointerEvents[index] = nextPointer;
+          card.style.pointerEvents = nextPointer;
+        }
       });
 
-      frameId = requestAnimationFrame(render);
+      const moving =
+        desiredAutoSpeed !== 0 ||
+        draggingRef.current ||
+        Math.abs(autoSpeedRef.current) > 0.002 ||
+        Math.abs(targetProgressRef.current - progressRef.current) > 0.0005;
+
+      if (moving && visibleRef.current && !document.hidden) {
+        frameId = requestAnimationFrame(render);
+      }
     };
 
+    root.__spiralWake = wake;
     frameId = requestAnimationFrame(render);
 
     return () => {
+      delete root.__spiralWake;
       cancelAnimationFrame(frameId);
+      cancelAnimationFrame(resizeFrameId);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [
     normalizedItems,
@@ -204,6 +267,7 @@ const InfiniteSpiral = ({
       }}
       onMouseLeave={() => {
         hoveredRef.current = false;
+        rootRef.current?.__spiralWake?.();
       }}
       onPointerDown={event => {
         if (!dragEnabled || event.button !== 0) return;
@@ -213,6 +277,7 @@ const InfiniteSpiral = ({
         targetProgressRef.current = progressRef.current;
         event.currentTarget.setPointerCapture(event.pointerId);
         event.currentTarget.style.cursor = 'grabbing';
+        rootRef.current?.__spiralWake?.();
       }}
       onPointerMove={event => {
         if (!draggingRef.current) return;

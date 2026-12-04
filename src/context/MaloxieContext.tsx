@@ -68,7 +68,7 @@ interface MaloxieContextValue {
   retryCloudSync: () => Promise<void>;
   actionError: string | null;
   clearActionError: () => void;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: () => Promise<boolean>;
   signOut: () => Promise<void>;
   toggleUnit: (nextUnit: WeightUnit) => Promise<void>;
   toggleDeloadWeek: (active: boolean, label?: string) => Promise<void>;
@@ -631,28 +631,30 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
       unsubGoals();
       unsubPrograms();
     };
-  }, [authReady, user]);
+  }, [authReady, profileReadyUid, user]);
 
-  const signInWithGoogle = useCallback(async () => {
+  const signInWithGoogle = useCallback(async (): Promise<boolean> => {
     setActionError(null);
     try {
       await signInWithPopup(auth, googleProvider);
+      return true;
     } catch (err) {
       const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code) : '';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-        return;
+        return false;
       }
       if (code === 'auth/popup-blocked') {
         setActionError('Google Sign-In popup was blocked by your browser. Allow popups for this site and try again.');
-        return;
+        return false;
       }
       if (code === 'auth/unauthorized-domain') {
         const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
         setActionError(`Sign-in domain "${host}" is not authorized in Firebase Auth.`);
-        return;
+        return false;
       }
       const message = err instanceof Error ? err.message : 'Google Sign-In failed.';
       setActionError(message);
+      return false;
     }
   }, []);
 

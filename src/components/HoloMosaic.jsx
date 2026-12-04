@@ -513,7 +513,10 @@ const HoloMosaic = ({
       waves: []
     };
     let raf = 0;
+    let resizeRaf = 0;
     let last = 0;
+    let lastDraw = 0;
+    let scrollingUntil = 0;
     let visible = true;
     let alive = true;
     let lost = false;
@@ -649,14 +652,23 @@ const HoloMosaic = ({
 
     const frame = now => {
       raf = 0;
-      if (!alive || !visible || document.hidden || lost) return;
+      const s = settingsRef.current;
+      if (!alive || !visible || document.hidden || lost || s.paused) {
+        last = 0;
+        return;
+      }
       if (!ready()) {
         if (job) raf = requestAnimationFrame(frame);
         return;
       }
-      const s = settingsRef.current;
+      const burstActive = state.intro < INTRO_SECONDS || state.waves.length > 0 || (s.mouseInteraction && state.pointer.inside);
+      if (now < scrollingUntil || (!burstActive && lastDraw && now - lastDraw < 32)) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = last && state.started ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
+      lastDraw = now;
       state.started = true;
       const moving = !s.paused && !reduce;
       if (moving) {
@@ -702,7 +714,9 @@ const HoloMosaic = ({
     };
 
     const wake = () => {
-      if (!raf && alive && visible && !document.hidden && !lost) raf = requestAnimationFrame(frame);
+      if (!raf && alive && visible && !document.hidden && !lost && !settingsRef.current.paused) {
+        raf = requestAnimationFrame(frame);
+      }
     };
 
     const locate = event => {
@@ -713,6 +727,7 @@ const HoloMosaic = ({
     };
 
     const onPointerMove = event => {
+      if (settingsRef.current.paused) return;
       const spot = locate(event);
       state.pointer.x = spot.x;
       state.pointer.y = spot.y;
@@ -755,7 +770,19 @@ const HoloMosaic = ({
 
     const onRestored = () => setGeneration(value => value + 1);
 
-    const resizeObserver = new ResizeObserver(resize);
+    const onScroll = () => {
+      scrollingUntil = performance.now() + 130;
+    };
+
+    const scheduleResize = () => {
+      if (resizeRaf || !alive) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        if (alive) resize();
+      });
+    };
+
+    const resizeObserver = new ResizeObserver(scheduleResize);
     resizeObserver.observe(container);
     const intersection = new IntersectionObserver(entries => {
       visible = entries.some(entry => entry.isIntersecting);
@@ -765,6 +792,7 @@ const HoloMosaic = ({
       }
     });
     intersection.observe(container);
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown);
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
@@ -774,16 +802,20 @@ const HoloMosaic = ({
     resize();
     wake();
     wakeRef.current = () => {
-      if (!raf) render();
-      wake();
+      if (!settingsRef.current.paused) {
+        if (!raf) render();
+        wake();
+      }
     };
 
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(resizeRaf);
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);

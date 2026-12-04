@@ -44,11 +44,9 @@
 [data-soap-bubble-ready] > .soap-bubble-control-canvas {
   opacity: 1;
 }
-/* Without WebGL: frosted panels. */
+/* Without WebGL / prior to first frame: clean dark-frosted fallback without expensive GPU blur. */
 .soap-bubble-surface:not([data-soap-bubble-ready]) {
-  background: var(--soap-bubble-fallback-palette), rgb(255 255 255 / 0.28);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  backdrop-filter: blur(18px) saturate(1.6);
+  background: var(--soap-bubble-fallback-palette), rgb(24 24 32 / 0.62);
 }
 
 .soap-bubble-button {

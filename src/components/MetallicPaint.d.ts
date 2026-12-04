@@ -19,6 +19,7 @@ export interface MetallicPaintProps {
   mouseTilt?: number;
   lightMode?: boolean;
   intro?: boolean;
+  replayKey?: number | string;
   paused?: boolean;
   dpr?: number;
   className?: string;

@@ -35,7 +35,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 }) => {
   const {
     user,
-    signInWithGoogle,
     profile,
     unit,
     workouts,
@@ -166,7 +165,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div className="space-y-8">
       {/* Unified Studio Hero Showcase */}
-      <AnimatedContent distance={22} stagger={0.05} trigger="mount">
+      <AnimatedContent distance={18} duration={0.48} trigger="mount">
         <div className="maloxie-block p-6 lg:p-8 space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
@@ -196,15 +195,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 >
                   Ask Maloxie AI
                 </MaloxieButton>
-                {!user && (
-                  <MaloxieButton
-                    variant="subtle"
-                    size="md"
-                    onClick={signInWithGoogle}
-                  >
-                    Sign in with Google to Sync
-                  </MaloxieButton>
-                )}
               </div>
             </div>
 
@@ -225,10 +215,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(232,155,60,0.22)_0%,rgba(180,100,20,0.08)_48%,transparent_74%)] blur-xl"
+                  className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(232,155,60,0.22)_0%,rgba(180,100,20,0.08)_48%,transparent_74%)]"
                 />
                 <MetallicPaint
-                  key={emblemReplayKey}
                   imageSrc="/assets/maloxie-logo-mask.png"
                   color="#f4b86a"
                   backgroundColor="transparent"
@@ -241,6 +230,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   speed={1.0}
                   scale={0.82}
                   mouseTilt={0.75}
+                  dpr={1.15}
+                  replayKey={emblemReplayKey}
                   intro
                 />
               </div>
@@ -477,6 +468,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               energy={0.7}
               colors={['#e89b3c', '#f4b86a', '#ffe8c2', '#93f1ff', '#3569fa']}
               count={3}
+              maxDevicePixelRatio={1.25}
             />
           </div>
           <form onSubmit={handleQuickAsk} className="flex gap-2">
@@ -528,7 +520,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               perspective={1050}
               cardRadius={16}
               centerScale={1.18}
-              edgeBlur={2.5}
+              edgeBlur={0}
               cardsPerTurn={6}
               pauseOnHover
               direction="up"
@@ -538,11 +530,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <GradualBlur
               position="bottom"
               height="4.5rem"
-              strength={1.8}
-              layers={6}
+              strength={0}
+              layers={1}
               exponential
               zIndex={20}
-              tint="rgba(18, 18, 24, 0.72)"
+              tint="rgba(15, 15, 21, 0.88)"
             />
           </div>
         </div>
@@ -617,11 +609,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <GradualBlur
               position="bottom"
               height="3.25rem"
-              strength={1.4}
-              layers={5}
+              strength={0}
+              layers={1}
               exponential
               zIndex={20}
-              tint="rgba(18, 18, 24, 0.72)"
+              tint="rgba(15, 15, 21, 0.88)"
             />
           </div>
         </div>

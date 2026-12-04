@@ -8,6 +8,7 @@ import {
   Target01Icon,
 } from '@hugeicons/core-free-icons';
 import { useMaloxie } from '../../context/MaloxieContext';
+import { HabitRemindersPanel } from '../HabitRemindersPanel';
 import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
 import { MUSCLE_GROUPS } from '../../data/presets';
 import { fromKg, toKg } from '../../utils/units';
@@ -42,7 +43,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
     deleteGoal,
   } = useMaloxie();
 
-  const [section, setSection] = useState<'goals' | 'library' | 'templates'>('goals');
+  const [section, setSection] = useState<'goals' | 'templates' | 'library' | 'reminders'>('goals');
 
   // Goal creation state
   const [goalTitle, setGoalTitle] = useState('Bench 100kg by March');
@@ -149,6 +150,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
               ['goals', `Goals (${goals.length})`],
               ['templates', `Templates (${templates.length})`],
               ['library', `Exercise Library (${exercises.length})`],
+              ['reminders', 'Reminders'],
             ] as const
           ).map(([key, label]) => (
             <MaloxieButton
@@ -653,6 +655,9 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* SECTION 4: TRAINING & HABIT REMINDERS */}
+      {section === 'reminders' && <HabitRemindersPanel />}
     </div>
   );
 };
