@@ -603,8 +603,12 @@ export default function Strands({
       }
     };
 
+    let cachedRect = null;
+    const invalidateRect = () => {
+      cachedRect = null;
+    };
     const local = e => {
-      const r = container.getBoundingClientRect();
+      const r = cachedRect ?? (cachedRect = container.getBoundingClientRect());
       const m = Math.min(r.width, r.height) || 1;
       return [(e.clientX - r.left - r.width / 2) / (m / 2), (e.clientY - r.top - r.height / 2) / (m / 2)];
     };
@@ -647,8 +651,10 @@ export default function Strands({
     container.addEventListener('pointermove', onMove);
     container.addEventListener('pointerleave', onLeave);
     container.addEventListener('pointerdown', onDown);
+    window.addEventListener('scroll', invalidateRect, { passive: true });
 
     const resizeObserver = new ResizeObserver(() => {
+      cachedRect = null;
       if (st.resizeRaf) return;
       st.resizeRaf = requestAnimationFrame(() => {
         st.resizeRaf = 0;
@@ -681,6 +687,7 @@ export default function Strands({
       container.removeEventListener('pointermove', onMove);
       container.removeEventListener('pointerleave', onLeave);
       container.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('scroll', invalidateRect);
       document.removeEventListener('visibilitychange', onVisibility);
       resizeObserver.disconnect();
       intersection?.disconnect();

@@ -8,6 +8,7 @@ import {
   Target01Icon,
 } from '@hugeicons/core-free-icons';
 import { useMaloxie } from '../../context/MaloxieContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { HabitRemindersPanel } from '../HabitRemindersPanel';
 import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
 import { MUSCLE_GROUPS } from '../../data/presets';
@@ -42,6 +43,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
     updateGoalStatus,
     deleteGoal,
   } = useMaloxie();
+  const { t } = useLanguage();
 
   const [section, setSection] = useState<'goals' | 'templates' | 'library' | 'reminders'>('goals');
 
@@ -138,19 +140,19 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#261A66]/[0.1] pb-6">
         <div>
-          <p className="text-xs font-medium text-[#C84608]">Training System</p>
+          <p className="text-xs font-medium text-[#C84608]">{t.library.kicker}</p>
           <h1 className="text-3xl font-display font-bold tracking-[-0.03em] text-[#261A66] mt-1">
-            Goals, Exercise Library &amp; Templates
+            {t.library.headline}
           </h1>
         </div>
 
         <div className="inline-flex flex-wrap items-center gap-2">
           {(
             [
-              ['goals', `Goals (${goals.length})`],
-              ['templates', `Templates (${templates.length})`],
-              ['library', `Exercise Library (${exercises.length})`],
-              ['reminders', 'Reminders'],
+              ['goals', `${t.library.goalsTab} (${goals.length})`],
+              ['templates', `${t.library.templatesTab} (${templates.length})`],
+              ['library', `${t.library.libraryTab} (${exercises.length})`],
+              ['reminders', t.library.remindersTab],
             ] as const
           ).map(([key, label]) => (
             <MaloxieButton
@@ -174,7 +176,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
           >
             <div className="flex items-center gap-2">
               <HugeiconsIcon icon={Target01Icon} size={18} className="text-[#EF5F18]" />
-              <h2 className="text-lg font-display font-semibold text-[#261A66]">Create Training Goal</h2>
+              <h2 className="text-lg font-display font-semibold text-[#261A66]">{t.library.createGoal}</h2>
             </div>
             <div>
               <label className="block text-xs font-medium text-[#5B528C] mb-1">Goal Title</label>
@@ -258,7 +260,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
               size="md"
               className="w-full"
             >
-              Save Goal
+              {t.library.saveGoal}
             </MaloxieButton>
           </form>
 
@@ -350,7 +352,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
             onSubmit={handleCreateTemplate}
             className="lg:col-span-5 maloxie-block p-6 space-y-4"
           >
-            <h2 className="text-lg font-display font-semibold text-[#261A66]">Create Workout Template</h2>
+            <h2 className="text-lg font-display font-semibold text-[#261A66]">{t.library.createTemplate}</h2>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium text-[#5B528C] mb-1">Template Name</label>
@@ -483,7 +485,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
               size="md"
               className="w-full"
             >
-              Save Template
+              {t.library.saveTemplate}
             </MaloxieButton>
           </form>
 
@@ -534,7 +536,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                   className="w-full"
                 >
                   <HugeiconsIcon icon={Dumbbell01Icon} size={14} />
-                  Start Workout
+                  {t.library.startWorkout}
                 </MaloxieButton>
               </div>
             ))}
@@ -598,7 +600,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
               variant="primary"
               size="sm"
             >
-              Add Custom Exercise
+              {t.library.addCustomExercise}
             </MaloxieButton>
           </form>
 
@@ -619,7 +621,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
               type="text"
               value={exSearch}
               onChange={(e) => setExSearch(e.target.value)}
-              placeholder="Search exercises..."
+              placeholder={t.library.searchExercises}
               className="maloxie-input px-3.5 py-1.5 text-xs w-60"
             />
           </div>

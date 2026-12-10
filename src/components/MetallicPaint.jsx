@@ -672,10 +672,15 @@ export default function MetallicPaint({
       alive: true
     };
 
+    let cachedRect = null;
+    const invalidateRect = () => {
+      cachedRect = null;
+    };
+
     const resize = () => {
       const s = settingsRef.current;
-      const rect = container.getBoundingClientRect();
-      const base = s.dpr ?? Math.min(window.devicePixelRatio || 1, 1.5);
+      const rect = (cachedRect = container.getBoundingClientRect());
+      const base = s.dpr ?? Math.min(window.devicePixelRatio || 1, 1.35);
       let ratio = clamp(base, 1, 2);
       const pixels = rect.width * rect.height * ratio * ratio;
       if (pixels > MAX_PIXELS) ratio *= Math.sqrt(MAX_PIXELS / pixels);
@@ -827,6 +832,7 @@ export default function MetallicPaint({
       resizeObserver.disconnect();
       visibility.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('scroll', invalidateRect);
       canvas.removeEventListener('webglcontextlost', onLost);
       container.removeEventListener('pointermove', onMove);
       container.removeEventListener('pointerleave', onLeave);
@@ -859,7 +865,8 @@ export default function MetallicPaint({
     };
 
     const onMove = event => {
-      const rect = container.getBoundingClientRect();
+      const rect = cachedRect ?? (cachedRect = container.getBoundingClientRect());
+      if (!rect.width || !rect.height) return;
       state.targetX = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1.2, 1.2);
       state.targetY = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1, -1.2, 1.2);
       wake();
@@ -904,6 +911,7 @@ export default function MetallicPaint({
     canvas.addEventListener('webglcontextlost', onLost);
     container.addEventListener('pointermove', onMove, { passive: true });
     container.addEventListener('pointerleave', onLeave);
+    window.addEventListener('scroll', invalidateRect, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
 
     const upload = shape => {

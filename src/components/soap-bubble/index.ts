@@ -1,20 +1,11 @@
 export {
   SoapBubbleButton,
   SoapBubbleIconButton,
-  SoapBubbleMenu,
-  SoapBubbleSearch,
-  SoapBubbleSlider,
   SoapBubbleSurface,
-  SoapBubbleToggle,
   soapBubbleSystemDefaults,
   type SoapBubbleButtonProps,
   type SoapBubbleIconButtonProps,
-  type SoapBubbleMenuItem,
-  type SoapBubbleMenuProps,
-  type SoapBubbleSearchProps,
-  type SoapBubbleSliderProps,
   type SoapBubbleSurfaceProps,
-  type SoapBubbleToggleProps,
 } from './soap-bubble-system';
 export { SoapBubbleMaterial, type SoapBubbleMaterialProps } from './use-soap-bubble';
 export {

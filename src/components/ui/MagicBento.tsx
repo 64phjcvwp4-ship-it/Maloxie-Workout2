@@ -20,17 +20,33 @@ export const MagicBentoCard: React.FC<MagicBentoCardProps> = ({
   radius = 28,
 }) => {
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const rectRef = useRef<DOMRect | null>(null);
   const rafRef = useRef<number>(0);
   const posRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   useEffect(() => {
-    return () => cancelAnimationFrame(rafRef.current);
+    const invalidate = () => {
+      rectRef.current = null;
+    };
+    window.addEventListener('scroll', invalidate, { passive: true });
+    window.addEventListener('resize', invalidate, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('scroll', invalidate);
+      window.removeEventListener('resize', invalidate);
+    };
   }, []);
+
+  const handleEnter = () => {
+    if (cardRef.current) {
+      rectRef.current = cardRef.current.getBoundingClientRect();
+    }
+  };
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = cardRef.current;
     if (!el || (!enableSpotlight && !enableBorderGlow)) return;
-    const rect = el.getBoundingClientRect();
+    const rect = rectRef.current ?? (rectRef.current = el.getBoundingClientRect());
     posRef.current.x = e.clientX - rect.left;
     posRef.current.y = e.clientY - rect.top;
     if (!rafRef.current) {
@@ -48,6 +64,7 @@ export const MagicBentoCard: React.FC<MagicBentoCardProps> = ({
   const handleLeave = () => {
     cancelAnimationFrame(rafRef.current);
     rafRef.current = 0;
+    rectRef.current = null;
     cardRef.current?.style.setProperty('--spot-op', '0');
   };
 
@@ -55,6 +72,7 @@ export const MagicBentoCard: React.FC<MagicBentoCardProps> = ({
     <div
       ref={cardRef}
       onClick={onClick}
+      onMouseEnter={handleEnter}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       style={

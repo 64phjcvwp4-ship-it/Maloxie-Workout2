@@ -610,11 +610,18 @@ const HoloMosaic = ({
       gl.bindVertexArray(null);
     };
 
+    let cachedRect = null;
+    const getContainerRect = () => {
+      if (!cachedRect) cachedRect = container.getBoundingClientRect();
+      return cachedRect;
+    };
+
     const resize = () => {
       const s = settingsRef.current;
+      cachedRect = container.getBoundingClientRect();
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const base = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const base = Math.min(s.dpr || window.devicePixelRatio || 1, 1.35);
       const longest = Math.max(width, height) * base;
       const ratio = longest > MAX_RENDER_DIM ? (base * MAX_RENDER_DIM) / longest : base;
       const pixelWidth = Math.max(1, Math.round(width * ratio));
@@ -720,7 +727,7 @@ const HoloMosaic = ({
     };
 
     const locate = event => {
-      const rect = container.getBoundingClientRect();
+      const rect = getContainerRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       return { x, y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
@@ -771,7 +778,8 @@ const HoloMosaic = ({
     const onRestored = () => setGeneration(value => value + 1);
 
     const onScroll = () => {
-      scrollingUntil = performance.now() + 130;
+      cachedRect = null;
+      scrollingUntil = performance.now() + 140;
     };
 
     const scheduleResize = () => {

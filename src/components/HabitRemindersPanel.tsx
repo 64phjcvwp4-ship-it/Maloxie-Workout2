@@ -7,6 +7,7 @@ import {
   Delete02Icon,
 } from '@hugeicons/core-free-icons';
 import { MaloxieButton, MaloxieIconButton } from './ui/MaloxieButton';
+import { useLanguage } from '../context/LanguageContext';
 import {
   getNotificationPermission,
   loadHabitReminders,
@@ -37,6 +38,7 @@ const WEEKDAYS = [
 ];
 
 export const HabitRemindersPanel: React.FC = () => {
+  const { t } = useLanguage();
   const [permission, setPermission] = useState<NotificationPermissionState>(() =>
     getNotificationPermission()
   );
@@ -191,7 +193,7 @@ export const HabitRemindersPanel: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2.5">
             <HugeiconsIcon icon={BellDotIcon} size={18} className="text-[#EF5F18]" />
             <h2 className="text-lg font-display font-semibold text-[#261A66]">
-              Training &amp; Habit Alerts
+              {t.reminders.title}
             </h2>
             <span
               className={`rounded-md px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider border ${
@@ -203,14 +205,14 @@ export const HabitRemindersPanel: React.FC = () => {
               }`}
             >
               {pushStatus === 'active'
-                ? 'Server Push Active'
+                ? t.reminders.statusActive
                 : pushStatus === 'ios-install-required'
-                  ? 'Add to Home Screen for Push'
+                  ? t.reminders.statusIosInstall
                   : pushStatus === 'blocked'
-                    ? 'Notifications Blocked'
+                    ? t.reminders.statusBlocked
                     : pushStatus === 'unsupported'
-                      ? 'Local Alerts Only'
-                      : 'Background Push Off'}
+                      ? t.reminders.statusLocalOnly
+                      : t.reminders.statusOff}
             </span>
           </div>
           <p className="text-xs text-[#5B528C] max-w-2xl leading-relaxed">
@@ -233,7 +235,7 @@ export const HabitRemindersPanel: React.FC = () => {
               disabled={pushBusy}
               onClick={() => void handleEnableBackgroundPush()}
             >
-              {pushBusy ? 'Enabling...' : 'Enable Background Push'}
+              {pushBusy ? t.reminders.enabling : t.reminders.enableBackgroundPush}
             </MaloxieButton>
           )}
           <MaloxieButton
@@ -242,7 +244,7 @@ export const HabitRemindersPanel: React.FC = () => {
             disabled={pushBusy}
             onClick={() => void handleSendTest()}
           >
-            {pushStatus === 'active' ? 'Test Push' : 'Test Alert'}
+            {pushStatus === 'active' ? t.reminders.testPush : t.reminders.testAlert}
           </MaloxieButton>
           {pushStatus === 'active' && (
             <MaloxieButton
@@ -251,7 +253,7 @@ export const HabitRemindersPanel: React.FC = () => {
               disabled={pushBusy}
               onClick={() => void handleDisableBackgroundPush()}
             >
-              Pause Push
+              {t.reminders.pausePush}
             </MaloxieButton>
           )}
         </div>
@@ -273,13 +275,13 @@ export const HabitRemindersPanel: React.FC = () => {
           <div className="flex items-center gap-2">
             <HugeiconsIcon icon={AlarmClockIcon} size={18} className="text-[#EF5F18]" />
             <h3 className="text-base font-display font-semibold text-[#261A66]">
-              New Habit Reminder
+              {t.reminders.newHabitReminder}
             </h3>
           </div>
 
           <div>
             <label className="block text-xs font-medium text-[#5B528C] mb-1">
-              Reminder Title
+              {t.reminders.reminderTitle}
             </label>
             <input
               type="text"
@@ -294,7 +296,7 @@ export const HabitRemindersPanel: React.FC = () => {
 
           <div>
             <label className="block text-xs font-medium text-[#5B528C] mb-1">
-              Prompt Note
+              {t.reminders.promptNote}
             </label>
             <input
               type="text"
@@ -309,7 +311,7 @@ export const HabitRemindersPanel: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
             <div>
               <label className="block text-xs font-medium text-[#5B528C] mb-1">
-                Time of Day
+                {t.reminders.timeOfDay}
               </label>
               <input
                 type="time"
@@ -321,7 +323,7 @@ export const HabitRemindersPanel: React.FC = () => {
             </div>
             <div>
               <span className="block text-xs font-medium text-[#5B528C] mb-1">
-                Repeat Days
+                {t.reminders.repeatDays}
               </span>
               <div className="flex flex-wrap gap-1">
                 {WEEKDAYS.map((w) => {
@@ -351,7 +353,7 @@ export const HabitRemindersPanel: React.FC = () => {
             size="md"
             className="w-full"
           >
-            Add Reminder
+            {t.reminders.addReminder}
           </MaloxieButton>
         </form>
 
@@ -390,7 +392,7 @@ export const HabitRemindersPanel: React.FC = () => {
                   size="xs"
                   onClick={() => void toggleReminder(rem.id)}
                 >
-                  {rem.enabled ? 'Active' : 'Paused'}
+                  {rem.enabled ? t.reminders.active : t.reminders.paused}
                 </MaloxieButton>
                 <MaloxieIconButton
                   variant="subtle"

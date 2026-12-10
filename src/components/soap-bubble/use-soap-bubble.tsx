@@ -314,16 +314,29 @@ export function useSoapBubble({
     const element = (pointerTarget ?? host).current;
     const shape = host.current;
     if (!element || !shape) return;
+    let cachedRect: DOMRect | null = null;
+    const invalidateRect = () => {
+      cachedRect = null;
+    };
+    const getRect = () => {
+      if (!cachedRect) cachedRect = shape.getBoundingClientRect();
+      return cachedRect;
+    };
     // Pointer position in bubble radii, y up, measured from the centre.
     const local = (event: PointerEvent) => {
-      const rect = shape.getBoundingClientRect();
-      const radius = Math.max(1, Math.min(shape.clientWidth, shape.clientHeight) / 2);
+      const rect = getRect();
+      const radius = Math.max(1, Math.min(rect.width, rect.height) / 2);
       return [
         (event.clientX - rect.left - rect.width / 2) / radius,
         -(event.clientY - rect.top - rect.height / 2) / radius,
       ] as const;
     };
     const disabled = () => (element as HTMLButtonElement).disabled === true;
+    const onEnter = (event: PointerEvent) => {
+      cachedRect = shape.getBoundingClientRect();
+      const [x, y] = local(event);
+      engine.current?.pointer(x, y, true);
+    };
     const onMove = (event: PointerEvent) => {
       const [x, y] = local(event);
       engine.current?.pointer(x, y, true);
@@ -352,7 +365,7 @@ export function useSoapBubble({
     const onBlur = () => engine.current?.press(false);
     const listeners: [string, EventListener][] = [
       ['pointermove', onMove as EventListener],
-      ['pointerenter', onMove as EventListener],
+      ['pointerenter', onEnter as EventListener],
       ['pointerleave', onLeave as EventListener],
       ['pointercancel', onLeave as EventListener],
       ['pointerdown', onDown as EventListener],
@@ -362,8 +375,13 @@ export function useSoapBubble({
       ['blur', onBlur],
     ];
     listeners.forEach(([type, listener]) => element.addEventListener(type, listener));
-    return () =>
+    window.addEventListener('scroll', invalidateRect, { passive: true, capture: true });
+    window.addEventListener('resize', invalidateRect, { passive: true });
+    return () => {
       listeners.forEach(([type, listener]) => element.removeEventListener(type, listener));
+      window.removeEventListener('scroll', invalidateRect, { capture: true });
+      window.removeEventListener('resize', invalidateRect);
+    };
   }, [interactive, host, pointerTarget]);
 
   return {

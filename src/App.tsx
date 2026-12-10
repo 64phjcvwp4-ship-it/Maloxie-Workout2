@@ -1,15 +1,18 @@
-import React, { useCallback, useState } from 'react';
-import { MaloxieProvider, useMaloxie } from './context/MaloxieContext';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { MaloxieProvider, hasStaySignedInHint, useMaloxie } from './context/MaloxieContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import HoloMosaic from './components/HoloMosaic';
 import { IntroSplash } from './components/IntroSplash';
-import DashboardView from './components/views/DashboardView';
-import WorkoutLoggerView from './components/views/WorkoutLoggerView';
-import ProgressAnalyticsView from './components/views/ProgressAnalyticsView';
-import LibraryAndGoalsView from './components/views/LibraryAndGoalsView';
-import CrystalBallAiView from './components/views/CrystalBallAiView';
+
+const DashboardView = lazy(() => import('./components/views/DashboardView'));
+const WorkoutLoggerView = lazy(() => import('./components/views/WorkoutLoggerView'));
+const ProgressAnalyticsView = lazy(() => import('./components/views/ProgressAnalyticsView'));
+const LibraryAndGoalsView = lazy(() => import('./components/views/LibraryAndGoalsView'));
+const CrystalBallAiView = lazy(() => import('./components/views/CrystalBallAiView'));
 import { SoapBubbleMaterial } from './components/soap-bubble';
 import { MaloxieButton } from './components/ui/MaloxieButton';
+import { LanguageSwitcher } from './components/ui/LanguageSwitcher';
 import { OfflineIndicator } from './components/ui/OfflineIndicator';
 import { PWAInstallButton } from './components/ui/PWAInstallButton';
 import { useHabitReminderScheduler } from './hooks/useHabitReminderScheduler';
@@ -22,12 +25,14 @@ function MaloxieShell() {
     unit,
     toggleUnit,
     signInWithGoogle,
+    switchAccount,
     signOut,
     cloudSyncStatus,
     retryCloudSync,
     actionError,
     clearActionError,
   } = useMaloxie();
+  const { t } = useLanguage();
 
   useHabitReminderScheduler();
 
@@ -35,8 +40,25 @@ function MaloxieShell() {
   const [templateToLoad, setTemplateToLoad] = useState<WorkoutTemplate | null>(null);
   const [aiInitialPrompt, setAiInitialPrompt] = useState<string>('');
   const [introPhase, setIntroPhase] = useState<'visible' | 'fading' | 'done'>('visible');
+  const [switchingAccount, setSwitchingAccount] = useState(false);
+
+  const hasAutoEnteredRef = useRef(false);
+  const explicitSignOutRef = useRef(false);
+
+  // Stay signed in automatically across page reloads & app restarts when user already has an active Firebase session
+  useEffect(() => {
+    if (!authReady) return;
+    if (user && !hasAutoEnteredRef.current && !explicitSignOutRef.current) {
+      hasAutoEnteredRef.current = true;
+      setIntroPhase('done');
+    } else if (!user) {
+      hasAutoEnteredRef.current = false;
+      explicitSignOutRef.current = false;
+    }
+  }, [authReady, user]);
 
   const handleEnterStudio = useCallback(() => {
+    explicitSignOutRef.current = false;
     setIntroPhase((prev) => {
       if (prev !== 'visible') return prev;
       window.setTimeout(() => {
@@ -47,13 +69,38 @@ function MaloxieShell() {
     });
   }, []);
 
+  const handleSwitchAccount = useCallback(async () => {
+    setSwitchingAccount(true);
+    try {
+      return await switchAccount();
+    } finally {
+      setSwitchingAccount(false);
+    }
+  }, [switchAccount]);
+
+  const handleSignOut = useCallback(async () => {
+    explicitSignOutRef.current = true;
+    await signOut();
+  }, [signOut]);
+
   const navItems: { id: WorkspaceTab; label: string }[] = [
-    { id: 'dashboard', label: 'Dashboard' },
-    { id: 'logger', label: 'Workout Log' },
-    { id: 'progress', label: 'Progress' },
-    { id: 'library', label: 'Library' },
-    { id: 'ai', label: 'Maloxie AI' },
+    { id: 'dashboard', label: t.nav.dashboard },
+    { id: 'logger', label: t.nav.logger },
+    { id: 'progress', label: t.nav.progress },
+    { id: 'library', label: t.nav.library },
+    { id: 'ai', label: t.nav.ai },
   ];
+
+  // Prevent flashing the sign-in cover while Firebase restores a previously signed-in session
+  if (!authReady && hasStaySignedInHint() && introPhase === 'visible') {
+    return (
+      <div className="min-h-[100dvh] w-full bg-[#FFFFFF] text-[#261A66] flex flex-col items-center justify-center gap-4 px-6 text-center">
+        <span aria-hidden="true" className="maloxie-logo-mark h-7 w-8 animate-pulse" />
+        <p className="text-sm font-medium text-[#5B528C]">{t.auth.restoringSession}</p>
+        <OfflineIndicator />
+      </div>
+    );
+  }
 
   if (introPhase !== 'done') {
     return (
@@ -66,7 +113,8 @@ function MaloxieShell() {
           onClearError={clearActionError}
           onEnter={handleEnterStudio}
           onSignIn={signInWithGoogle}
-          onSignOut={signOut}
+          onSwitchAccount={handleSwitchAccount}
+          onSignOut={handleSignOut}
         />
         <OfflineIndicator />
       </>
@@ -111,7 +159,7 @@ function MaloxieShell() {
 
       <div className="relative z-10 flex flex-col flex-1">
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 bg-[#FFFFFF]/84 border-b border-[#261A66]/[0.12] backdrop-blur-md">
+      <header className="sticky top-0 z-40 bg-[#FFFFFF]/92 border-b border-[#261A66]/[0.12] backdrop-blur-[4px]">
         <div className="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between gap-8">
           {/* Zone 1: Brand mark + wordmark */}
           <a
@@ -150,7 +198,7 @@ function MaloxieShell() {
               size="md"
               onClick={() => setActiveTab('logger')}
             >
-              Log Workout
+              {t.nav.logWorkout}
             </MaloxieButton>
           </div>
         </div>
@@ -171,21 +219,21 @@ function MaloxieShell() {
       </header>
 
       {/* Workspace Utility Strip (below header per Top Bar Contract) */}
-      <div className="relative z-10 border-b border-[#261A66]/[0.08] bg-[#F7F6FC]/78 backdrop-blur-sm">
+      <div className="relative z-10 border-b border-[#261A66]/[0.08] bg-[#F7F6FC]/92">
         <div className="max-w-7xl w-full mx-auto px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#5B528C]">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="text-[#261A66] font-medium">
               {user
-                ? `${user.email} · ${
+                ? `${user.email || user.displayName || 'Athlete'} · ${
                     cloudSyncStatus === 'syncing'
-                      ? 'Syncing to Cloud...'
+                      ? t.auth.syncingCloud
                       : cloudSyncStatus === 'error'
-                        ? 'Sync Paused'
-                        : 'Cloud Synced'
+                        ? t.auth.syncPaused
+                        : t.auth.cloudSynced
                   }`
                 : authReady
-                  ? 'Guest Workspace (Local Mode)'
-                  : 'Initializing Workspace...'}
+                  ? t.auth.guestWorkspace
+                  : t.auth.initializingWorkspace}
             </span>
             <span aria-hidden="true" className="text-[#261A66]/35">·</span>
             <div className="inline-flex items-center gap-1">
@@ -209,25 +257,37 @@ function MaloxieShell() {
                 size="xs"
                 onClick={retryCloudSync}
               >
-                Retry Cloud Sync
+                {t.auth.retryCloudSync}
               </MaloxieButton>
             )}
+            <LanguageSwitcher size="xs" />
             <PWAInstallButton size="xs" />
             {user ? (
-              <MaloxieButton
-                variant="subtle"
-                size="xs"
-                onClick={signOut}
-              >
-                Sign Out
-              </MaloxieButton>
+              <>
+                <MaloxieButton
+                  variant="secondary"
+                  size="xs"
+                  disabled={switchingAccount}
+                  onClick={() => void handleSwitchAccount()}
+                  data-testid="switch-account-btn"
+                >
+                  {switchingAccount ? t.auth.switchingAccount : t.auth.switchAccount}
+                </MaloxieButton>
+                <MaloxieButton
+                  variant="subtle"
+                  size="xs"
+                  onClick={() => void handleSignOut()}
+                >
+                  {t.auth.signOut}
+                </MaloxieButton>
+              </>
             ) : (
               <MaloxieButton
                 variant="secondary"
                 size="xs"
                 onClick={signInWithGoogle}
               >
-                Sign in with Google
+                {t.auth.signInWithGoogle}
               </MaloxieButton>
             )}
           </div>
@@ -241,11 +301,11 @@ function MaloxieShell() {
             <div className="flex items-center gap-2.5 shrink-0">
               {user && cloudSyncStatus === 'error' && (
                 <MaloxieButton variant="secondary" size="xs" onClick={retryCloudSync}>
-                  Retry Sync
+                  {t.auth.retrySync}
                 </MaloxieButton>
               )}
               <MaloxieButton variant="subtle" size="xs" onClick={clearActionError}>
-                Dismiss
+                {t.auth.dismiss}
               </MaloxieButton>
             </div>
           </div>
@@ -254,45 +314,55 @@ function MaloxieShell() {
 
       {/* Main Viewport */}
       <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-6 py-8">
-        {activeTab === 'dashboard' && (
-          <DashboardView
-            onNavigate={setActiveTab}
-            onAskCrystalBall={(prompt) => {
-              setAiInitialPrompt(prompt);
-              setActiveTab('ai');
-            }}
-          />
-        )}
-        {activeTab === 'logger' && (
-          <WorkoutLoggerView
-            selectedTemplateToLoad={templateToLoad}
-            onClearTemplateToLoad={() => setTemplateToLoad(null)}
-          />
-        )}
-        {activeTab === 'progress' && <ProgressAnalyticsView />}
-        {activeTab === 'library' && (
-          <LibraryAndGoalsView
-            onStartTemplate={(tpl) => {
-              setTemplateToLoad(tpl);
-              setActiveTab('logger');
-            }}
-          />
-        )}
-        {activeTab === 'ai' && (
-          <CrystalBallAiView
-            initialPrompt={aiInitialPrompt}
-            onClearInitialPrompt={() => setAiInitialPrompt('')}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div className="maloxie-block p-12 flex items-center justify-center">
+              <span aria-hidden="true" className="maloxie-logo-mark h-6 w-7 animate-pulse" />
+            </div>
+          }
+        >
+          <div key={activeTab} className="maloxie-view-enter">
+            {activeTab === 'dashboard' && (
+              <DashboardView
+                onNavigate={setActiveTab}
+                onAskCrystalBall={(prompt) => {
+                  setAiInitialPrompt(prompt);
+                  setActiveTab('ai');
+                }}
+              />
+            )}
+            {activeTab === 'logger' && (
+              <WorkoutLoggerView
+                selectedTemplateToLoad={templateToLoad}
+                onClearTemplateToLoad={() => setTemplateToLoad(null)}
+              />
+            )}
+            {activeTab === 'progress' && <ProgressAnalyticsView />}
+            {activeTab === 'library' && (
+              <LibraryAndGoalsView
+                onStartTemplate={(tpl) => {
+                  setTemplateToLoad(tpl);
+                  setActiveTab('logger');
+                }}
+              />
+            )}
+            {activeTab === 'ai' && (
+              <CrystalBallAiView
+                initialPrompt={aiInitialPrompt}
+                onClearInitialPrompt={() => setAiInitialPrompt('')}
+              />
+            )}
+          </div>
+        </Suspense>
       </main>
 
       <footer className="relative z-10 border-t border-[#261A66]/[0.1] py-6 px-6 flex flex-col items-center justify-center gap-1.5 text-center text-xs text-[#5B528C]">
         <div className="flex items-center justify-center gap-2 text-[#261A66] font-medium">
           <span aria-hidden="true" className="maloxie-logo-mark h-3.5 w-4 shrink-0" />
-          <span>Maloxie Strength Log &amp; AI Training Studio · {user ? 'Cloud Synced' : 'Local Workspace'}</span>
+          <span>{user ? t.workspace.footerCloud : t.workspace.footerLocal}</span>
         </div>
         <p className="text-[11px] text-[#5B528C]/80">
-          Components from React Bits and React Drops
+          {t.cover.footerComponents}
         </p>
       </footer>
       </div>
@@ -304,11 +374,13 @@ function MaloxieShell() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <SoapBubbleMaterial environment="studio">
-        <MaloxieProvider>
-          <MaloxieShell />
-        </MaloxieProvider>
-      </SoapBubbleMaterial>
+      <LanguageProvider>
+        <SoapBubbleMaterial environment="studio">
+          <MaloxieProvider>
+            <MaloxieShell />
+          </MaloxieProvider>
+        </SoapBubbleMaterial>
+      </LanguageProvider>
     </ErrorBoundary>
   );
 }

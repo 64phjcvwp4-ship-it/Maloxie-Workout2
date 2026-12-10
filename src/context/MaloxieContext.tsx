@@ -8,7 +8,9 @@ import React, {
   type ReactNode,
 } from 'react';
 import {
+  browserLocalPersistence,
   onAuthStateChanged,
+  setPersistence,
   signInWithPopup,
   signOut as firebaseSignOut,
   type User,
@@ -28,6 +30,7 @@ import {
 } from 'firebase/firestore';
 import {
   auth,
+  authPersistenceReady,
   db,
   googleProvider,
   handleFirestoreError,
@@ -69,6 +72,7 @@ interface MaloxieContextValue {
   actionError: string | null;
   clearActionError: () => void;
   signInWithGoogle: () => Promise<boolean>;
+  switchAccount: () => Promise<boolean>;
   signOut: () => Promise<void>;
   toggleUnit: (nextUnit: WeightUnit) => Promise<void>;
   toggleDeloadWeek: (active: boolean, label?: string) => Promise<void>;
@@ -122,6 +126,25 @@ function sanitizeDocId(rawId: string | undefined, fallbackPrefix: string): strin
 }
 
 const GUEST_STORAGE_KEY = 'maloxie_guest_workspace_v1';
+const STAY_SIGNED_IN_KEY = 'maloxie_stay_signed_in_v1';
+
+export function hasStaySignedInHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(STAY_SIGNED_IN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setStaySignedInHint(signedIn: boolean) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(STAY_SIGNED_IN_KEY, signedIn ? '1' : '0');
+  } catch {
+    // Ignore storage quota issues
+  }
+}
 
 interface GuestWorkspaceData {
   unit: WeightUnit;
@@ -470,50 +493,62 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
   }, [bootstrapUserWorkspace, user]);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
-      setProfileReadyUid(null);
-      if (nextUser) {
-        setDataLoading(true);
-        try {
-          await bootstrapUserWorkspace(nextUser);
-        } catch (err) {
-          let message = err instanceof Error ? err.message : 'Failed to initialize profile.';
+    let active = true;
+    let unsub: (() => void) | undefined;
+
+    void authPersistenceReady.then(() => {
+      if (!active) return;
+      unsub = onAuthStateChanged(auth, async (nextUser) => {
+        if (!active) return;
+        setStaySignedInHint(Boolean(nextUser));
+        setUser(nextUser);
+        setProfileReadyUid(null);
+        if (nextUser) {
+          setDataLoading(true);
           try {
-            const parsed = JSON.parse(message);
-            if (parsed && typeof parsed.error === 'string') {
-              message = `Cloud sync permission error (${parsed.operationType ?? 'write'} at ${parsed.path ?? 'profile'}): ${parsed.error}`;
+            await bootstrapUserWorkspace(nextUser);
+          } catch (err) {
+            let message = err instanceof Error ? err.message : 'Failed to initialize profile.';
+            try {
+              const parsed = JSON.parse(message);
+              if (parsed && typeof parsed.error === 'string') {
+                message = `Cloud sync permission error (${parsed.operationType ?? 'write'} at ${parsed.path ?? 'profile'}): ${parsed.error}`;
+              }
+            } catch {
+              // keep original message
             }
-          } catch {
-            // keep original message
+            setActionError(message);
+            setDataLoading(false);
           }
-          setActionError(message);
+        } else {
+          setCloudSyncStatus('local');
+          const guest = loadGuestWorkspace();
+          setGuestState(guest);
+          setProfile({
+            uid: 'guest',
+            displayName: 'Athlete',
+            email: '',
+            preferredUnit: guest.unit,
+            activeDeloadWeek: guest.activeDeloadWeek,
+            deloadLabel: guest.deloadLabel,
+          });
+          setWorkouts(guest.workouts);
+          setTemplates(guest.templates);
+          setExercises(guest.exercises);
+          setPrs(guest.prs);
+          setMeasurements(guest.measurements);
+          setGoals(guest.goals);
+          setPrograms(guest.programs);
           setDataLoading(false);
         }
-      } else {
-        setCloudSyncStatus('local');
-        const guest = loadGuestWorkspace();
-        setGuestState(guest);
-        setProfile({
-          uid: 'guest',
-          displayName: 'Athlete',
-          email: '',
-          preferredUnit: guest.unit,
-          activeDeloadWeek: guest.activeDeloadWeek,
-          deloadLabel: guest.deloadLabel,
-        });
-        setWorkouts(guest.workouts);
-        setTemplates(guest.templates);
-        setExercises(guest.exercises);
-        setPrs(guest.prs);
-        setMeasurements(guest.measurements);
-        setGoals(guest.goals);
-        setPrograms(guest.programs);
-        setDataLoading(false);
-      }
-      setAuthReady(true);
+        setAuthReady(true);
+      });
     });
-    return () => unsub();
+
+    return () => {
+      active = false;
+      unsub?.();
+    };
   }, [bootstrapUserWorkspace]);
 
   // Keep reactive state synced to localStorage guest workspace when signed out or before cloud bootstrap finishes
@@ -633,18 +668,28 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
     };
   }, [authReady, profileReadyUid, user]);
 
-  const signInWithGoogle = useCallback(async (): Promise<boolean> => {
+  const runGooglePopupAuth = useCallback(async (): Promise<boolean> => {
     setActionError(null);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await authPersistenceReady;
+      await setPersistence(auth, browserLocalPersistence).catch(() => undefined);
+      const cred = await signInWithPopup(auth, googleProvider);
+      if (cred?.user) {
+        setStaySignedInHint(true);
+      }
       return true;
     } catch (err) {
-      const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code) : '';
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         return false;
       }
       if (code === 'auth/popup-blocked') {
-        setActionError('Google Sign-In popup was blocked by your browser. Allow popups for this site and try again.');
+        setActionError(
+          'Google Sign-In popup was blocked by your browser. Allow popups for this site and try again.'
+        );
         return false;
       }
       if (code === 'auth/unauthorized-domain') {
@@ -658,8 +703,17 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const signInWithGoogle = useCallback(async (): Promise<boolean> => {
+    return runGooglePopupAuth();
+  }, [runGooglePopupAuth]);
+
+  const switchAccount = useCallback(async (): Promise<boolean> => {
+    return runGooglePopupAuth();
+  }, [runGooglePopupAuth]);
+
   const signOut = useCallback(async () => {
     setActionError(null);
+    setStaySignedInHint(false);
     await firebaseSignOut(auth);
   }, []);
 
@@ -1390,6 +1444,7 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
       actionError,
       clearActionError,
       signInWithGoogle,
+      switchAccount,
       signOut,
       toggleUnit,
       toggleDeloadWeek,
@@ -1437,6 +1492,7 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
       saveTemplate,
       saveWorkout,
       signInWithGoogle,
+      switchAccount,
       signOut,
       templates,
       toggleDeloadWeek,

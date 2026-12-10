@@ -26,7 +26,7 @@ test.describe('Maloxie visual regression & PWA checks', () => {
     const installBtn = page.getByRole('button', { name: /Install App/i });
     await expect(installBtn).toBeVisible();
     await installBtn.click();
-    const dialog = page.getByRole('dialog', { name: /Add Maloxie to Home Screen/i });
+    const dialog = page.getByRole('dialog', { name: /Install Maloxie on Your Device/i });
     await expect(dialog).toBeVisible();
     const onTop = await page.evaluate(() => {
       const dlg = document.querySelector('[role="dialog"]');
@@ -35,10 +35,10 @@ test.describe('Maloxie visual regression & PWA checks', () => {
       return Boolean(topEl && dlg.contains(topEl));
     });
     expect(onTop, 'Install dialog must sit cleanly above hero controls').toBe(true);
-    await page.getByRole('button', { name: 'Got it' }).click();
+    await page.getByRole('button', { name: 'Done' }).click();
     await expect(dialog).toBeHidden();
 
-    // Scroll to bottom on phone/iPad and verify SilkBackdrop still covers the viewport bottom
+    // Scroll to bottom on phone/iPad and verify backdrop still covers the viewport bottom
     const bottomCheck = await page.evaluate(() => {
       window.scrollTo(0, document.body.scrollHeight);
       const canvas = document.querySelector('div[aria-label="Maloxie Sign In Page"] canvas');
@@ -54,6 +54,49 @@ test.describe('Maloxie visual regression & PWA checks', () => {
     await expect(page).toHaveScreenshot(`${testInfo.project.name}-cover.png`, {
       fullPage: false,
     });
+    expect(errors).toEqual([]);
+  });
+
+  test('language switcher changes UI copy across all 6 languages and persists', async ({
+    page,
+  }, testInfo) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('heading', { name: /Heavy iron/i }).waitFor({ state: 'visible' });
+
+    const cases = [
+      { option: 'Français', coverHeading: /La fonte mesurée/i, htmlLang: 'fr' },
+      { option: 'Español', coverHeading: /Hierro pesado/i, htmlLang: 'es' },
+      { option: 'Português', coverHeading: /Ferro pesado/i, htmlLang: 'pt' },
+      { option: '日本語', coverHeading: /重き鉄を/i, htmlLang: 'ja' },
+      { option: 'Bahasa Indonesia', coverHeading: /Beban berat/i, htmlLang: 'id' },
+    ];
+
+    for (const c of cases) {
+      await page.getByTestId('language-switcher-btn').click();
+      const menu = page.getByRole('menu');
+      await expect(menu).toBeVisible();
+      await menu.getByRole('menuitemradio', { name: new RegExp(c.option, 'i') }).click();
+      await expect(page.getByRole('heading', { name: c.coverHeading })).toBeVisible();
+      const langAttr = await page.evaluate(() => document.documentElement.lang);
+      expect(langAttr).toBe(c.htmlLang);
+      await assertNoHorizontalOverflow(page, `${testInfo.project.name}-lang-${c.htmlLang}`);
+    }
+
+    // Verify selected language persists across page reload (Bahasa Indonesia -> workspace)
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { name: /Beban berat/i })).toBeVisible();
+
+    // Enter workspace in Indonesian, verify header/hero localized, then restore English
+    await page.getByRole('button', { name: /Lanjutkan sebagai Tamu/i }).click();
+    await expect(page.getByRole('heading', { name: /Setiap set terukur/i })).toBeVisible();
+
+    await page.getByTestId('language-switcher-btn').click();
+    await page.getByRole('menu').getByRole('menuitemradio', { name: /English/i }).click();
+    await expect(page.getByRole('heading', { name: /Every set measured/i })).toBeVisible();
+
     expect(errors).toEqual([]);
   });
 

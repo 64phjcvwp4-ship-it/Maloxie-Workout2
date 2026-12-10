@@ -9,6 +9,7 @@ import {
   Delete02Icon,
 } from '@hugeicons/core-free-icons';
 import { useMaloxie } from '../../context/MaloxieContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
 import { MUSCLE_GROUPS } from '../../data/presets';
 import {
@@ -34,6 +35,7 @@ export const ProgressAnalyticsView: React.FC = () => {
     addMeasurement,
     deleteMeasurement,
   } = useMaloxie();
+  const { t } = useLanguage();
 
   // Strength chart state
   const loggedExerciseNames = useMemo(() => {
@@ -689,9 +691,9 @@ export const ProgressAnalyticsView: React.FC = () => {
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#261A66]/[0.1] pb-6">
         <div>
-          <p className="text-xs font-medium text-[#C84608]">Strength &amp; Volume Analytics</p>
+          <p className="text-xs font-medium text-[#C84608]">{t.progress.kicker}</p>
           <h1 className="text-3xl font-display font-bold tracking-[-0.03em] text-[#261A66] mt-1">
-            Progressive Overload, PRs &amp; Body Metrics
+            {t.progress.headline}
           </h1>
         </div>
 
@@ -699,15 +701,15 @@ export const ProgressAnalyticsView: React.FC = () => {
         <div className="flex items-center gap-3 maloxie-block px-5 py-3.5">
           <div>
             <p className="text-xs font-medium text-[#261A66]">
-              Deload Week Tracker · 14d Avg RPE{' '}
+              {t.progress.deloadTracker} · 14d Avg RPE{' '}
               <span className="font-mono tabular-nums">{volumeSummaries.avg14Rpe || '—'}</span>
             </p>
             <p className="text-[11px] text-[#5B528C]">
               {profile?.activeDeloadWeek
-                ? 'Active: Target -40% volume & RPE 6–6.5'
+                ? t.progress.deloadActiveNote
                 : volumeSummaries.deloadSuggested
-                  ? 'Elevated fatigue detected — deload recommended'
-                  : 'Fatigue nominal'}
+                  ? t.progress.fatigueRecommended
+                  : t.progress.fatigueNominal}
             </p>
           </div>
           <MaloxieButton
@@ -715,7 +717,7 @@ export const ProgressAnalyticsView: React.FC = () => {
             size="sm"
             onClick={() => toggleDeloadWeek(!profile?.activeDeloadWeek)}
           >
-            {profile?.activeDeloadWeek ? 'End Deload' : 'Start Deload'}
+            {profile?.activeDeloadWeek ? t.progress.endDeload : t.progress.startDeload}
           </MaloxieButton>
         </div>
       </div>
@@ -726,7 +728,7 @@ export const ProgressAnalyticsView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3">
             <HugeiconsIcon icon={ChartLineData01Icon} size={19} className="text-[#EF5F18]" />
             <h2 className="text-lg font-display font-semibold text-[#261A66]">
-              Strength Progress Over Time
+              {t.progress.strengthProgress}
             </h2>
             <select
               value={activeExercise}
@@ -789,7 +791,7 @@ export const ProgressAnalyticsView: React.FC = () => {
           <div>
             <p className="text-xs font-medium text-[#C84608]">Multi-Session Progression</p>
             <h2 className="text-lg font-display font-semibold text-[#261A66]">
-              Progressive Overload Tracker
+              {t.progress.overloadTracker}
             </h2>
           </div>
           <p className="text-xs text-[#5B528C]">
@@ -871,7 +873,7 @@ export const ProgressAnalyticsView: React.FC = () => {
           <div>
             <p className="text-xs font-medium text-[#C84608]">Session-to-Session Delta</p>
             <h2 className="text-lg font-display font-semibold text-[#261A66]">
-              Current vs Previous Workout Comparison
+              {t.progress.sessionComparison}
             </h2>
           </div>
 
@@ -1025,7 +1027,7 @@ export const ProgressAnalyticsView: React.FC = () => {
           <div>
             <p className="text-xs font-medium text-[#5B528C]">6-Week Trend</p>
             <h2 className="text-lg font-display font-semibold text-[#261A66]">
-              Weekly Training Volume Summary
+              {t.progress.weeklyVolumeSummary}
             </h2>
           </div>
           <div className="grid grid-cols-6 gap-2 items-end h-36 pt-4">
@@ -1059,7 +1061,7 @@ export const ProgressAnalyticsView: React.FC = () => {
                   <div className="flex justify-between text-xs font-mono tabular-nums">
                     <span className="text-[#261A66] font-sans">{mg}</span>
                     <span className="text-[#5B528C]">
-                      {entry.sets} sets · {formatVolume(entry.volumeKg, unit)} ({share}%)
+                      {entry.sets} {t.dashboard.setsLabel} · {formatVolume(entry.volumeKg, unit)} ({share}%)
                     </span>
                   </div>
                   <div className="h-1.5 rounded-full bg-[#261A66]/[0.08] overflow-hidden">
@@ -1078,7 +1080,7 @@ export const ProgressAnalyticsView: React.FC = () => {
         <div className="lg:col-span-6 maloxie-block p-6 space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-[#5B528C]">Monthly Progress Overview</p>
+              <p className="text-xs font-medium text-[#5B528C]">{t.progress.monthlyProgressOverview}</p>
               <h2 className="text-lg font-display font-semibold text-[#261A66]">
                 {monthCalendar.monthLabel}
               </h2>
@@ -1170,7 +1172,7 @@ export const ProgressAnalyticsView: React.FC = () => {
           <div>
             <p className="text-xs font-medium text-[#C84608]">Auto-Updated Benchmarks</p>
             <h2 className="text-lg font-display font-semibold text-[#261A66]">
-              Personal Records (PR) Tracker
+              {t.progress.prTracker}
             </h2>
           </div>
           <HugeiconsIcon icon={Award01Icon} size={19} className="text-[#EF5F18]" />
@@ -1224,7 +1226,7 @@ export const ProgressAnalyticsView: React.FC = () => {
           <div>
             <p className="text-xs font-medium text-[#5B528C]">Linked Anthropometrics</p>
             <h2 className="text-lg font-display font-semibold text-[#261A66]">
-              Weight &amp; Body Measurements Log
+              {t.progress.bodyMeasurementsLog}
             </h2>
           </div>
           <HugeiconsIcon icon={BodyWeightIcon} size={19} className="text-[#261A66]" />
@@ -1335,7 +1337,7 @@ export const ProgressAnalyticsView: React.FC = () => {
               disabled={measSaving}
               className="w-full"
             >
-              {measSaving ? 'Saving...' : 'Log Check-In'}
+              {measSaving ? t.progress.saving : t.progress.logCheckIn}
             </MaloxieButton>
           </div>
         </form>
@@ -1415,7 +1417,7 @@ export const ProgressAnalyticsView: React.FC = () => {
           <div>
             <p className="text-xs font-medium text-[#5B528C]">Recovery &amp; Joint Monitoring</p>
             <h2 className="text-lg font-display font-semibold text-[#261A66]">
-              Injury &amp; Pain Notes History
+              {t.progress.injuryHistory}
             </h2>
           </div>
           <HugeiconsIcon icon={Activity01Icon} size={19} className="text-[#EF5F18]" />

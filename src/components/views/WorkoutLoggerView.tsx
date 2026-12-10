@@ -10,6 +10,7 @@ import {
   Timer01Icon,
 } from '@hugeicons/core-free-icons';
 import { useMaloxie } from '../../context/MaloxieContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { DEFAULT_WARMUP_ITEMS, MUSCLE_GROUPS } from '../../data/presets';
 import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
 import { GlassRadioSelector, TactilePillButton } from '../ui/UiverseControls';
@@ -74,6 +75,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
     saveWorkout,
     deleteWorkout,
   } = useMaloxie();
+  const { t } = useLanguage();
 
   const [editingWorkoutId, setEditingWorkoutId] = useState<string | undefined>(undefined);
   const [date, setDate] = useState(todayIsoDate());
@@ -587,10 +589,10 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#261A66]/[0.1] pb-6">
         <div>
           <p className="text-xs font-medium text-[#C84608]">
-            {editingWorkoutId ? 'Editing Logged Session' : 'Active Workout Logger'}
+            {editingWorkoutId ? t.logger.editingSession : t.logger.activeLogger}
           </p>
           <h1 className="text-3xl font-display font-bold tracking-[-0.03em] text-[#261A66] mt-1">
-            Log Sets, RPE &amp; Progressive Overload
+            {t.logger.headline}
           </h1>
         </div>
 
@@ -603,7 +605,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
           <HugeiconsIcon icon={Timer01Icon} size={18} className="text-[#EF5F18]" />
           <div className="pr-2">
             <p className="text-[11px] font-medium text-[#5B528C]">
-              {restFinishedFlash ? 'Rest Complete!' : 'Rest Timer'}
+              {restFinishedFlash ? t.logger.restComplete : t.logger.restTimer}
             </p>
             <p
               className={`text-lg font-mono tabular-nums font-semibold leading-none mt-0.5 ${
@@ -632,7 +634,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   size="xs"
                   onClick={handleToggleTimerPause}
                 >
-                  {restRunning ? 'Pause' : 'Resume'}
+                  {restRunning ? t.logger.pause : t.logger.resume}
                 </MaloxieButton>
                 <MaloxieButton
                   variant="subtle"
@@ -644,7 +646,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                     void cancelServerRestTimer();
                   }}
                 >
-                  Reset
+                  {t.logger.reset}
                 </MaloxieButton>
               </>
             )}
@@ -661,10 +663,10 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
               <HugeiconsIcon icon={BellDotIcon} size={13} />
               <span>
                 {notifPermission !== 'granted' && notifPermission !== 'unsupported'
-                  ? 'Enable Alerts'
+                  ? t.logger.enableAlerts
                   : timerAlertsEnabled
-                    ? 'Alerts On'
-                    : 'Muted'}
+                    ? t.logger.alertsOn
+                    : t.logger.muted}
               </span>
             </MaloxieButton>
           </div>
@@ -676,9 +678,9 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
         <div className="lg:col-span-4 space-y-6">
           <div className="maloxie-block p-6 space-y-4">
             <div>
-              <p className="text-xs font-medium text-[#C84608]">Quick Split Selector</p>
+              <p className="text-xs font-medium text-[#C84608]">{t.logger.quickSplitSelector}</p>
               <h2 className="text-base font-display font-semibold text-[#261A66]">
-                Load Workout Template
+                {t.logger.loadTemplate}
               </h2>
             </div>
 
@@ -696,7 +698,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
 
             <div className="pt-3 border-t border-[#261A66]/[0.08] space-y-2">
               <label className="block text-xs font-medium text-[#5B528C]">
-                Or pick any saved / AI template
+                {t.logger.chooseTemplate} ({templates.length})
               </label>
               <select
                 value=""
@@ -706,10 +708,10 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                 }}
                 className="w-full maloxie-input px-3.5 py-2 text-xs"
               >
-                <option value="">Choose from {templates.length} templates...</option>
-                {templates.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    [{t.source.toUpperCase()}] {t.name}
+                <option value="">{t.logger.chooseTemplate} {templates.length}...</option>
+                {templates.map((tpl) => (
+                  <option key={tpl.id} value={tpl.id}>
+                    [{tpl.source.toUpperCase()}] {tpl.name}
                   </option>
                 ))}
               </select>
@@ -721,7 +723,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
             <div>
               <p className="text-xs font-medium text-[#C84608]">Sets × Reps × Weight</p>
               <h2 className="text-base font-display font-semibold text-[#261A66]">
-                Volume Calculator
+                {t.logger.volumeCalculator}
               </h2>
             </div>
 
@@ -836,7 +838,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                 size="sm"
                 onClick={addCalculatedExerciseToSession}
               >
-                Add to Session
+                {t.logger.addToSession}
               </MaloxieButton>
             </div>
           </div>
@@ -849,7 +851,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
               <div className="sm:col-span-4">
                 <label className="block text-xs font-medium text-[#5B528C] mb-1">
-                  Workout Date
+                  {t.logger.workoutDate}
                 </label>
                 <input
                   type="date"
@@ -861,7 +863,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
               </div>
               <div className="sm:col-span-6">
                 <label className="block text-xs font-medium text-[#5B528C] mb-1">
-                  Workout Title
+                  {t.logger.workoutTitle}
                 </label>
                 <input
                   type="text"
@@ -881,7 +883,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                     onChange={(e) => setIsDeload(e.target.checked)}
                     className="accent-[#EF5F18]"
                   />
-                  Deload
+                  {t.logger.deload}
                 </label>
               </div>
             </div>
@@ -889,7 +891,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[#261A66]/[0.08]">
               <div>
                 <label className="block text-xs font-medium text-[#5B528C] mb-1">
-                  Energy Level (<span className="font-mono text-[#261A66]">{energyLevel}/10</span>)
+                  {t.logger.energyLevel} (<span className="font-mono text-[#261A66]">{energyLevel}/10</span>)
                 </label>
                 <input
                   type="range"
@@ -902,7 +904,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-medium text-[#5B528C] mb-1">
-                  Sleep Previous Night (hrs / quality)
+                  {t.logger.sleepPrevNight}
                 </label>
                 <div className="flex items-center gap-2">
                   <input
@@ -914,7 +916,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                     onChange={(e) => setSleepHours(Number(e.target.value))}
                     className="w-20 maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
                   />
-                  <span className="text-xs text-[#5B528C]">hrs ·</span>
+                  <span className="text-xs text-[#5B528C]">h ·</span>
                   <input
                     type="number"
                     min={1}
@@ -928,7 +930,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-medium text-[#5B528C] mb-1">
-                  Injury / Pain Notes
+                  {t.logger.injuryPainNotes}
                 </label>
                 <input
                   type="text"
@@ -945,14 +947,14 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
             <div className="pt-3 border-t border-[#261A66]/[0.08] space-y-2.5">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-medium text-[#5B528C]">
-                  Warm-up Tracker (<span className="font-mono text-[#261A66]">{warmupItems.filter((w) => w.completed).length}/{warmupItems.length}</span>)
+                  {t.logger.warmupTracker} (<span className="font-mono text-[#261A66]">{warmupItems.filter((w) => w.completed).length}/{warmupItems.length}</span>)
                 </p>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={newWarmupText}
                     onChange={(e) => setNewWarmupText(e.target.value)}
-                    placeholder="Add warm-up item..."
+                    placeholder={t.logger.addWarmupPlaceholder}
                     className="maloxie-input px-3 py-1 text-xs w-44"
                   />
                   <MaloxieButton
@@ -967,7 +969,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                       setNewWarmupText('');
                     }}
                   >
-                    Add
+                    {t.logger.add}
                   </MaloxieButton>
                 </div>
               </div>
@@ -1304,7 +1306,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                     onClick={() => addSetToExercise(ex.id)}
                   >
                     <HugeiconsIcon icon={Add01Icon} size={14} />
-                    Add Set
+                    {t.logger.addSet}
                   </MaloxieButton>
                 </div>
               );
@@ -1315,13 +1317,13 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
           <div className="maloxie-block p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm font-display font-semibold text-[#261A66]">
-                Add Exercise from Library
+                {t.logger.addExerciseFromLibrary}
               </p>
               <input
                 type="text"
                 value={pickerSearch}
                 onChange={(e) => setPickerSearch(e.target.value)}
-                placeholder="Search movements..."
+                placeholder={t.logger.searchMovements}
                 className="maloxie-input px-3.5 py-1.5 text-xs w-56"
               />
             </div>
@@ -1404,13 +1406,13 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
           <div className="maloxie-block p-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-6">
               <div>
-                <p className="text-xs font-medium text-[#5B528C]">Total Session Volume</p>
+                <p className="text-xs font-medium text-[#5B528C]">{t.logger.totalSessionVolume}</p>
                 <p className="text-2xl font-mono tabular-nums font-bold text-[#EF5F18]">
                   {formatVolume(totals.totalVolumeKg, unit)}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-medium text-[#5B528C]">Working Sets</p>
+                <p className="text-xs font-medium text-[#5B528C]">{t.logger.workingSets}</p>
                 <p className="text-2xl font-mono tabular-nums font-bold text-[#261A66]">
                   {totals.totalSets}
                 </p>
@@ -1424,16 +1426,16 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   size="sm"
                   onClick={() => setEditingWorkoutId(undefined)}
                 >
-                  Cancel Edit
+                  {t.logger.cancelEdit}
                 </MaloxieButton>
               )}
               <TactilePillButton type="submit" disabled={saving}>
                 <HugeiconsIcon icon={Dumbbell01Icon} size={16} />
                 {saving
-                  ? 'Saving Session...'
+                  ? t.logger.savingSession
                   : editingWorkoutId
-                    ? 'Update Workout'
-                    : 'Save & Update PRs'}
+                    ? t.logger.updateWorkout
+                    : t.logger.saveUpdatePrs}
               </TactilePillButton>
             </div>
           </div>
@@ -1444,23 +1446,23 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
       <div className="maloxie-block overflow-hidden">
         <div className="p-6 border-b border-[#261A66]/[0.08] flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-medium text-[#5B528C]">Session History</p>
+            <p className="text-xs font-medium text-[#5B528C]">{t.logger.sessionHistory}</p>
             <h2 className="text-xl font-display font-semibold text-[#261A66]">
-              Logged Workouts (<span className="font-mono tabular-nums">{workouts.length}</span>)
+              {t.logger.loggedWorkouts} (<span className="font-mono tabular-nums">{workouts.length}</span>)
             </h2>
           </div>
           <input
             type="text"
             value={historySearch}
             onChange={(e) => setHistorySearch(e.target.value)}
-            placeholder="Filter by title, date, or exercise..."
+            placeholder={t.logger.filterHistory}
             className="maloxie-input px-3.5 py-2 text-xs w-64"
           />
         </div>
 
         {filteredHistory.length === 0 ? (
           <p className="text-sm text-[#5B528C] py-8 text-center">
-            No matching workouts logged yet.
+            {t.logger.noMatchingWorkouts}
           </p>
         ) : (
           <div className="divide-y divide-[#261A66]/[0.08]">
@@ -1473,17 +1475,17 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                     <div>
                       <p className="text-base font-display font-semibold text-[#261A66]">
                         {w.title}
-                        {w.isDeload ? ' · Deload Week' : ''}
+                        {w.isDeload ? ` · ${t.logger.deload}` : ''}
                       </p>
                       <p className="text-xs font-mono tabular-nums text-[#5B528C] mt-0.5">
-                        {w.date} · {formatVolume(w.totalVolumeKg, unit)} · {w.totalSets} sets · Energy{' '}
-                        {w.energyLevel}/10 · Sleep {w.sleepHours}h ({w.sleepQuality}/10)
+                        {w.date} · {formatVolume(w.totalVolumeKg, unit)} · {w.totalSets} {t.dashboard.setsLabel} · {t.dashboard.energy}{' '}
+                        {w.energyLevel}/10 · {t.dashboard.sleep} {w.sleepHours}h ({w.sleepQuality}/10)
                         {linkedBwKg !== null ? ` · BW ${formatWeight(linkedBwKg, unit)}` : ''}
                         {w.warmupItems?.length ? ` · Warm-up ${completedWarmups}/${w.warmupItems.length}` : ''}
                       </p>
                       {w.injuryNotes && (
                         <p className="text-xs text-[#C84608] mt-1">
-                          Pain / Injury Note: {w.injuryNotes}
+                          {t.logger.injuryPainNotes}: {w.injuryNotes}
                         </p>
                       )}
                     </div>
@@ -1493,14 +1495,14 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                         size="xs"
                         onClick={() => loadWorkoutIntoEditor(w, true)}
                       >
-                        Repeat
+                        {t.logger.repeat}
                       </MaloxieButton>
                       <MaloxieButton
                         variant="secondary"
                         size="xs"
                         onClick={() => loadWorkoutIntoEditor(w, false)}
                       >
-                        Edit
+                        {t.logger.edit}
                       </MaloxieButton>
                       <MaloxieIconButton
                         variant="subtle"

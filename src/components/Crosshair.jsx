@@ -92,10 +92,16 @@ const Crosshair = ({
     let last = 0;
     let alive = true;
 
+    let canvasRect = null;
+    let targetRect = null;
+    const getCanvasRect = () => canvasRect ?? (canvasRect = canvas.getBoundingClientRect());
+    const getTargetRect = el => targetRect ?? (targetRect = el.getBoundingClientRect());
+
     let resizePending = false;
     const applyResize = () => {
-      const rect = canvas.getBoundingClientRect();
-      size.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = (canvasRect = canvas.getBoundingClientRect());
+      targetRect = null;
+      size.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       size.w = rect.width;
       size.h = rect.height;
       canvas.width = Math.max(1, Math.round(rect.width * size.dpr));
@@ -103,6 +109,8 @@ const Crosshair = ({
     };
 
     const resize = () => {
+      canvasRect = null;
+      targetRect = null;
       resizePending = true;
       wake();
     };
@@ -225,7 +233,7 @@ const Crosshair = ({
         ctx.globalAlpha = alpha * s.opacity;
         brackets(x, y, w, h, 1);
         if (s.showCoordinates && state.target) {
-          const box = state.target.getBoundingClientRect();
+          const box = getTargetRect(state.target);
           tag(`${Math.round(box.width)} × ${Math.round(box.height)}`, x + w / 2, y + h + 8, 'center');
         }
       }
@@ -244,7 +252,7 @@ const Crosshair = ({
     };
 
     const relative = () => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = getCanvasRect();
       state.tx = state.clientX - rect.left;
       state.ty = state.clientY - rect.top;
       return rect;
@@ -275,7 +283,7 @@ const Crosshair = ({
       const locked = s.targetEffect === 'lock' && state.inside ? state.target : null;
       let goal;
       if (locked) {
-        const box = locked.getBoundingClientRect();
+        const box = getTargetRect(locked);
         goal = { x: box.left - rect.left - 6, y: box.top - rect.top - 6, w: box.width + 12, h: box.height + 12 };
       } else {
         goal = { x: state.x - 10, y: state.y - 10, w: 20, h: 20 };
@@ -334,6 +342,7 @@ const Crosshair = ({
       const next = pick(element);
       if (next === state.target) return;
       state.target = next;
+      targetRect = null;
       if (next && settingsRef.current.targetEffect === 'glitch') state.glitch = 1;
     };
 
@@ -385,6 +394,8 @@ const Crosshair = ({
     };
 
     const onScroll = () => {
+      canvasRect = null;
+      targetRect = null;
       if (!state.inside) return;
       retarget(document.elementFromPoint(state.clientX, state.clientY));
       wake();

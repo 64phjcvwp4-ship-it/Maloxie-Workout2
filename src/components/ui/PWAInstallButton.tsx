@@ -9,6 +9,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { usePWAInstall, type PWAInstallPlatform } from '../../hooks/usePWAInstall';
+import { useLanguage } from '../../context/LanguageContext';
 import { MaloxieButton } from './MaloxieButton';
 
 interface PWAInstallButtonProps {
@@ -17,6 +18,7 @@ interface PWAInstallButtonProps {
 
 export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ size = 'xs' }) => {
   const { isInstallable, isInstalled, isIOS, isAndroid, isInIframe, install } = usePWAInstall();
+  const { t } = useLanguage();
   const [showGuide, setShowGuide] = useState(false);
   const [selectedTab, setSelectedTab] = useState<PWAInstallPlatform>('android');
   const [copiedUrl, setCopiedUrl] = useState(false);
@@ -97,7 +99,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ size = 'xs' 
                         : 'Desktop App Mode'}
                   </p>
                   <h3 id="pwa-install-title" className="text-lg font-display font-semibold text-[#261A66] mt-1">
-                    Install Maloxie on Your Device
+                    {t.pwa.modalTitle}
                   </h3>
                 </div>
                 <span className="h-9 w-9 rounded-2xl bg-[#EF5F18]/12 text-[#EF5F18] flex items-center justify-center shrink-0">
@@ -109,9 +111,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ size = 'xs' 
               <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-[#F7F6FC] p-1.5 border border-[#261A66]/10">
                 {(
                   [
-                    { id: 'android', label: 'Android' },
-                    { id: 'ios', label: 'iPhone / iPad' },
-                    { id: 'desktop', label: 'Desktop' },
+                    { id: 'android', label: t.pwa.androidTab },
+                    { id: 'ios', label: t.pwa.iosTab },
+                    { id: 'desktop', label: t.pwa.desktopTab },
                   ] as const
                 ).map((tab) => {
                   const active = selectedTab === tab.id;
@@ -143,7 +145,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ size = 'xs' 
                         className="w-full"
                       >
                         <HugeiconsIcon icon={Download04Icon} size={14} />
-                        <span>Install Android App Now</span>
+                        <span>{t.pwa.installAndroidNow}</span>
                       </MaloxieButton>
                     </div>
                   )}
@@ -226,7 +228,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ size = 'xs' 
                         className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[2.15rem] px-3.5 rounded-full border border-[#261A66]/15 bg-[#F7F6FC] text-xs font-semibold text-[#261A66] hover:border-[#EF5F18]/50 hover:text-[#EF5F18] transition-colors"
                       >
                         <HugeiconsIcon icon={LinkSquare02Icon} size={13} />
-                        <span>Open in Browser Tab</span>
+                        <span>{t.pwa.openInBrowserTab}</span>
                       </a>
                     )}
                     <MaloxieButton
@@ -239,7 +241,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ size = 'xs' 
                         icon={copiedUrl ? CheckmarkCircle02Icon : Copy01Icon}
                         size={13}
                       />
-                      <span>{copiedUrl ? 'App Link Copied' : 'Copy Android Link'}</span>
+                      <span>{copiedUrl ? t.pwa.linkCopied : t.pwa.copyLink}</span>
                     </MaloxieButton>
                   </div>
                 </div>
@@ -269,7 +271,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ size = 'xs' 
                       className="w-full"
                     >
                       <HugeiconsIcon icon={Download04Icon} size={14} />
-                      <span>Install Desktop App</span>
+                      <span>{t.pwa.installDesktopApp}</span>
                     </MaloxieButton>
                   )}
                   <ol className="space-y-2 rounded-2xl bg-[#F7F6FC] border border-[#261A66]/10 p-3.5 list-decimal list-inside">
@@ -293,7 +295,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ size = 'xs' 
                 onClick={() => setShowGuide(false)}
                 className="w-full"
               >
-                Done
+                {t.pwa.done}
               </MaloxieButton>
             </div>
           </div>,
@@ -310,7 +312,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ size = 'xs' 
         title="Install Maloxie on Android, iPhone, or Desktop for offline gym access"
       >
         <HugeiconsIcon icon={Download04Icon} size={13} />
-        <span>{isAndroid ? 'Install (Android)' : 'Install App'}</span>
+        <span>{isAndroid ? t.pwa.installAndroid : t.pwa.installApp}</span>
       </MaloxieButton>
       {guideModal}
     </>

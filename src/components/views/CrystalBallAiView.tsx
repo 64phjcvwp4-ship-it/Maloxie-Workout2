@@ -8,10 +8,10 @@ import {
 } from '@hugeicons/core-free-icons';
 import Strands from '../Strands';
 import Crosshair from '../Crosshair';
-import GradualBlur from '../GradualBlur';
 import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
 import { TactilePillButton } from '../ui/UiverseControls';
 import { useMaloxie } from '../../context/MaloxieContext';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   generateCoachResponse,
   generateTrainingProgram,
@@ -53,6 +53,7 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
     toggleDeloadWeek,
     deleteProgram,
   } = useMaloxie();
+  const { t } = useLanguage();
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [mode, setMode] = useState<'coach' | 'program'>('coach');
@@ -285,23 +286,21 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
               />
             </div>
             <p className="text-xs text-[#5B528C] text-center">
-              {loading
-                ? 'Maloxie AI is reading your training history...'
-                : 'Click the Crystal Ball to pulse'}
+              {loading ? t.ai.readingHistory : t.ai.clickToPulse}
             </p>
           </div>
 
           {/* Right Controls & Mode Selector */}
           <div className="lg:col-span-7 space-y-5">
             <div>
-              <p className="text-xs font-medium text-[#C84608]">Maloxie AI Oracle</p>
+              <p className="text-xs font-medium text-[#C84608]">{t.ai.kicker}</p>
               <h1 className="text-3xl font-display font-bold tracking-[-0.03em] text-[#261A66] mt-1 text-balance">
-                Ask the Crystal Ball or build a multi-week block
+                {t.ai.headline}
               </h1>
               <p className="text-sm text-[#5B528C] mt-2 leading-relaxed">
-                Grounded in <span className="font-mono tabular-nums text-[#261A66]">{workouts.length}</span> logged sessions,{' '}
-                <span className="font-mono tabular-nums text-[#261A66]">{prs.length}</span> Personal Records, and{' '}
-                <span className="font-mono tabular-nums text-[#261A66]">{goals.length}</span> active goals ({unit}).
+                <span className="font-mono tabular-nums text-[#261A66]">{workouts.length}</span> {t.dashboard.sessions} ·{' '}
+                <span className="font-mono tabular-nums text-[#261A66]">{prs.length}</span> PR ·{' '}
+                <span className="font-mono tabular-nums text-[#261A66]">{goals.length}</span> {t.library.goalsTab} ({unit})
               </p>
             </div>
 
@@ -311,14 +310,14 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                 size="sm"
                 onClick={() => setMode('coach')}
               >
-                Ask Training Coach
+                {t.ai.askCoachTab}
               </MaloxieButton>
               <MaloxieButton
                 variant={mode === 'program' ? 'primary' : 'subtle'}
                 size="sm"
                 onClick={() => setMode('program')}
               >
-                Multi-Week &amp; Deload Builder
+                {t.ai.programBuilderTab}
               </MaloxieButton>
             </div>
 
@@ -349,12 +348,12 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                     type="text"
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
-                    placeholder="Ask about progressive overload, stalling lifts, recovery, or deload timing..."
+                    placeholder={t.ai.askPlaceholder}
                     className="flex-1 maloxie-input px-4 py-3 text-sm placeholder:text-[#5B528C]/65"
                   />
                   <TactilePillButton type="submit" disabled={loading || !question.trim()}>
                     <HugeiconsIcon icon={AiBrain01Icon} size={16} />
-                    {loading ? 'Consulting...' : 'Ask Crystal Ball'}
+                    {loading ? t.ai.consulting : t.ai.askCrystalBallBtn}
                   </TactilePillButton>
                 </form>
               </div>
@@ -428,7 +427,7 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                   disabled={loading}
                 >
                   <HugeiconsIcon icon={Calendar03Icon} size={16} />
-                  {loading ? 'Generating Program...' : 'Generate Multi-Week Program'}
+                  {loading ? t.ai.generatingProgram : t.ai.generateProgramBtn}
                 </MaloxieButton>
               </form>
             )}
@@ -453,7 +452,7 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
         <div className="relative maloxie-block overflow-hidden">
           <div className="p-5 border-b border-[#261A66]/[0.08] flex items-center justify-between">
             <h2 className="text-base font-display font-semibold text-[#261A66]">
-              Crystal Ball Coaching Log
+              {t.ai.coachingLog}
             </h2>
             <span className="text-xs text-[#5B528C]">
               Context-aware · <span className="font-mono">{unit}</span>
@@ -483,13 +482,9 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                 </div>
               </div>
             ))}
-            <GradualBlur
-              position="bottom"
-              height="2.5rem"
-              strength={0}
-              layers={1}
-              zIndex={20}
-              tint="rgba(255, 255, 255, 0.92)"
+            <div
+              aria-hidden="true"
+              className="pointer-events-none sticky bottom-0 -mx-5 -mb-5 h-10 z-20 bg-gradient-to-t from-white/95 via-white/65 to-transparent"
             />
           </div>
         </div>

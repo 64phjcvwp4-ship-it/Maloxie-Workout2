@@ -3,7 +3,9 @@ import type { User } from 'firebase/auth';
 import MetallicPaint from './MetallicPaint';
 import HoloMosaic from './HoloMosaic';
 import { MaloxieButton } from './ui/MaloxieButton';
+import { LanguageSwitcher } from './ui/LanguageSwitcher';
 import { PWAInstallButton } from './ui/PWAInstallButton';
+import { useLanguage } from '../context/LanguageContext';
 
 interface IntroSplashProps {
   fadingOut?: boolean;
@@ -13,6 +15,7 @@ interface IntroSplashProps {
   onClearError?: () => void;
   onEnter: () => void;
   onSignIn: () => Promise<boolean>;
+  onSwitchAccount?: () => Promise<boolean>;
   onSignOut: () => Promise<void>;
 }
 
@@ -24,17 +27,20 @@ export function IntroSplash({
   onClearError,
   onEnter,
   onSignIn,
+  onSwitchAccount,
   onSignOut,
 }: IntroSplashProps) {
+  const { t } = useLanguage();
   const [replayKey, setReplayKey] = useState(0);
   const [contentVisible, setContentVisible] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
+  const [switchingAccount, setSwitchingAccount] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
-    const t = window.setTimeout(() => setContentVisible(true), 60);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => setContentVisible(true), 60);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -76,6 +82,19 @@ export function IntroSplash({
       setSigningIn(false);
     }
   }, [onEnter, onSignIn, user]);
+
+  const handleSwitchAccountClick = useCallback(async () => {
+    if (!onSwitchAccount) return;
+    setSwitchingAccount(true);
+    try {
+      const ok = await onSwitchAccount();
+      if (ok) {
+        onEnter();
+      }
+    } finally {
+      setSwitchingAccount(false);
+    }
+  }, [onEnter, onSwitchAccount]);
 
   const handleSignOutClick = useCallback(async () => {
     setSigningOut(true);
@@ -148,7 +167,7 @@ export function IntroSplash({
       {/* Scrollable Sign-In Page Layout */}
       <div className="relative z-10 min-h-[100dvh] w-full flex flex-col justify-between">
         {/* Top Cover Bar */}
-        <header className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-10 pt-5 sm:pt-7 pb-2 flex items-center justify-between gap-4 shrink-0">
+        <header className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-10 pt-5 sm:pt-7 pb-2 flex items-center justify-between gap-3 shrink-0">
           <div className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0">
             <span aria-hidden="true" className="maloxie-logo-mark h-5 w-6 shrink-0" />
             <span className="font-display text-[21px] font-bold tracking-[-0.035em] text-[#261A66]">
@@ -156,14 +175,15 @@ export function IntroSplash({
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
+            <LanguageSwitcher size="sm" />
             <PWAInstallButton size="sm" />
             <MaloxieButton
               variant="subtle"
               size="sm"
               onClick={handleToggleFullscreen}
             >
-              {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+              {isFullscreen ? t.cover.exitFullscreen : t.cover.fullscreen}
             </MaloxieButton>
           </div>
         </header>
@@ -177,7 +197,7 @@ export function IntroSplash({
                 : 'opacity-0 translate-y-3'
             }`}
           >
-            {/* Centered Interactive MetallicPaint Emblem (no background disc, brighter, enlarged) */}
+            {/* Centered Interactive MetallicPaint Emblem */}
             <div
               role="button"
               tabIndex={0}
@@ -188,8 +208,8 @@ export function IntroSplash({
                   handleReplay();
                 }
               }}
-              title="Tap emblem to pour again"
-              aria-label="Replay Maloxie Metallic Emblem"
+              title={t.cover.tapToReplay}
+              aria-label={t.cover.tapToReplay}
               className="group relative w-[200px] h-[170px] sm:w-[254px] sm:h-[214px] flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EF5F18] rounded-3xl mb-3 sm:mb-4"
             >
               <div className="relative w-full h-full">
@@ -207,7 +227,7 @@ export function IntroSplash({
                   speed={1.0}
                   scale={0.94}
                   mouseTilt={0.75}
-                  dpr={1.5}
+                  dpr={1.35}
                   replayKey={replayKey}
                   intro
                 />
@@ -216,14 +236,13 @@ export function IntroSplash({
 
             {/* Centered Two-Line Display Headline */}
             <h1 className="font-display font-bold tracking-[-0.035em] leading-[1.04] text-balance text-[clamp(2.35rem,5.4vw,4.15rem)] max-w-2xl">
-              <span className="block text-[#261A66]">Heavy iron,</span>
-              <span className="block text-[#EF5F18]">measured daily.</span>
+              <span className="block text-[#261A66]">{t.cover.headlineTop}</span>
+              <span className="block text-[#EF5F18]">{t.cover.headlineBottom}</span>
             </h1>
 
             {/* Subtitle */}
             <p className="mt-4 text-sm sm:text-base text-[#5B528C] max-w-xl leading-relaxed text-balance">
-              Sign in to sync your working sets, RPE, rest timers, sleep, and body metrics across
-              devices—then enter your focused Maloxie workspace.
+              {t.cover.subtitle}
             </p>
 
             {/* Signed-In Status Notice (when authenticated) */}
@@ -231,7 +250,7 @@ export function IntroSplash({
               <div className="mt-4 inline-flex items-center gap-2.5 rounded-xl border border-[#261A66]/15 bg-[#FFFFFF]/90 px-3.5 py-2 text-xs text-[#5B528C] shadow-sm">
                 <span className="h-2 w-2 rounded-full bg-[#EF5F18] shrink-0" aria-hidden="true" />
                 <span>
-                  Signed in as{' '}
+                  {t.auth.signedInAs}{' '}
                   <strong className="font-medium text-[#261A66]">
                     {user.email || user.displayName || 'Athlete'}
                   </strong>
@@ -245,7 +264,7 @@ export function IntroSplash({
                 <span>{actionError}</span>
                 {onClearError && (
                   <MaloxieButton variant="subtle" size="xs" onClick={onClearError}>
-                    Dismiss
+                    {t.auth.dismiss}
                   </MaloxieButton>
                 )}
               </div>
@@ -260,17 +279,28 @@ export function IntroSplash({
                     size="lg"
                     onClick={onEnter}
                   >
-                    <span>Continue as {user.displayName?.split(' ')[0] || 'Athlete'}</span>
+                    <span>{t.auth.continueAs} {user.displayName?.split(' ')[0] || 'Athlete'}</span>
                     <span aria-hidden="true">→</span>
                   </MaloxieButton>
 
+                  {onSwitchAccount && (
+                    <MaloxieButton
+                      variant="secondary"
+                      size="lg"
+                      onClick={() => void handleSwitchAccountClick()}
+                      disabled={switchingAccount}
+                    >
+                      {switchingAccount ? t.auth.switchingAccount : t.auth.switchAccount}
+                    </MaloxieButton>
+                  )}
+
                   <MaloxieButton
-                    variant="secondary"
+                    variant="subtle"
                     size="lg"
                     onClick={handleSignOutClick}
                     disabled={signingOut}
                   >
-                    {signingOut ? 'Signing out...' : 'Sign Out'}
+                    {signingOut ? t.auth.signingOut : t.auth.signOut}
                   </MaloxieButton>
                 </>
               ) : (
@@ -299,7 +329,7 @@ export function IntroSplash({
                         d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.7-2.87c-.98.66-2.23 1.06-3.58 1.06-2.86 0-5.29-2.27-6.16-4.87l-3.66 2.84C3.99 20.53 7.7 23 12 23Z"
                       />
                     </svg>
-                    <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
+                    <span>{signingIn ? t.auth.signingIn : t.auth.signInWithGoogle}</span>
                   </MaloxieButton>
 
                   <MaloxieButton
@@ -307,7 +337,7 @@ export function IntroSplash({
                     size="lg"
                     onClick={onEnter}
                   >
-                    <span>Continue as Guest</span>
+                    <span>{t.auth.continueAsGuest}</span>
                     <span aria-hidden="true">→</span>
                   </MaloxieButton>
                 </>
@@ -316,16 +346,18 @@ export function IntroSplash({
 
             {/* Quiet Helper Line */}
             <p className="mt-3.5 text-[11px] text-[#5B528C] flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-              <span>Cloud sync with Google</span>
+              <span>{t.cover.cloudSyncLabel}</span>
               <span aria-hidden="true">·</span>
-              <span>Guest mode saves locally</span>
+              <span>{t.auth.staySignedInNote}</span>
+              <span aria-hidden="true">·</span>
+              <span>{t.cover.guestSavesLocally}</span>
               <span aria-hidden="true">·</span>
               <button
                 type="button"
                 onClick={handleReplay}
                 className="text-[#261A66] hover:text-[#C84608] underline underline-offset-4 transition-colors cursor-pointer"
               >
-                Tap emblem to pour again
+                {t.cover.tapToReplay}
               </button>
             </p>
           </div>
@@ -335,33 +367,30 @@ export function IntroSplash({
             <div className="space-y-1.5">
               <p className="text-xs font-mono tabular-nums text-[#C84608]">01.</p>
               <h2 className="text-sm font-display font-semibold text-[#261A66]">
-                Set-by-set overload logging
+                {t.cover.pillar1Title}
               </h2>
               <p className="text-xs text-[#5B528C] leading-relaxed">
-                Track working sets, reps, RPE 1–10, rest timers with alerts, and previous-session
-                deltas in real time.
+                {t.cover.pillar1Desc}
               </p>
             </div>
 
             <div className="space-y-1.5">
               <p className="text-xs font-mono tabular-nums text-[#261A66]">02.</p>
               <h2 className="text-sm font-display font-semibold text-[#261A66]">
-                PR &amp; readiness analytics
+                {t.cover.pillar2Title}
               </h2>
               <p className="text-xs text-[#5B528C] leading-relaxed">
-                Inspect weekly tonnage, Epley 1RM trends, sleep quality, and body metrics with
-                offline local caching.
+                {t.cover.pillar2Desc}
               </p>
             </div>
 
             <div className="space-y-1.5">
               <p className="text-xs font-mono tabular-nums text-[#C84608]">03.</p>
               <h2 className="text-sm font-display font-semibold text-[#261A66]">
-                Maloxie AI Crystal Ball
+                {t.cover.pillar3Title}
               </h2>
               <p className="text-xs text-[#5B528C] leading-relaxed">
-                Ask coaching questions grounded in your training history or build periodized
-                multi-week and deload blocks.
+                {t.cover.pillar3Desc}
               </p>
             </div>
           </div>
@@ -374,10 +403,10 @@ export function IntroSplash({
             <span className="font-display tracking-tight">Maloxie</span>
           </div>
           <p className="text-[11px] text-[#5B528C]">
-            Heavy iron, measured daily · Strength Log &amp; AI Training Studio
+            {t.cover.footerTagline}
           </p>
           <p className="text-[10px] text-[#5B528C]/75">
-            Components from React Bits and React Drops
+            {t.cover.footerComponents}
           </p>
         </footer>
       </div>
