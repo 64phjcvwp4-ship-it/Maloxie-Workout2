@@ -584,12 +584,12 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
   return (
     <div className="space-y-8">
       {/* Top Session Header & Live Rest Timer */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/[0.07] pb-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#261A66]/[0.1] pb-6">
         <div>
-          <p className="text-xs font-medium text-[#F4B86A]">
+          <p className="text-xs font-medium text-[#C84608]">
             {editingWorkoutId ? 'Editing Logged Session' : 'Active Workout Logger'}
           </p>
-          <h1 className="text-3xl font-display font-bold tracking-[-0.03em] text-white mt-1">
+          <h1 className="text-3xl font-display font-bold tracking-[-0.03em] text-[#261A66] mt-1">
             Log Sets, RPE &amp; Progressive Overload
           </h1>
         </div>
@@ -597,17 +597,17 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
         {/* Live Rest Timer Control Bar */}
         <div
           className={`flex flex-wrap items-center gap-3 maloxie-block px-5 py-3.5 transition-colors ${
-            restFinishedFlash ? 'ring-1 ring-[#F4B86A]/70' : ''
+            restFinishedFlash ? 'ring-1 ring-[#EF5F18]/80' : ''
           }`}
         >
-          <HugeiconsIcon icon={Timer01Icon} size={18} className="text-[#E89B3C]" />
+          <HugeiconsIcon icon={Timer01Icon} size={18} className="text-[#EF5F18]" />
           <div className="pr-2">
-            <p className="text-[11px] font-medium text-zinc-400">
+            <p className="text-[11px] font-medium text-[#5B528C]">
               {restFinishedFlash ? 'Rest Complete!' : 'Rest Timer'}
             </p>
             <p
               className={`text-lg font-mono tabular-nums font-semibold leading-none mt-0.5 ${
-                restFinishedFlash ? 'text-[#F4B86A]' : 'text-white'
+                restFinishedFlash ? 'text-[#C84608]' : 'text-[#261A66]'
               }`}
             >
               {formatRestDuration(restRemaining)}
@@ -676,8 +676,8 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
         <div className="lg:col-span-4 space-y-6">
           <div className="maloxie-block p-6 space-y-4">
             <div>
-              <p className="text-xs font-medium text-[#F4B86A]">Quick Split Selector</p>
-              <h2 className="text-base font-display font-semibold text-white">
+              <p className="text-xs font-medium text-[#C84608]">Quick Split Selector</p>
+              <h2 className="text-base font-display font-semibold text-[#261A66]">
                 Load Workout Template
               </h2>
             </div>
@@ -694,8 +694,8 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
               ]}
             />
 
-            <div className="pt-3 border-t border-white/[0.06] space-y-2">
-              <label className="block text-xs font-medium text-zinc-400">
+            <div className="pt-3 border-t border-[#261A66]/[0.08] space-y-2">
+              <label className="block text-xs font-medium text-[#5B528C]">
                 Or pick any saved / AI template
               </label>
               <select
@@ -719,15 +719,15 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
           {/* Interactive Volume Calculator (Sets x Reps x Weight) */}
           <div className="maloxie-block p-6 space-y-4">
             <div>
-              <p className="text-xs font-medium text-[#F4B86A]">Sets × Reps × Weight</p>
-              <h2 className="text-base font-display font-semibold text-white">
+              <p className="text-xs font-medium text-[#C84608]">Sets × Reps × Weight</p>
+              <h2 className="text-base font-display font-semibold text-[#261A66]">
                 Volume Calculator
               </h2>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div className="col-span-2">
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
                   Exercise
                 </label>
                 <input
@@ -738,7 +738,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
                   Muscle Tag
                 </label>
                 <select
@@ -752,7 +752,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
                   Weight ({unit})
                 </label>
                 <input
@@ -765,7 +765,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
                   Sets
                 </label>
                 <input
@@ -778,7 +778,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
                   Reps
                 </label>
                 <input
@@ -791,7 +791,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
                   RPE (1–10)
                 </label>
                 <input
@@ -805,7 +805,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
                   Rest (sec)
                 </label>
                 <input
@@ -819,15 +819,15 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
               </div>
             </div>
 
-            <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3">
+            <div className="pt-3 border-t border-[#261A66]/[0.08] flex items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-mono text-zinc-400">
+                <p className="text-[11px] font-mono text-[#5B528C]">
                   {calcSets} × {calcReps} × {fromKg(calcWeightKg, unit)} {unit}
                 </p>
-                <p className="text-xl font-mono tabular-nums font-bold text-[#F4B86A]">
+                <p className="text-xl font-mono tabular-nums font-bold text-[#EF5F18]">
                   {formatVolume(calcTotalVolumeKg, unit)}
                 </p>
-                <p className="text-[11px] font-mono tabular-nums text-zinc-400">
+                <p className="text-[11px] font-mono tabular-nums text-[#5B528C]">
                   Est. 1RM: {formatWeight(calcEstimated1RMKg, unit)}
                 </p>
               </div>
@@ -848,7 +848,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
           <div className="maloxie-block p-6 space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
               <div className="sm:col-span-4">
-                <label className="block text-xs font-medium text-zinc-400 mb-1">
+                <label className="block text-xs font-medium text-[#5B528C] mb-1">
                   Workout Date
                 </label>
                 <input
@@ -860,7 +860,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                 />
               </div>
               <div className="sm:col-span-6">
-                <label className="block text-xs font-medium text-zinc-400 mb-1">
+                <label className="block text-xs font-medium text-[#5B528C] mb-1">
                   Workout Title
                 </label>
                 <input
@@ -879,17 +879,17 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                     type="checkbox"
                     checked={isDeload}
                     onChange={(e) => setIsDeload(e.target.checked)}
-                    className="accent-[#E89B3C]"
+                    className="accent-[#EF5F18]"
                   />
                   Deload
                 </label>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-white/[0.06]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[#261A66]/[0.08]">
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1">
-                  Energy Level (<span className="font-mono text-zinc-200">{energyLevel}/10</span>)
+                <label className="block text-xs font-medium text-[#5B528C] mb-1">
+                  Energy Level (<span className="font-mono text-[#261A66]">{energyLevel}/10</span>)
                 </label>
                 <input
                   type="range"
@@ -897,11 +897,11 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   max={10}
                   value={energyLevel}
                   onChange={(e) => setEnergyLevel(Number(e.target.value))}
-                  className="w-full accent-[#E89B3C]"
+                  className="w-full accent-[#EF5F18]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1">
+                <label className="block text-xs font-medium text-[#5B528C] mb-1">
                   Sleep Previous Night (hrs / quality)
                 </label>
                 <div className="flex items-center gap-2">
@@ -914,7 +914,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                     onChange={(e) => setSleepHours(Number(e.target.value))}
                     className="w-20 maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
                   />
-                  <span className="text-xs text-zinc-400">hrs ·</span>
+                  <span className="text-xs text-[#5B528C]">hrs ·</span>
                   <input
                     type="number"
                     min={1}
@@ -923,11 +923,11 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                     onChange={(e) => setSleepQuality(Number(e.target.value))}
                     className="w-16 maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
                   />
-                  <span className="text-xs text-zinc-400 font-mono">/10</span>
+                  <span className="text-xs text-[#5B528C] font-mono">/10</span>
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1">
+                <label className="block text-xs font-medium text-[#5B528C] mb-1">
                   Injury / Pain Notes
                 </label>
                 <input
@@ -936,16 +936,16 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   onChange={(e) => setInjuryNotes(e.target.value)}
                   placeholder="e.g., Left shoulder tight on lockout"
                   maxLength={600}
-                  className="w-full maloxie-input px-3 py-1.5 text-xs placeholder:text-zinc-500"
+                  className="w-full maloxie-input px-3 py-1.5 text-xs placeholder:text-[#5B528C]/65"
                 />
               </div>
             </div>
 
             {/* Warm-up Tracker */}
-            <div className="pt-3 border-t border-white/[0.06] space-y-2.5">
+            <div className="pt-3 border-t border-[#261A66]/[0.08] space-y-2.5">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-zinc-400">
-                  Warm-up Tracker (<span className="font-mono text-zinc-200">{warmupItems.filter((w) => w.completed).length}/{warmupItems.length}</span>)
+                <p className="text-xs font-medium text-[#5B528C]">
+                  Warm-up Tracker (<span className="font-mono text-[#261A66]">{warmupItems.filter((w) => w.completed).length}/{warmupItems.length}</span>)
                 </p>
                 <div className="flex items-center gap-2">
                   <input
@@ -977,8 +977,8 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                     key={wi.id}
                     className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 border text-xs cursor-pointer transition-colors ${
                       wi.completed
-                        ? 'bg-[#E89B3C]/12 border-[#E89B3C]/35 text-white'
-                        : 'bg-white/[0.04] border-white/[0.06] text-zinc-400'
+                        ? 'bg-[#EF5F18]/12 border-[#EF5F18]/45 text-[#261A66]'
+                        : 'bg-[#F7F6FC] border-[#261A66]/[0.12] text-[#5B528C]'
                     }`}
                   >
                     <input
@@ -991,7 +991,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                           )
                         )
                       }
-                      className="accent-[#E89B3C]"
+                      className="accent-[#EF5F18]"
                     />
                     <span className={wi.completed ? 'line-through opacity-80' : ''}>{wi.label}</span>
                   </label>
@@ -1035,7 +1035,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                             updateExerciseMeta(ex.id, { exerciseName: e.target.value })
                           }
                           aria-label="Exercise name"
-                          className="bg-transparent border-b border-transparent focus:border-[#E89B3C] text-base font-display font-semibold text-white focus:outline-none min-w-[180px]"
+                          className="bg-transparent border-b border-transparent focus:border-[#EF5F18] text-base font-display font-semibold text-[#261A66] focus:outline-none min-w-[180px]"
                         />
                         <select
                           value={ex.muscleGroup}
@@ -1045,7 +1045,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                             })
                           }
                           aria-label="Muscle group tag"
-                          className="maloxie-input px-2.5 py-0.5 text-xs font-medium text-[#F4B86A]"
+                          className="maloxie-input px-2.5 py-0.5 text-xs font-medium text-[#C84608]"
                         >
                           {MUSCLE_GROUPS.map((mg) => (
                             <option key={mg} value={mg}>
@@ -1054,9 +1054,9 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                           ))}
                         </select>
                       </div>
-                      <p className="text-xs text-zinc-400">
+                      <p className="text-xs text-[#5B528C]">
                         Exercise Volume:{' '}
-                        <span className="font-mono tabular-nums text-white">
+                        <span className="font-mono tabular-nums text-[#261A66]">
                           {formatVolume(exVolumeKg, unit)}
                         </span>
                         {prevComp && (
@@ -1067,7 +1067,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                             {volDeltaKg !== null && (
                               <span
                                 className={`ml-2 ${
-                                  volDeltaKg >= 0 ? 'text-emerald-400' : 'text-[#F4B86A]'
+                                  volDeltaKg >= 0 ? 'text-[#261A66]' : 'text-[#C84608]'
                                 }`}
                               >
                                 ({volDeltaKg >= 0 ? '+' : ''}
@@ -1087,16 +1087,16 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                       aria-label="Remove exercise"
                       title="Remove exercise"
                       onClick={() => removeExerciseFromSession(ex.id)}
-                      className="hover:!text-red-400"
+                      className="hover:!text-red-600"
                     >
                       <HugeiconsIcon icon={Delete02Icon} size={16} />
                     </MaloxieIconButton>
                   </div>
 
                   {/* Quick-Fill Sets x Reps x Weight Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 py-2.5 border-y border-white/[0.06] text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-3 py-2.5 border-y border-[#261A66]/[0.08] text-xs">
                     <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums">
-                      <span className="text-[11px] font-sans font-medium text-zinc-400 mr-1">
+                      <span className="text-[11px] font-sans font-medium text-[#5B528C] mr-1">
                         Quick Sets × Reps × Weight:
                       </span>
                       <input
@@ -1113,7 +1113,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                         title="Sets"
                         className="w-12 maloxie-input px-2 py-1"
                       />
-                      <span className="text-zinc-500">×</span>
+                      <span className="text-[#5B528C]/80">×</span>
                       <input
                         type="number"
                         min={1}
@@ -1128,7 +1128,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                         title="Reps"
                         className="w-14 maloxie-input px-2 py-1"
                       />
-                      <span className="text-zinc-500">@</span>
+                      <span className="text-[#5B528C]/80">@</span>
                       <input
                         type="number"
                         step="0.5"
@@ -1143,8 +1143,8 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                         title={`Weight (${unit})`}
                         className="w-16 maloxie-input px-2 py-1"
                       />
-                      <span className="text-zinc-400">{unit}</span>
-                      <span className="text-zinc-500 ml-1">RPE</span>
+                      <span className="text-[#5B528C]">{unit}</span>
+                      <span className="text-[#5B528C]/80 ml-1">RPE</span>
                       <input
                         type="number"
                         step="0.5"
@@ -1168,7 +1168,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                         Apply Sets
                       </MaloxieButton>
                     </div>
-                    <span className="text-[11px] text-zinc-500">
+                    <span className="text-[11px] text-[#5B528C]">
                       RPE 1–10: 6 Light · 8 ~2 RIR · 10 Max
                     </span>
                   </div>
@@ -1177,7 +1177,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-white/[0.06] text-[11px] font-medium text-zinc-400">
+                        <tr className="border-b border-[#261A66]/[0.08] text-[11px] font-medium text-[#5B528C]">
                           <th className="py-2 pr-2">Set</th>
                           <th className="py-2 px-2">Weight ({unit})</th>
                           <th className="py-2 px-2">Reps</th>
@@ -1188,12 +1188,12 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                           <th className="py-2 pl-2"></th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/[0.05]">
+                      <tbody className="divide-y divide-[#261A66]/[0.06]">
                         {ex.sets.map((s, idx) => {
                           const setVolKg = Math.max(0, s.weightKg) * Math.max(0, s.reps);
                           return (
                             <tr key={s.id} className="text-xs">
-                              <td className="py-2 pr-2 font-mono tabular-nums text-zinc-400">
+                              <td className="py-2 pr-2 font-mono tabular-nums text-[#5B528C]">
                                 #{idx + 1}
                               </td>
                               <td className="py-2 px-2">
@@ -1266,7 +1266,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                                   </MaloxieButton>
                                 </div>
                               </td>
-                              <td className="py-2 px-2 font-mono tabular-nums text-[#F4B86A] whitespace-nowrap">
+                              <td className="py-2 px-2 font-mono tabular-nums text-[#C84608] whitespace-nowrap">
                                 {formatVolume(setVolKg, unit)}
                               </td>
                               <td className="py-2 px-2">
@@ -1277,7 +1277,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                                     updateSetField(ex.id, s.id, 'notes', e.target.value)
                                   }
                                   placeholder="Paused, bar speed..."
-                                  className="w-36 maloxie-input px-2.5 py-1.5 placeholder:text-zinc-500"
+                                  className="w-36 maloxie-input px-2.5 py-1.5 placeholder:text-[#5B528C]/65"
                                 />
                               </td>
                               <td className="py-2 pl-2 text-right">
@@ -1286,7 +1286,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                                   aria-label="Delete set"
                                   title="Delete set"
                                   onClick={() => removeSet(ex.id, s.id)}
-                                  className="!w-7 !h-7 hover:!text-red-400"
+                                  className="!w-7 !h-7 hover:!text-red-600"
                                 >
                                   ×
                                 </MaloxieIconButton>
@@ -1314,7 +1314,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
           {/* Add Exercise Panel */}
           <div className="maloxie-block p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm font-display font-semibold text-white">
+              <p className="text-sm font-display font-semibold text-[#261A66]">
                 Add Exercise from Library
               </p>
               <input
@@ -1345,11 +1345,11 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   key={ex.id}
                   type="button"
                   onClick={() => addExerciseToSession(ex.name, ex.muscleGroup)}
-                  className="w-full rounded-[14px] border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-left transition-colors hover:border-[#E89B3C]/45 hover:bg-white/[0.06] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E89B3C]"
+                  className="w-full rounded-[14px] border border-[#261A66]/[0.12] bg-[#F7F6FC] px-3 py-2 text-left transition-colors hover:border-[#EF5F18]/60 hover:bg-[#FFFFFF] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EF5F18]"
                 >
                   <div className="min-w-0 text-left">
-                    <p className="text-xs font-medium text-white truncate">{ex.name}</p>
-                    <p className="text-[11px] text-zinc-400 font-normal truncate">
+                    <p className="text-xs font-medium text-[#261A66] truncate">{ex.name}</p>
+                    <p className="text-[11px] text-[#5B528C] font-normal truncate">
                       {ex.muscleGroup} · {ex.equipment}
                     </p>
                   </div>
@@ -1357,7 +1357,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
               ))}
             </div>
 
-            <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-2">
+            <div className="pt-3 border-t border-[#261A66]/[0.08] flex flex-wrap items-center gap-2">
               <input
                 type="text"
                 value={customExName}
@@ -1390,12 +1390,12 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
 
           {/* Session Summary & Save Bar */}
           {errorBanner && (
-            <div className="rounded-xl bg-red-500/10 border border-red-500/25 p-3 text-xs text-red-200">
+            <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-800">
               {errorBanner}
             </div>
           )}
           {saveBanner && (
-            <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 text-xs text-emerald-200 flex items-center gap-2">
+            <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800 flex items-center gap-2">
               <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} />
               {saveBanner}
             </div>
@@ -1404,14 +1404,14 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
           <div className="maloxie-block p-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-6">
               <div>
-                <p className="text-xs font-medium text-zinc-400">Total Session Volume</p>
-                <p className="text-2xl font-mono tabular-nums font-bold text-[#F4B86A]">
+                <p className="text-xs font-medium text-[#5B528C]">Total Session Volume</p>
+                <p className="text-2xl font-mono tabular-nums font-bold text-[#EF5F18]">
                   {formatVolume(totals.totalVolumeKg, unit)}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-medium text-zinc-400">Working Sets</p>
-                <p className="text-2xl font-mono tabular-nums font-bold text-white">
+                <p className="text-xs font-medium text-[#5B528C]">Working Sets</p>
+                <p className="text-2xl font-mono tabular-nums font-bold text-[#261A66]">
                   {totals.totalSets}
                 </p>
               </div>
@@ -1442,10 +1442,10 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
 
       {/* Logged Workout History — Hairline Divided */}
       <div className="maloxie-block overflow-hidden">
-        <div className="p-6 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-4">
+        <div className="p-6 border-b border-[#261A66]/[0.08] flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-medium text-zinc-400">Session History</p>
-            <h2 className="text-xl font-display font-semibold text-white">
+            <p className="text-xs font-medium text-[#5B528C]">Session History</p>
+            <h2 className="text-xl font-display font-semibold text-[#261A66]">
               Logged Workouts (<span className="font-mono tabular-nums">{workouts.length}</span>)
             </h2>
           </div>
@@ -1459,11 +1459,11 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
         </div>
 
         {filteredHistory.length === 0 ? (
-          <p className="text-sm text-zinc-400 py-8 text-center">
+          <p className="text-sm text-[#5B528C] py-8 text-center">
             No matching workouts logged yet.
           </p>
         ) : (
-          <div className="divide-y divide-white/[0.06]">
+          <div className="divide-y divide-[#261A66]/[0.08]">
             {filteredHistory.map((w) => {
               const linkedBwKg = findLinkedBodyweightKg(w.date);
               const completedWarmups = w.warmupItems?.filter((wi) => wi.completed).length ?? 0;
@@ -1471,18 +1471,18 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                 <div key={w.id} className="p-6 space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-base font-display font-semibold text-white">
+                      <p className="text-base font-display font-semibold text-[#261A66]">
                         {w.title}
                         {w.isDeload ? ' · Deload Week' : ''}
                       </p>
-                      <p className="text-xs font-mono tabular-nums text-zinc-400 mt-0.5">
+                      <p className="text-xs font-mono tabular-nums text-[#5B528C] mt-0.5">
                         {w.date} · {formatVolume(w.totalVolumeKg, unit)} · {w.totalSets} sets · Energy{' '}
                         {w.energyLevel}/10 · Sleep {w.sleepHours}h ({w.sleepQuality}/10)
                         {linkedBwKg !== null ? ` · BW ${formatWeight(linkedBwKg, unit)}` : ''}
                         {w.warmupItems?.length ? ` · Warm-up ${completedWarmups}/${w.warmupItems.length}` : ''}
                       </p>
                       {w.injuryNotes && (
-                        <p className="text-xs text-[#F4B86A] mt-1">
+                        <p className="text-xs text-[#C84608] mt-1">
                           Pain / Injury Note: {w.injuryNotes}
                         </p>
                       )}
@@ -1507,14 +1507,14 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                         aria-label="Delete workout"
                         title="Delete workout"
                         onClick={() => deleteWorkout(w.id)}
-                        className="hover:!text-red-400"
+                        className="hover:!text-red-600"
                       >
                         <HugeiconsIcon icon={Delete02Icon} size={16} />
                       </MaloxieIconButton>
                     </div>
                   </div>
 
-                  <div className="divide-y divide-white/[0.05] pt-2 border-t border-white/[0.05]">
+                  <div className="divide-y divide-[#261A66]/[0.06] pt-2 border-t border-[#261A66]/[0.06]">
                     {w.exercises.map((ex) => {
                       const topSet = ex.sets.reduce(
                         (best, cur) => (cur.weightKg > best.weightKg ? cur : best),
@@ -1544,18 +1544,18 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                       return (
                         <div key={ex.id} className="py-2 text-xs space-y-1">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-zinc-200 font-medium">
+                            <span className="text-[#261A66] font-medium">
                               {ex.exerciseName}{' '}
-                              <span className="text-zinc-400 font-normal">· {ex.muscleGroup}</span>
+                              <span className="text-[#5B528C] font-normal">· {ex.muscleGroup}</span>
                             </span>
-                            <span className="font-mono tabular-nums text-[#F4B86A]">
+                            <span className="font-mono tabular-nums text-[#C84608]">
                               {ex.sets.length} sets · Top{' '}
                               {topSet ? `${formatWeight(topSet.weightKg, unit)}×${topSet.reps}` : '—'}{' '}
                               · Vol {formatVolume(exVolKg, unit)} · RPE {avgRpe} · Rest {avgRest}s
                             </span>
                           </div>
                           {setNotes.length > 0 && (
-                            <p className="text-[11px] text-zinc-400">
+                            <p className="text-[11px] text-[#5B528C]">
                               Notes: {setNotes.join(' · ')}
                             </p>
                           )}

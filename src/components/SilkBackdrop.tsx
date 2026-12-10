@@ -4,6 +4,7 @@ export interface SilkBackdropProps {
   baseColor?: string;
   silkColor?: string;
   highlightColor?: string;
+  lightMode?: boolean;
   speed?: number;
   scale?: number;
   noiseIntensity?: number;
@@ -31,6 +32,7 @@ uniform float u_rotation;
 uniform vec3 u_baseColor;
 uniform vec3 u_silkColor;
 uniform vec3 u_highlightColor;
+uniform float u_lightMode;
 uniform vec2 u_pointer;
 
 in vec2 v_uv;
@@ -80,27 +82,31 @@ void main() {
   float silkRibbon = smoothstep(0.18, 0.92, fold);
   float crest = pow(smoothstep(0.58, 1.0, fold), 2.4);
 
-  // Centered ambient focal glow behind the MetallicPaint emblem
   vec2 glowCenter = vec2(0.0, 0.16);
   float distToEmblem = length(centered - glowCenter);
   float emblemGlow = exp(-distToEmblem * distToEmblem * 2.6);
 
-  // Sweeping arched horizon halo framing the hero and 3-column feature strip
   float arcRadius = length((centered - vec2(0.0, -0.62)) * vec2(0.68, 1.04));
   float arcBand = exp(-pow((arcRadius - 0.68) * 3.8, 2.0));
   float horizonAura = arcBand * (0.58 + 0.42 * silkRibbon);
 
-  // Subtle edge vignette preserving deep Obsidian framing
   float radial = length((v_uv - 0.5) * vec2(1.12, 1.06));
-  float vignette = 1.0 - smoothstep(0.36, 1.15, radial) * 0.68;
+  vec3 col;
 
-  vec3 col = mix(u_baseColor, u_silkColor, silkRibbon * (0.38 + 0.44 * emblemGlow) + horizonAura * 0.44);
-  col += u_highlightColor * crest * (0.10 + 0.18 * emblemGlow);
-  col += u_highlightColor * horizonAura * 0.16;
-  col += u_silkColor * emblemGlow * 0.16;
-  col *= vignette;
+  if (u_lightMode > 0.5) {
+    col = mix(u_baseColor, u_silkColor, silkRibbon * (0.45 + 0.32 * emblemGlow) + horizonAura * 0.48);
+    col = mix(col, u_highlightColor, crest * (0.16 + 0.18 * emblemGlow) + horizonAura * 0.14);
+    col = mix(col, mix(u_baseColor, u_silkColor, 0.35), smoothstep(0.45, 1.15, radial) * 0.32);
+  } else {
+    float vignette = 1.0 - smoothstep(0.36, 1.15, radial) * 0.68;
+    col = mix(u_baseColor, u_silkColor, silkRibbon * (0.38 + 0.44 * emblemGlow) + horizonAura * 0.44);
+    col += u_highlightColor * crest * (0.10 + 0.18 * emblemGlow);
+    col += u_highlightColor * horizonAura * 0.16;
+    col += u_silkColor * emblemGlow * 0.16;
+    col *= vignette;
+  }
 
-  float grain = (hash(gl_FragCoord.xy + fract(u_time) * 100.0) - 0.5) * (0.018 * u_noise);
+  float grain = (hash(gl_FragCoord.xy + fract(u_time) * 100.0) - 0.5) * (0.014 * u_noise);
   col = clamp(col + grain, 0.0, 1.0);
 
   fragColor = vec4(col, 1.0);
@@ -127,9 +133,10 @@ function hexToVec3(hex: string, fallback: [number, number, number]): [number, nu
 }
 
 export const SilkBackdrop: React.FC<SilkBackdropProps> = ({
-  baseColor = '#08080a',
-  silkColor = '#4d2c09',
-  highlightColor = '#e89b3c',
+  baseColor = '#ffffff',
+  silkColor = '#efecf9',
+  highlightColor = '#fdeee6',
+  lightMode = true,
   speed = 1.0,
   scale = 1.15,
   noiseIntensity = 1.0,
@@ -198,12 +205,13 @@ export const SilkBackdrop: React.FC<SilkBackdropProps> = ({
       base: gl.getUniformLocation(program, 'u_baseColor'),
       silk: gl.getUniformLocation(program, 'u_silkColor'),
       highlight: gl.getUniformLocation(program, 'u_highlightColor'),
+      lightMode: gl.getUniformLocation(program, 'u_lightMode'),
       pointer: gl.getUniformLocation(program, 'u_pointer'),
     };
 
-    const baseVec = hexToVec3(baseColor, [0.031, 0.031, 0.039]);
-    const silkVec = hexToVec3(silkColor, [0.302, 0.173, 0.035]);
-    const hiVec = hexToVec3(highlightColor, [0.91, 0.608, 0.235]);
+    const baseVec = hexToVec3(baseColor, [1.0, 1.0, 1.0]);
+    const silkVec = hexToVec3(silkColor, [0.937, 0.925, 0.976]);
+    const hiVec = hexToVec3(highlightColor, [0.992, 0.933, 0.902]);
 
     const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -260,6 +268,7 @@ export const SilkBackdrop: React.FC<SilkBackdropProps> = ({
       gl.uniform3f(locs.base, baseVec[0], baseVec[1], baseVec[2]);
       gl.uniform3f(locs.silk, silkVec[0], silkVec[1], silkVec[2]);
       gl.uniform3f(locs.highlight, hiVec[0], hiVec[1], hiVec[2]);
+      gl.uniform1f(locs.lightMode, lightMode ? 1.0 : 0.0);
       gl.uniform2f(locs.pointer, pointer.x, pointer.y);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
@@ -292,12 +301,12 @@ export const SilkBackdrop: React.FC<SilkBackdropProps> = ({
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program);
     };
-  }, [baseColor, highlightColor, noiseIntensity, rotation, scale, silkColor, speed]);
+  }, [baseColor, highlightColor, lightMode, noiseIntensity, rotation, scale, silkColor, speed]);
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_48%,rgba(232,155,60,0.18)_0%,rgba(92,52,12,0.12)_42%,#08080a_78%)] ${className}`}
+      className={`pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_48%,rgba(239,95,24,0.08)_0%,rgba(239,236,249,0.75)_46%,#ffffff_86%)] ${className}`}
     >
       <canvas ref={canvasRef} className="block w-full h-full" />
     </div>

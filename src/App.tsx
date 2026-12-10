@@ -23,7 +23,6 @@ function MaloxieShell() {
     toggleUnit,
     signInWithGoogle,
     signOut,
-    exportTrainingJson,
     cloudSyncStatus,
     retryCloudSync,
     actionError,
@@ -46,11 +45,6 @@ function MaloxieShell() {
       }, 300);
       return 'fading';
     });
-  }, []);
-
-  const handleShowCover = useCallback(() => {
-    setIntroPhase('visible');
-    window.scrollTo({ top: 0 });
   }, []);
 
   const navItems: { id: WorkspaceTab; label: string }[] = [
@@ -80,44 +74,44 @@ function MaloxieShell() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#08080A] text-[#F5F5F7] flex flex-col overflow-x-clip">
-      {/* Obsidian & Burnished-Amber HoloMosaic Atmospheric Backdrop */}
+    <div className="relative min-h-screen bg-[#FFFFFF] text-[#261A66] flex flex-col overflow-x-clip">
+      {/* Crisp White & Scarlet Bikini HoloMosaic Atmospheric Backdrop */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <HoloMosaic
-          color="#08080a"
-          metalColor="#f4b86a"
-          spectrum="warm"
-          tileSize={1.15}
-          gap={0.07}
+          color="#eae6f8"
+          metalColor="#4c3bb5"
+          spectrum="cool"
+          tileSize={1.06}
+          gap={0.095}
           roundness={0.22}
-          bevel={0.34}
-          scatter={0.28}
-          tilt={0.32}
-          swirl={0.9}
-          ripple={0.48}
-          bands={1.2}
-          softness={0.58}
-          intensity={0.8}
-          saturation={0.74}
-          glitter={0.08}
-          sheen={0.72}
-          grain={0.02}
-          speed={0.26}
-          opacity={0.72}
-          intro={false}
+          bevel={0.62}
+          scatter={0.32}
+          tilt={0.38}
+          swirl={0.95}
+          ripple={0.52}
+          bands={1.35}
+          softness={0.55}
+          intensity={0.48}
+          saturation={0.65}
+          glitter={0.22}
+          sheen={0.85}
+          grain={0.015}
+          speed={0.3}
+          opacity={0.95}
+          intro
           paused={false}
-          dpr={0.85}
+          dpr={1.15}
           mouseInteraction
-          mouseStrength={0.55}
-          mouseRadius={0.28}
-          flipOnClick={false}
-          lightMode={false}
+          mouseStrength={0.62}
+          mouseRadius={0.3}
+          flipOnClick
+          lightMode
         />
       </div>
 
       <div className="relative z-10 flex flex-col flex-1">
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 bg-[#08080A]/94 border-b border-white/[0.06]">
+      <header className="sticky top-0 z-40 bg-[#FFFFFF]/84 border-b border-[#261A66]/[0.12] backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between gap-8">
           {/* Zone 1: Brand mark + wordmark */}
           <a
@@ -126,14 +120,9 @@ function MaloxieShell() {
               e.preventDefault();
               setActiveTab('dashboard');
             }}
-            className="inline-flex items-center gap-2.5 text-[21px] font-display font-bold tracking-[-0.035em] text-white whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2.5 text-[21px] font-display font-bold tracking-[-0.035em] text-[#261A66] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <img
-              src="/assets/maloxie-logo-white.png"
-              alt=""
-              aria-hidden="true"
-              className="h-5 w-auto object-contain select-none pointer-events-none shrink-0"
-            />
+            <span aria-hidden="true" className="maloxie-logo-mark h-5 w-6 shrink-0" />
             <span>Maloxie</span>
           </a>
 
@@ -167,7 +156,7 @@ function MaloxieShell() {
         </div>
 
         {/* Mobile Nav Strip */}
-        <div className="md:hidden border-t border-white/[0.06] px-4 py-2 flex items-center gap-2 overflow-x-auto">
+        <div className="md:hidden border-t border-[#261A66]/[0.1] px-4 py-2 flex items-center gap-2 overflow-x-auto">
           {navItems.map((item) => (
             <MaloxieButton
               key={item.id}
@@ -182,10 +171,10 @@ function MaloxieShell() {
       </header>
 
       {/* Workspace Utility Strip (below header per Top Bar Contract) */}
-      <div className="relative z-10 border-b border-white/[0.05] bg-[#0B0B0E]/92">
-        <div className="max-w-7xl w-full mx-auto px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
+      <div className="relative z-10 border-b border-[#261A66]/[0.08] bg-[#F7F6FC]/78 backdrop-blur-sm">
+        <div className="max-w-7xl w-full mx-auto px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#5B528C]">
           <div className="flex items-center gap-3">
-            <span className="text-zinc-300 font-medium">
+            <span className="text-[#261A66] font-medium">
               {user
                 ? `${user.email} · ${
                     cloudSyncStatus === 'syncing'
@@ -198,7 +187,7 @@ function MaloxieShell() {
                   ? 'Guest Workspace (Local Mode)'
                   : 'Initializing Workspace...'}
             </span>
-            <span aria-hidden="true" className="text-zinc-600">·</span>
+            <span aria-hidden="true" className="text-[#261A66]/35">·</span>
             <div className="inline-flex items-center gap-1">
               {(['kg', 'lbs'] as const).map((u) => (
                 <MaloxieButton
@@ -224,20 +213,6 @@ function MaloxieShell() {
               </MaloxieButton>
             )}
             <PWAInstallButton size="xs" />
-            <MaloxieButton
-              variant="subtle"
-              size="xs"
-              onClick={handleShowCover}
-            >
-              Cover
-            </MaloxieButton>
-            <MaloxieButton
-              variant="subtle"
-              size="xs"
-              onClick={exportTrainingJson}
-            >
-              Export JSON
-            </MaloxieButton>
             {user ? (
               <MaloxieButton
                 variant="subtle"
@@ -261,7 +236,7 @@ function MaloxieShell() {
 
       {actionError && (
         <div className="relative z-10 max-w-7xl w-full mx-auto px-6 pt-4">
-          <div className="rounded-2xl bg-[#1f1013]/95 border border-red-500/25 p-3.5 text-xs text-red-200 flex items-center justify-between gap-4">
+          <div className="rounded-2xl bg-red-50 border border-red-200 p-3.5 text-xs text-red-800 flex items-center justify-between gap-4">
             <span>{actionError}</span>
             <div className="flex items-center gap-2.5 shrink-0">
               {user && cloudSyncStatus === 'error' && (
@@ -311,17 +286,12 @@ function MaloxieShell() {
         )}
       </main>
 
-      <footer className="relative z-10 border-t border-white/[0.06] py-6 px-6 flex flex-col items-center justify-center gap-1.5 text-center text-xs text-zinc-500">
-        <div className="flex items-center justify-center gap-2">
-          <img
-            src="/assets/maloxie-logo-white.png"
-            alt=""
-            aria-hidden="true"
-            className="h-3.5 w-auto object-contain opacity-80 select-none pointer-events-none shrink-0"
-          />
+      <footer className="relative z-10 border-t border-[#261A66]/[0.1] py-6 px-6 flex flex-col items-center justify-center gap-1.5 text-center text-xs text-[#5B528C]">
+        <div className="flex items-center justify-center gap-2 text-[#261A66] font-medium">
+          <span aria-hidden="true" className="maloxie-logo-mark h-3.5 w-4 shrink-0" />
           <span>Maloxie Strength Log &amp; AI Training Studio · {user ? 'Cloud Synced' : 'Local Workspace'}</span>
         </div>
-        <p className="text-[11px] text-zinc-500/75">
+        <p className="text-[11px] text-[#5B528C]/80">
           Components from React Bits and React Drops
         </p>
       </footer>

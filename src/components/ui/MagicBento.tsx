@@ -65,8 +65,8 @@ export const MagicBentoCard: React.FC<MagicBentoCardProps> = ({
           '--spot-op': '0',
         } as React.CSSProperties
       }
-      className={`relative overflow-hidden bg-[#121218]/88 border border-white/[0.065] shadow-[0_20px_44px_-18px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.065)] transition-colors duration-200 [contain:layout_style] ${
-        onClick ? 'cursor-pointer hover:border-[#E89B3C]/35 hover:bg-[#16161e]/94' : ''
+      className={`relative overflow-hidden bg-[#FFFFFF]/95 border border-[#261A66]/[0.12] shadow-[0_18px_40px_-18px_rgba(38,26,102,0.14),inset_0_1px_0_0_rgba(255,255,255,0.95)] transition-colors duration-200 [contain:layout_style] ${
+        onClick ? 'cursor-pointer hover:border-[#EF5F18]/50 hover:bg-[#FAF9FE]' : ''
       } ${className}`}
     >
       {enableSpotlight && (
@@ -74,7 +74,7 @@ export const MagicBentoCard: React.FC<MagicBentoCardProps> = ({
           aria-hidden="true"
           style={{
             opacity: 'var(--spot-op)',
-            background: `radial-gradient(${spotlightRadius}px circle at var(--spot-x) var(--spot-y), rgba(232, 155, 60, 0.085), transparent 65%)`,
+            background: `radial-gradient(${spotlightRadius}px circle at var(--spot-x) var(--spot-y), rgba(38, 26, 102, 0.045), transparent 65%)`,
           }}
           className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-200"
         />
@@ -85,7 +85,7 @@ export const MagicBentoCard: React.FC<MagicBentoCardProps> = ({
           style={{
             opacity: 'var(--spot-op)',
             borderRadius: `${radius}px`,
-            background: `radial-gradient(${Math.round(spotlightRadius * 0.75)}px circle at var(--spot-x) var(--spot-y), rgba(232, 155, 60, 0.28), transparent 60%)`,
+            background: `radial-gradient(${Math.round(spotlightRadius * 0.75)}px circle at var(--spot-x) var(--spot-y), rgba(239, 95, 24, 0.55), transparent 60%)`,
             WebkitMask:
               'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
             WebkitMaskComposite: 'xor',

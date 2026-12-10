@@ -2,15 +2,16 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #08080a;
-  --surface: #111115;
-  --surface-elevated: #18181e;
-  --border-hairline: rgba(255, 255, 255, 0.07);
-  --primary: #e89b3c;
-  --primary-soft: rgba(232, 155, 60, 0.14);
-  --amber: #f4b86a;
-  --text-primary: #f5f5f7;
-  --text-muted: #a1a1aa;
+  --background: #ffffff;
+  --surface: #f7f6fc;
+  --surface-elevated: #ffffff;
+  --border-hairline: rgba(38, 26, 102, 0.12);
+  --primary: #ef5f18;
+  --primary-soft: rgba(239, 95, 24, 0.14);
+  --indigo: #261a66;
+  --orange: #ef5f18;
+  --text-primary: #261a66;
+  --text-muted: #5b528c;
 }
 
 @layer base {
@@ -43,50 +44,63 @@
 }
 
 @layer components {
+  .maloxie-logo-mark {
+    display: inline-block;
+    background-color: #261a66;
+    -webkit-mask: url("/assets/maloxie-logo-white.png") center / contain no-repeat;
+    mask: url("/assets/maloxie-logo-white.png") center / contain no-repeat;
+  }
+
   .maloxie-block {
-    background: rgba(15, 15, 21, 0.88);
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     contain: layout style;
     border-radius: 1.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.065);
+    border: 1px solid rgba(38, 26, 102, 0.12);
     box-shadow:
-      0 20px 44px -18px rgba(0, 0, 0, 0.7),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.065);
+      0 18px 40px -18px rgba(38, 26, 102, 0.14),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
   }
 
   .maloxie-input {
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.065);
+    background: #f7f6fc;
+    border: 1px solid rgba(38, 26, 102, 0.16);
     border-radius: 0.875rem;
-    color: #f5f5f7;
+    color: #261a66;
     transition: border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .maloxie-input::placeholder {
+    color: #7d75ab;
   }
 
   .maloxie-input:focus {
     outline: none;
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(232, 155, 60, 0.6);
+    background: #ffffff;
+    border-color: #ef5f18;
   }
 }
 
-/* Custom sleek obsidian scrollbar */
+/* Custom sleek White & Scarlet Bikini scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #08080a;
+  background: #f4f2fb;
 }
 ::-webkit-scrollbar-thumb {
-  background: #222229;
+  background: #c8c1e8;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #363642;
+  background: #9f93d4;
 }
 
 /* -------------------------------------------------------------------
-   Optical Smoked-Glass Sliding-Ball Selector
-   Adapted for Maloxie obsidian & burnished amber hardware aesthetic
+   Optical Frosted-White Sliding-Ball Selector
+   Adapted for Maloxie White Primary, Scarlet Bikini & Orange aesthetic
    ------------------------------------------------------------------- */
 .radio-input {
   display: flex;
@@ -101,19 +115,18 @@
   width: 72px;
   margin-right: 18px;
   padding: 6px;
-  background-color: rgba(24, 24, 32, 0.78);
+  background-color: rgba(255, 255, 255, 0.9);
   border-radius: 26px;
   box-shadow:
-    rgba(0, 0, 0, 0.55) 0px 20px 40px -12px,
-    rgba(232, 155, 60, 0.08) 0px 8px 24px -12px,
-    rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+    rgba(38, 26, 102, 0.14) 0px 14px 28px -12px,
+    rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset;
+  border: 1px solid rgba(38, 26, 102, 0.15);
 }
 
 .radio-input .glass-inner {
   width: 100%;
   height: 100%;
-  border-color: rgba(255, 255, 255, 0.09);
+  border-color: rgba(38, 26, 102, 0.1);
   border-width: 1.5px;
   border-style: solid;
   border-radius: 20px;
@@ -148,17 +161,17 @@
   border-radius: 100%;
   border-width: 2px;
   border-style: solid;
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(12, 12, 16, 0.85);
+  border-color: rgba(38, 26, 102, 0.28);
+  background: #ffffff;
   cursor: pointer;
   box-shadow:
-    0px 2px 10px -2px rgba(0, 0, 0, 0.85),
-    0px 1px 0px rgba(255, 255, 255, 0.08) inset;
+    0px 2px 8px -2px rgba(38, 26, 102, 0.18),
+    0px 1px 0px rgba(255, 255, 255, 0.9) inset;
   transition: border-color 180ms ease, background-color 180ms ease;
 }
 
 .radio-input .choice-circle:hover {
-  border-color: rgba(232, 155, 60, 0.65);
+  border-color: #ef5f18;
 }
 
 .radio-input .ball {
@@ -168,13 +181,13 @@
   pointer-events: none;
   transform: translateX(-64px);
   box-shadow:
-    rgba(0, 0, 0, 0.4) 0px -5px 8px 0px inset,
-    rgba(232, 155, 60, 0.42) 0px -8px 10px 0px inset,
-    rgba(255, 255, 255, 0.5) 0px 1px 2px inset,
-    0px 6px 14px rgba(0, 0, 0, 0.5);
+    rgba(0, 0, 0, 0.25) 0px -4px 6px 0px inset,
+    rgba(239, 95, 24, 0.48) 0px -6px 8px 0px inset,
+    rgba(255, 255, 255, 0.65) 0px 1px 2px inset,
+    0px 4px 10px rgba(38, 26, 102, 0.28);
   border-radius: 100%;
   transition: transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
-  background: radial-gradient(circle at 35% 30%, #fff7eb 0%, #f4b86a 52%, #b86714 115%);
+  background: radial-gradient(circle at 35% 30%, #ffe6d6 0%, #ef5f18 54%, #a83703 115%);
 }
 
 .radio-input .choice-circle:checked + .ball {
@@ -182,7 +195,7 @@
 }
 
 .radio-input .choice-name {
-  color: #8e8e98;
+  color: #5b528c;
   font-size: 14px;
   font-weight: 600;
   font-family: "DM Sans", system-ui, sans-serif;
@@ -193,11 +206,11 @@
 }
 
 .radio-input .choice-name.is-active {
-  color: #f5f5f7;
+  color: #261a66;
 }
 
 /* -------------------------------------------------------------------
-   Machined Smoked-Obsidian & Champagne-Amber Hardware Pill Button
+   Machined White, Scarlet Bikini & Orange Hardware Pill Button
    ------------------------------------------------------------------- */
 .uiverse-pill-btn {
   all: unset;
@@ -224,11 +237,11 @@
   border-radius: inherit;
   background: linear-gradient(
     135deg,
-    rgba(244, 184, 106, 0.55) 0%,
-    rgba(255, 255, 255, 0.14) 45%,
-    rgba(232, 155, 60, 0.35) 100%
+    rgba(239, 95, 24, 0.9) 0%,
+    rgba(255, 255, 255, 0.75) 50%,
+    rgba(38, 26, 102, 0.45) 100%
   );
-  opacity: 0.72;
+  opacity: 0.9;
   transition: opacity 180ms ease;
 }
 
@@ -241,16 +254,16 @@
   z-index: 1;
   border-radius: inherit;
   box-shadow:
-    0 10px 26px -10px rgba(0, 0, 0, 0.85),
-    0 4px 16px -6px rgba(232, 155, 60, 0.2);
+    0 10px 24px -10px rgba(38, 26, 102, 0.25),
+    0 4px 14px -6px rgba(239, 95, 24, 0.32);
   transition: box-shadow 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .uiverse-pill-btn:hover:not(:disabled) .button-outer {
   transform: translateY(-1px);
   box-shadow:
-    0 14px 32px -10px rgba(0, 0, 0, 0.9),
-    0 6px 22px -6px rgba(232, 155, 60, 0.3);
+    0 14px 30px -10px rgba(38, 26, 102, 0.3),
+    0 6px 20px -6px rgba(239, 95, 24, 0.44);
 }
 
 .uiverse-pill-btn:active:not(:disabled) .button-outer {
@@ -262,15 +275,15 @@
   z-index: 1;
   border-radius: inherit;
   padding: 0.68rem 1.4rem;
-  background: linear-gradient(180deg, #1b1b22 0%, #111116 100%);
+  background: linear-gradient(180deg, #f36d2b 0%, #ef5f18 100%);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 0 rgba(168, 55, 3, 0.45);
   transition: background 180ms ease;
 }
 
 .uiverse-pill-btn:hover:not(:disabled) .button-inner {
-  background: linear-gradient(180deg, #22222b 0%, #14141a 100%);
+  background: linear-gradient(180deg, #ff7a38 0%, #e0530e 100%);
 }
 
 .uiverse-pill-btn .button-inner span {
@@ -280,7 +293,7 @@
   letter-spacing: -0.01em;
   font-weight: 600;
   font-size: 0.875rem;
-  color: #f5f5f7;
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -289,7 +302,7 @@
 }
 
 .uiverse-pill-btn:focus-visible {
-  outline: 2px solid #e89b3c;
+  outline: 2px solid #261a66;
   outline-offset: 3px;
 }
 

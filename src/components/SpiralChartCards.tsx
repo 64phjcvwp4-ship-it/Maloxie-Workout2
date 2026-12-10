@@ -34,14 +34,14 @@ const ChartCardFrame: React.FC<CardFrameProps> = ({
   <div className="w-full h-full px-3 py-2.5 flex flex-col justify-between select-none">
     <div className="flex items-start justify-between gap-2">
       <div className="min-w-0">
-        <p className="text-[9px] font-medium tracking-[0.06em] text-[#F4B86A] truncate">
+        <p className="text-[9px] font-medium tracking-[0.06em] text-[#C84608] truncate">
           {kicker}
         </p>
-        <p className="text-[13px] font-mono font-semibold tabular-nums text-white leading-tight truncate mt-0.5">
+        <p className="text-[13px] font-mono font-semibold tabular-nums text-[#261A66] leading-tight truncate mt-0.5">
           {headline}
         </p>
       </div>
-      <span className="text-[9px] font-mono tabular-nums text-zinc-400 shrink-0 pt-0.5">
+      <span className="text-[9px] font-mono tabular-nums text-[#5B528C] shrink-0 pt-0.5">
         {submetric}
       </span>
     </div>
@@ -222,33 +222,33 @@ export function useSpiralChartItems({
             <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-[58px] overflow-visible">
               <defs>
                 <linearGradient id="spiralVolGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#E89B3C" stopOpacity="0.42" />
-                  <stop offset="100%" stopColor="#E89B3C" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#EF5F18" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#EF5F18" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <line x1="6" y1={svgH - 6} x2={svgW - 6} y2={svgH - 6} stroke="rgba(255,255,255,0.09)" strokeDasharray="2 3" />
-              <line x1="6" y1={svgH / 2} x2={svgW - 6} y2={svgH / 2} stroke="rgba(255,255,255,0.05)" strokeDasharray="2 3" />
+              <line x1="6" y1={svgH - 6} x2={svgW - 6} y2={svgH - 6} stroke="rgba(38,26,102,0.14)" strokeDasharray="2 3" />
+              <line x1="6" y1={svgH / 2} x2={svgW - 6} y2={svgH / 2} stroke="rgba(38,26,102,0.08)" strokeDasharray="2 3" />
               {dailyHasData ? (
                 <>
                   <path d={dailyArea} fill="url(#spiralVolGrad)" />
                   <path
                     d={dailyLine}
                     fill="none"
-                    stroke="#F4B86A"
+                    stroke="#EF5F18"
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                   {dailyCoords.map((p, idx) =>
                     daily7[idx].volKg > 0 ? (
-                      <circle key={idx} cx={p.x} cy={p.y} r="2.6" fill="#09090B" stroke="#F4B86A" strokeWidth="1.6" />
+                      <circle key={idx} cx={p.x} cy={p.y} r="2.6" fill="#FFFFFF" stroke="#EF5F18" strokeWidth="1.7" />
                     ) : null
                   )}
                 </>
               ) : (
                 <path
                   d={`M 6 ${svgH - 6} L ${svgW - 6} ${svgH - 6}`}
-                  stroke="rgba(232,155,60,0.45)"
+                  stroke="rgba(38,26,102,0.24)"
                   strokeWidth="1.5"
                   strokeDasharray="3 3"
                 />
@@ -268,7 +268,7 @@ export function useSpiralChartItems({
             submetric="Weekly bars"
           >
             <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-[58px]">
-              <line x1="6" y1={svgH - 6} x2={svgW - 6} y2={svgH - 6} stroke="rgba(255,255,255,0.09)" />
+              <line x1="6" y1={svgH - 6} x2={svgW - 6} y2={svgH - 6} stroke="rgba(38,26,102,0.12)" />
               {weekly6.map((bucket, idx) => {
                 const barW = 16;
                 const gap = (svgW - 12 - barW * 6) / 5;
@@ -287,9 +287,9 @@ export function useSpiralChartItems({
                     fill={
                       bucket.volKg > 0
                         ? isLatest
-                          ? '#F4B86A'
-                          : 'rgba(232,155,60,0.48)'
-                        : 'rgba(255,255,255,0.08)'
+                          ? '#EF5F18'
+                          : 'rgba(38,26,102,0.62)'
+                        : 'rgba(38,26,102,0.12)'
                     }
                   />
                 );
@@ -311,12 +311,12 @@ export function useSpiralChartItems({
             <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-[58px] overflow-visible">
               <defs>
                 <linearGradient id="spiralE1rmGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#F4B86A" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#F4B86A" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#261A66" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#261A66" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <line x1="6" y1={svgH - 6} x2={svgW - 6} y2={svgH - 6} stroke="rgba(255,255,255,0.08)" strokeDasharray="2 3" />
-              <line x1="6" y1="14" x2={svgW - 6} y2="14" stroke="rgba(255,255,255,0.05)" strokeDasharray="2 3" />
+              <line x1="6" y1={svgH - 6} x2={svgW - 6} y2={svgH - 6} stroke="rgba(38,26,102,0.14)" strokeDasharray="2 3" />
+              <line x1="6" y1="14" x2={svgW - 6} y2="14" stroke="rgba(38,26,102,0.08)" strokeDasharray="2 3" />
               {liftCoords.length > 0 ? (
                 <>
                   {liftCoords.length > 1 && (
@@ -328,19 +328,19 @@ export function useSpiralChartItems({
                   <path
                     d={liftLine}
                     fill="none"
-                    stroke="#F4B86A"
+                    stroke="#261A66"
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                   {liftCoords.map((p, idx) => (
-                    <circle key={idx} cx={p.x} cy={p.y} r="2.8" fill="#09090B" stroke="#F4B86A" strokeWidth="1.7" />
+                    <circle key={idx} cx={p.x} cy={p.y} r="2.8" fill="#FFFFFF" stroke="#261A66" strokeWidth="1.7" />
                   ))}
                 </>
               ) : (
                 <path
                   d={`M 6 ${svgH - 10} L ${svgW - 6} ${svgH - 10}`}
-                  stroke="rgba(255,255,255,0.18)"
+                  stroke="rgba(38,26,102,0.2)"
                   strokeWidth="1.5"
                   strokeDasharray="3 3"
                 />
@@ -365,14 +365,14 @@ export function useSpiralChartItems({
                 const pct = count > 0 ? Math.max(8, Math.round((count / maxMuscleSets) * 100)) : 0;
                 return (
                   <div key={mg} className="flex items-center gap-2">
-                    <span className="text-[8.5px] font-mono text-zinc-400 w-11 truncate">{mg}</span>
-                    <div className="flex-1 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+                    <span className="text-[8.5px] font-mono text-[#5B528C] w-11 truncate">{mg}</span>
+                    <div className="flex-1 h-1.5 rounded-full bg-[#261A66]/[0.08] overflow-hidden">
                       <div
                         style={{ width: `${pct}%` }}
-                        className="h-full rounded-full bg-gradient-to-r from-[#E89B3C] to-[#F4B86A]"
+                        className="h-full rounded-full bg-gradient-to-r from-[#EF5F18] to-[#261A66]"
                       />
                     </div>
-                    <span className="text-[8.5px] font-mono tabular-nums text-zinc-300 w-4 text-right">
+                    <span className="text-[8.5px] font-mono tabular-nums text-[#261A66] w-4 text-right">
                       {count}
                     </span>
                   </div>
@@ -397,7 +397,7 @@ export function useSpiralChartItems({
             }
           >
             <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-[58px] overflow-visible">
-              <line x1="6" y1={svgH - 6} x2={svgW - 6} y2={svgH - 6} stroke="rgba(255,255,255,0.08)" strokeDasharray="2 3" />
+              <line x1="6" y1={svgH - 6} x2={svgW - 6} y2={svgH - 6} stroke="rgba(38,26,102,0.1)" strokeDasharray="2 3" />
               {rpeSleepSeries.length > 0 ? (
                 <>
                   {(() => {
@@ -428,7 +428,7 @@ export function useSpiralChartItems({
                         <path
                           d={sleepD}
                           fill="none"
-                          stroke="#7DD3FC"
+                          stroke="#261A66"
                           strokeWidth="1.5"
                           strokeDasharray="3 2"
                           strokeLinecap="round"
@@ -436,13 +436,13 @@ export function useSpiralChartItems({
                         <path
                           d={rpeD}
                           fill="none"
-                          stroke="#E89B3C"
+                          stroke="#EF5F18"
                           strokeWidth="2"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
                         {rpePts.map((p, idx) => (
-                          <circle key={idx} cx={p.x} cy={p.y} r="2.5" fill="#09090B" stroke="#E89B3C" strokeWidth="1.6" />
+                          <circle key={idx} cx={p.x} cy={p.y} r="2.5" fill="#FFFFFF" stroke="#EF5F18" strokeWidth="1.7" />
                         ))}
                       </>
                     );
@@ -451,7 +451,7 @@ export function useSpiralChartItems({
               ) : (
                 <path
                   d={`M 6 ${svgH / 2} L ${svgW - 6} ${svgH / 2}`}
-                  stroke="rgba(125,211,252,0.35)"
+                  stroke="rgba(38,26,102,0.22)"
                   strokeWidth="1.5"
                   strokeDasharray="3 3"
                 />
@@ -478,19 +478,19 @@ export function useSpiralChartItems({
             submetric={activeGoal ? 'Goal active' : `${workouts.length} logs`}
           >
             <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-[58px] overflow-visible">
-              <line x1="6" y1={svgH - 6} x2={svgW - 6} y2={svgH - 6} stroke="rgba(255,255,255,0.08)" strokeDasharray="2 3" />
+              <line x1="6" y1={svgH - 6} x2={svgW - 6} y2={svgH - 6} stroke="rgba(38,26,102,0.1)" strokeDasharray="2 3" />
               {bwCoords.length > 0 ? (
                 <>
                   <path
                     d={bwLine}
                     fill="none"
-                    stroke="#34D399"
+                    stroke="#261A66"
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                   {bwCoords.map((p, idx) => (
-                    <circle key={idx} cx={p.x} cy={p.y} r="2.6" fill="#09090B" stroke="#34D399" strokeWidth="1.6" />
+                    <circle key={idx} cx={p.x} cy={p.y} r="2.6" fill="#FFFFFF" stroke="#261A66" strokeWidth="1.7" />
                   ))}
                 </>
               ) : prs.length > 0 ? (
@@ -508,14 +508,14 @@ export function useSpiralChartItems({
                       width={barW}
                       height={h}
                       rx="4"
-                      fill={idx === 0 ? '#34D399' : 'rgba(52,211,153,0.45)'}
+                      fill={idx === 0 ? '#EF5F18' : 'rgba(38,26,102,0.52)'}
                     />
                   );
                 })
               ) : (
                 <path
                   d={`M 6 ${svgH - 12} L ${svgW - 6} ${svgH - 12}`}
-                  stroke="rgba(52,211,153,0.4)"
+                  stroke="rgba(38,26,102,0.22)"
                   strokeWidth="1.5"
                   strokeDasharray="3 3"
                 />

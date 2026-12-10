@@ -136,10 +136,10 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.07] pb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#261A66]/[0.1] pb-6">
         <div>
-          <p className="text-xs font-medium text-[#F4B86A]">Training System</p>
-          <h1 className="text-3xl font-display font-bold tracking-[-0.03em] text-white mt-1">
+          <p className="text-xs font-medium text-[#C84608]">Training System</p>
+          <h1 className="text-3xl font-display font-bold tracking-[-0.03em] text-[#261A66] mt-1">
             Goals, Exercise Library &amp; Templates
           </h1>
         </div>
@@ -173,11 +173,11 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
             className="lg:col-span-5 maloxie-block p-6 space-y-4"
           >
             <div className="flex items-center gap-2">
-              <HugeiconsIcon icon={Target01Icon} size={18} className="text-[#E89B3C]" />
-              <h2 className="text-lg font-display font-semibold text-white">Create Training Goal</h2>
+              <HugeiconsIcon icon={Target01Icon} size={18} className="text-[#EF5F18]" />
+              <h2 className="text-lg font-display font-semibold text-[#261A66]">Create Training Goal</h2>
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">Goal Title</label>
+              <label className="block text-xs font-medium text-[#5B528C] mb-1">Goal Title</label>
               <input
                 type="text"
                 value={goalTitle}
@@ -189,7 +189,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1">Metric</label>
+                <label className="block text-xs font-medium text-[#5B528C] mb-1">Metric</label>
                 <select
                   value={goalMetric}
                   onChange={(e) => setGoalMetric(e.target.value as TrainingGoal['metricType'])}
@@ -202,7 +202,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1">Exercise</label>
+                <label className="block text-xs font-medium text-[#5B528C] mb-1">Exercise</label>
                 <select
                   value={goalExercise}
                   onChange={(e) => setGoalExercise(e.target.value)}
@@ -217,7 +217,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
             </div>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1">
+                <label className="block text-xs font-medium text-[#5B528C] mb-1">
                   Start ({unit})
                 </label>
                 <input
@@ -229,7 +229,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1">
+                <label className="block text-xs font-medium text-[#5B528C] mb-1">
                   Target ({unit})
                 </label>
                 <input
@@ -242,7 +242,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1">Target Date</label>
+                <label className="block text-xs font-medium text-[#5B528C] mb-1">Target Date</label>
                 <input
                   type="date"
                   value={goalDate}
@@ -264,7 +264,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
 
           <div className="lg:col-span-7 space-y-3">
             {goals.length === 0 ? (
-              <div className="maloxie-block p-8 text-center text-sm text-zinc-400">
+              <div className="maloxie-block p-8 text-center text-sm text-[#5B528C]">
                 No training goals yet. Add a target like &ldquo;Bench 100kg by March&rdquo; to track automated PR progress.
               </div>
             ) : (
@@ -287,8 +287,8 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-base font-display font-semibold text-white">{g.title}</p>
-                        <p className="text-xs text-zinc-400">
+                        <p className="text-base font-display font-semibold text-[#261A66]">{g.title}</p>
+                        <p className="text-xs text-[#5B528C]">
                           {g.metricType === 'bodyweight' ? 'Bodyweight' : g.exerciseName} · Target{' '}
                           <span className="font-mono">{g.targetDate}</span> · {g.status === 'achieved' ? 'Achieved' : 'Active'}
                         </p>
@@ -309,28 +309,28 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                           aria-label="Delete goal"
                           title="Delete goal"
                           onClick={() => deleteGoal(g.id)}
-                          className="hover:!text-red-400"
+                          className="hover:!text-red-600"
                         >
                           <HugeiconsIcon icon={Delete02Icon} size={15} />
                         </MaloxieIconButton>
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <div className="flex justify-between text-xs font-mono tabular-nums text-zinc-400">
+                      <div className="flex justify-between text-xs font-mono tabular-nums text-[#5B528C]">
                         <span>
-                          Current: <strong className="text-white">{fromKg(currentKg, unit)} {unit}</strong>
+                          Current: <strong className="text-[#261A66]">{fromKg(currentKg, unit)} {unit}</strong>
                         </span>
                         <span>
-                          Goal: <strong className="text-[#F4B86A]">{fromKg(g.targetValue, unit)} {unit}</strong> ({pct}%)
+                          Goal: <strong className="text-[#C84608]">{fromKg(g.targetValue, unit)} {unit}</strong> ({pct}%)
                         </span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                      <div className="h-1.5 rounded-full bg-[#261A66]/[0.08] overflow-hidden">
                         <div
                           style={{ width: `${pct}%` }}
                           className={`h-full rounded-full transition-all ${
                             g.status === 'achieved'
-                              ? 'bg-emerald-400'
-                              : 'bg-gradient-to-r from-[#E89B3C] to-[#F4B86A]'
+                              ? 'bg-[#261A66]'
+                              : 'bg-gradient-to-r from-[#EF5F18] to-[#261A66]'
                           }`}
                         />
                       </div>
@@ -350,10 +350,10 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
             onSubmit={handleCreateTemplate}
             className="lg:col-span-5 maloxie-block p-6 space-y-4"
           >
-            <h2 className="text-lg font-display font-semibold text-white">Create Workout Template</h2>
+            <h2 className="text-lg font-display font-semibold text-[#261A66]">Create Workout Template</h2>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1">Template Name</label>
+                <label className="block text-xs font-medium text-[#5B528C] mb-1">Template Name</label>
                 <input
                   type="text"
                   value={tplName}
@@ -364,7 +364,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1">Split Type</label>
+                <label className="block text-xs font-medium text-[#5B528C] mb-1">Split Type</label>
                 <select
                   value={tplSplit}
                   onChange={(e) => setTplSplit(e.target.value as SplitType)}
@@ -377,7 +377,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">Description</label>
+              <label className="block text-xs font-medium text-[#5B528C] mb-1">Description</label>
               <input
                 type="text"
                 value={tplDesc}
@@ -389,7 +389,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-zinc-400">Exercises</p>
+                <p className="text-xs font-medium text-[#5B528C]">Exercises</p>
                 <MaloxieButton
                   variant="secondary"
                   size="xs"
@@ -469,7 +469,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                     onClick={() =>
                       setTplExercises((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="col-span-1 !w-7 !h-7 hover:!text-red-400"
+                    className="col-span-1 !w-7 !h-7 hover:!text-red-600"
                   >
                     ×
                   </MaloxieIconButton>
@@ -496,10 +496,10 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-[11px] font-medium text-[#F4B86A]">
+                      <p className="text-[11px] font-medium text-[#C84608]">
                         {tpl.splitType} · {tpl.source === 'ai' ? 'AI Program' : tpl.source === 'preset' ? 'Preset' : 'Custom'}
                       </p>
-                      <h3 className="text-base font-display font-semibold text-white">
+                      <h3 className="text-base font-display font-semibold text-[#261A66]">
                         {tpl.name}
                       </h3>
                     </div>
@@ -508,19 +508,19 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                       aria-label="Delete template"
                       title="Delete template"
                       onClick={() => deleteTemplate(tpl.id)}
-                      className="hover:!text-red-400"
+                      className="hover:!text-red-600"
                     >
                       <HugeiconsIcon icon={Delete02Icon} size={15} />
                     </MaloxieIconButton>
                   </div>
                   {tpl.description && (
-                    <p className="text-xs text-zinc-400">{tpl.description}</p>
+                    <p className="text-xs text-[#5B528C]">{tpl.description}</p>
                   )}
-                  <div className="space-y-1 pt-2 border-t border-white/[0.06]">
+                  <div className="space-y-1 pt-2 border-t border-[#261A66]/[0.08]">
                     {tpl.exercises.map((e, i) => (
-                      <div key={i} className="flex justify-between text-xs text-zinc-200">
+                      <div key={i} className="flex justify-between text-xs text-[#261A66]">
                         <span className="truncate pr-2">{e.name}</span>
-                        <span className="font-mono tabular-nums text-zinc-400 shrink-0">
+                        <span className="font-mono tabular-nums text-[#5B528C] shrink-0">
                           {e.targetSets}×{e.targetReps}
                         </span>
                       </div>
@@ -550,7 +550,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
             className="maloxie-block p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
           >
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">Exercise Name</label>
+              <label className="block text-xs font-medium text-[#5B528C] mb-1">Exercise Name</label>
               <input
                 type="text"
                 value={newExName}
@@ -561,7 +561,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">Muscle Group</label>
+              <label className="block text-xs font-medium text-[#5B528C] mb-1">Muscle Group</label>
               <select
                 value={newExMuscle}
                 onChange={(e) => setNewExMuscle(e.target.value as MuscleGroup)}
@@ -573,7 +573,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">Equipment</label>
+              <label className="block text-xs font-medium text-[#5B528C] mb-1">Equipment</label>
               <input
                 type="text"
                 value={newExEquip}
@@ -584,7 +584,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">Form Cues</label>
+              <label className="block text-xs font-medium text-[#5B528C] mb-1">Form Cues</label>
               <input
                 type="text"
                 value={newExCues}
@@ -632,8 +632,8 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-semibold text-white">{ex.name}</h3>
-                    <p className="text-xs text-[#F4B86A]">
+                    <h3 className="text-sm font-semibold text-[#261A66]">{ex.name}</h3>
+                    <p className="text-xs text-[#C84608]">
                       {ex.muscleGroup} · {ex.equipment}
                     </p>
                   </div>
@@ -643,13 +643,13 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                       aria-label="Delete custom exercise"
                       title="Delete custom exercise"
                       onClick={() => deleteExercise(ex.id)}
-                      className="hover:!text-red-400"
+                      className="hover:!text-red-600"
                     >
                       <HugeiconsIcon icon={Delete02Icon} size={14} />
                     </MaloxieIconButton>
                   )}
                 </div>
-                {ex.cues && <p className="text-xs text-zinc-400 leading-relaxed">{ex.cues}</p>}
+                {ex.cues && <p className="text-xs text-[#5B528C] leading-relaxed">{ex.cues}</p>}
               </div>
             ))}
           </div>

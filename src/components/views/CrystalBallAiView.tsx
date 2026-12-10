@@ -254,9 +254,9 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
       >
         <Crosshair
           containerRef={stageRef}
-          color="#e89b3c"
+          color="#261a66"
           thickness={1}
-          opacity={0.38}
+          opacity={0.32}
           smoothing={0.28}
           showCoordinates
           lineStyle="solid"
@@ -269,13 +269,14 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
             <div className="w-full max-w-[360px] h-[320px] relative">
               <Strands
                 glass
+                lightMode
                 glassSize={1.08}
                 refraction={1.15}
                 rim={1.1}
                 dispersion={1.15}
                 listening={loading || question.length > 0}
                 energy={loading ? 1.45 : 0.72}
-                colors={['#d95b56', '#ba5046', '#e89b3c', '#ffe8c2', '#93f1ff', '#3569fa', '#193d9b']}
+                colors={['#ef5f18', '#ff7a33', '#d44807', '#ffffff', '#6d5cd6', '#3c2a96', '#261a66']}
                 count={3}
                 speed={loading ? 1.55 : 0.95}
                 maxDevicePixelRatio={1.15}
@@ -283,7 +284,7 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                 clickPulse
               />
             </div>
-            <p className="text-xs text-zinc-400 text-center">
+            <p className="text-xs text-[#5B528C] text-center">
               {loading
                 ? 'Maloxie AI is reading your training history...'
                 : 'Click the Crystal Ball to pulse'}
@@ -293,14 +294,14 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
           {/* Right Controls & Mode Selector */}
           <div className="lg:col-span-7 space-y-5">
             <div>
-              <p className="text-xs font-medium text-[#F4B86A]">Maloxie AI Oracle</p>
-              <h1 className="text-3xl font-display font-bold tracking-[-0.03em] text-white mt-1 text-balance">
+              <p className="text-xs font-medium text-[#C84608]">Maloxie AI Oracle</p>
+              <h1 className="text-3xl font-display font-bold tracking-[-0.03em] text-[#261A66] mt-1 text-balance">
                 Ask the Crystal Ball or build a multi-week block
               </h1>
-              <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
-                Grounded in <span className="font-mono tabular-nums text-zinc-200">{workouts.length}</span> logged sessions,{' '}
-                <span className="font-mono tabular-nums text-zinc-200">{prs.length}</span> Personal Records, and{' '}
-                <span className="font-mono tabular-nums text-zinc-200">{goals.length}</span> active goals ({unit}).
+              <p className="text-sm text-[#5B528C] mt-2 leading-relaxed">
+                Grounded in <span className="font-mono tabular-nums text-[#261A66]">{workouts.length}</span> logged sessions,{' '}
+                <span className="font-mono tabular-nums text-[#261A66]">{prs.length}</span> Personal Records, and{' '}
+                <span className="font-mono tabular-nums text-[#261A66]">{goals.length}</span> active goals ({unit}).
               </p>
             </div>
 
@@ -349,7 +350,7 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
                     placeholder="Ask about progressive overload, stalling lifts, recovery, or deload timing..."
-                    className="flex-1 maloxie-input px-4 py-3 text-sm placeholder:text-zinc-500"
+                    className="flex-1 maloxie-input px-4 py-3 text-sm placeholder:text-[#5B528C]/65"
                   />
                   <TactilePillButton type="submit" disabled={loading || !question.trim()}>
                     <HugeiconsIcon icon={AiBrain01Icon} size={16} />
@@ -360,7 +361,7 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
             ) : (
               <form onSubmit={handleGenerateProgram} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  <label className="block text-xs font-medium text-[#5B528C] mb-1.5">
                     Program Focus &amp; Constraints
                   </label>
                   <input
@@ -373,7 +374,7 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-zinc-400 mb-1">Weeks</label>
+                    <label className="block text-xs font-medium text-[#5B528C] mb-1">Weeks</label>
                     <select
                       value={durationWeeks}
                       onChange={(e) => setDurationWeeks(Number(e.target.value))}
@@ -385,7 +386,7 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-zinc-400 mb-1">Days / Week</label>
+                    <label className="block text-xs font-medium text-[#5B528C] mb-1">Days / Week</label>
                     <select
                       value={daysPerWeek}
                       onChange={(e) => setDaysPerWeek(Number(e.target.value))}
@@ -397,7 +398,7 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-zinc-400 mb-1">Split</label>
+                    <label className="block text-xs font-medium text-[#5B528C] mb-1">Split</label>
                     <select
                       value={splitPreference}
                       onChange={(e) => setSplitPreference(e.target.value)}
@@ -409,12 +410,12 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                     </select>
                   </div>
                   <div className="flex items-end">
-                    <label className="flex items-center gap-2 text-xs text-white cursor-pointer py-2">
+                    <label className="flex items-center gap-2 text-xs text-[#261A66] cursor-pointer py-2">
                       <input
                         type="checkbox"
                         checked={includeDeload}
                         onChange={(e) => setIncludeDeload(e.target.checked)}
-                        className="accent-[#E89B3C] w-4 h-4"
+                        className="accent-[#EF5F18] w-4 h-4"
                       />
                       Final Week Deload
                     </label>
@@ -433,12 +434,12 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
             )}
 
             {errorMsg && (
-              <div className="rounded-xl bg-red-500/10 border border-red-500/25 p-3 text-xs text-red-200">
+              <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-800">
                 {errorMsg}
               </div>
             )}
             {programStatusMsg && (
-              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 text-xs text-emerald-200 flex items-center gap-2">
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800 flex items-center gap-2">
                 <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} />
                 {programStatusMsg}
               </div>
@@ -450,11 +451,11 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
       {/* Conversation Transcript or Generated Programs */}
       {mode === 'coach' ? (
         <div className="relative maloxie-block overflow-hidden">
-          <div className="p-5 border-b border-white/[0.06] flex items-center justify-between">
-            <h2 className="text-base font-display font-semibold text-white">
+          <div className="p-5 border-b border-[#261A66]/[0.08] flex items-center justify-between">
+            <h2 className="text-base font-display font-semibold text-[#261A66]">
               Crystal Ball Coaching Log
             </h2>
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-[#5B528C]">
               Context-aware · <span className="font-mono">{unit}</span>
             </span>
           </div>
@@ -467,11 +468,15 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                 <div
                   className={`max-w-3xl rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
                     m.role === 'user'
-                      ? 'bg-[#E89B3C]/12 border border-[#E89B3C]/30 text-white'
-                      : 'bg-white/[0.04] border border-white/[0.06] text-zinc-200'
+                      ? 'bg-[#EF5F18]/12 border border-[#EF5F18]/40 text-[#261A66]'
+                      : 'bg-[#F7F6FC] border border-[#261A66]/[0.14] text-[#261A66]'
                   }`}
                 >
-                  <p className="text-[11px] font-medium text-zinc-400 mb-1">
+                  <p
+                    className={`text-[11px] font-medium mb-1 ${
+                      m.role === 'user' ? 'text-[#C84608]' : 'text-[#5B528C]'
+                    }`}
+                  >
                     {m.role === 'user' ? 'You' : 'Maloxie AI'}
                   </p>
                   {m.content}
@@ -484,14 +489,14 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
               strength={0}
               layers={1}
               zIndex={20}
-              tint="rgba(15, 15, 21, 0.88)"
+              tint="rgba(255, 255, 255, 0.92)"
             />
           </div>
         </div>
       ) : (
         <div className="space-y-5">
           {programs.length === 0 ? (
-            <div className="maloxie-block p-8 text-center text-sm text-zinc-400">
+            <div className="maloxie-block p-8 text-center text-sm text-[#5B528C]">
               No multi-week programs generated yet. Configure your split above and let Maloxie AI construct your mesocycle and deload week.
             </div>
           ) : (
@@ -500,39 +505,39 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                 key={prog.id}
                 className="maloxie-block p-6 space-y-6"
               >
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.06] pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#261A66]/[0.08] pb-4">
                   <div>
-                    <p className="text-xs font-medium text-[#F4B86A]">
+                    <p className="text-xs font-medium text-[#C84608]">
                       {prog.durationWeeks}-Week Block ·{' '}
                       {prog.deloadWeekNumber > 0
                         ? `Deload in Week ${prog.deloadWeekNumber}`
                         : 'No Deload'}
                     </p>
-                    <h3 className="text-xl font-display font-bold text-white mt-1">
+                    <h3 className="text-xl font-display font-bold text-[#261A66] mt-1">
                       {prog.title}
                     </h3>
-                    <p className="text-xs text-zinc-400 mt-1">{prog.focus}</p>
+                    <p className="text-xs text-[#5B528C] mt-1">{prog.focus}</p>
                   </div>
                   <MaloxieIconButton
                     onClick={() => deleteProgram(prog.id)}
                     aria-label="Delete Program"
                     title="Delete Program"
-                    className="hover:text-red-400"
+                    className="hover:!text-red-600"
                   >
                     <HugeiconsIcon icon={Delete02Icon} size={16} />
                   </MaloxieIconButton>
                 </div>
 
-                <div className="divide-y divide-white/[0.06]">
+                <div className="divide-y divide-[#261A66]/[0.08]">
                   {prog.weeks.map((wk) => (
                     <div key={wk.weekNumber} className="py-5 first:pt-0 last:pb-0 space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <p className="text-sm font-semibold text-white">
+                          <p className="text-sm font-semibold text-[#261A66]">
                             Week {wk.weekNumber}
                             {wk.isDeload ? ' — Scheduled Deload' : ' — Progressive Accumulation'}
                           </p>
-                          <p className="text-xs text-zinc-400">{wk.summary}</p>
+                          <p className="text-xs text-[#5B528C]">{wk.summary}</p>
                         </div>
                         <MaloxieButton
                           variant="primary"
@@ -547,11 +552,11 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                         {wk.sessions.map((sess, idx) => (
                           <div
                             key={`${wk.weekNumber}-${idx}`}
-                            className="border-t border-white/[0.06] pt-3 space-y-2"
+                            className="border-t border-[#261A66]/[0.08] pt-3 space-y-2"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <p className="text-xs font-semibold text-white">{sess.name}</p>
-                              <span className="text-[11px] font-medium text-[#F4B86A]">
+                              <p className="text-xs font-semibold text-[#261A66]">{sess.name}</p>
+                              <span className="text-[11px] font-medium text-[#C84608]">
                                 {sess.splitType}
                               </span>
                             </div>
@@ -559,9 +564,9 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                               {sess.exercises.map((ex, eIdx) => (
                                 <div
                                   key={eIdx}
-                                  className="flex items-center justify-between text-[11px] text-zinc-400 font-mono tabular-nums"
+                                  className="flex items-center justify-between text-[11px] text-[#5B528C] font-mono tabular-nums"
                                 >
-                                  <span className="truncate pr-2 text-zinc-200 font-sans">
+                                  <span className="truncate pr-2 text-[#261A66] font-sans">
                                     {ex.name}
                                   </span>
                                   <span className="shrink-0">

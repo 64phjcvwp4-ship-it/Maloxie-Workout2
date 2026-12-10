@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import MetallicPaint from './MetallicPaint';
-import { SilkBackdrop } from './SilkBackdrop';
+import HoloMosaic from './HoloMosaic';
 import { MaloxieButton } from './ui/MaloxieButton';
 import { PWAInstallButton } from './ui/PWAInstallButton';
 
@@ -105,41 +105,53 @@ export function IntroSplash({
   return (
     <div
       aria-label="Maloxie Sign In Page"
-      className={`relative min-h-[100dvh] w-full overflow-hidden bg-[#08080A] text-[#F5F5F7] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`relative min-h-[100dvh] w-full overflow-hidden bg-[#FFFFFF] text-[#261A66] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         fadingOut
           ? 'opacity-0 scale-[0.99] pointer-events-none'
           : 'opacity-100 scale-100'
       }`}
     >
-      {/* Flowing Obsidian & Burnished-Amber Silk Background */}
-      <SilkBackdrop
-        baseColor="#08080a"
-        silkColor="#4d2c09"
-        highlightColor="#e89b3c"
-        speed={0.95}
-        scale={1.15}
-        noiseIntensity={0.85}
-        rotation={0.28}
-      />
-
-      {/* Centered contrast veil for effortless copy legibility over silk highlights */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,8,10,0.52)_0%,rgba(8,8,10,0.28)_55%,rgba(8,8,10,0.58)_100%)]"
-      />
+      {/* Crisp White & Scarlet Bikini HoloMosaic Tile Backdrop */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <HoloMosaic
+          color="#eae6f8"
+          metalColor="#4c3bb5"
+          spectrum="cool"
+          tileSize={1.06}
+          gap={0.095}
+          roundness={0.22}
+          bevel={0.62}
+          scatter={0.32}
+          tilt={0.38}
+          swirl={0.95}
+          ripple={0.52}
+          bands={1.35}
+          softness={0.55}
+          intensity={0.48}
+          saturation={0.65}
+          glitter={0.22}
+          sheen={0.85}
+          grain={0.015}
+          speed={0.3}
+          opacity={0.95}
+          intro
+          paused={false}
+          dpr={1.15}
+          mouseInteraction
+          mouseStrength={0.62}
+          mouseRadius={0.3}
+          flipOnClick
+          lightMode
+        />
+      </div>
 
       {/* Scrollable Sign-In Page Layout */}
       <div className="relative z-10 min-h-[100dvh] w-full flex flex-col justify-between">
         {/* Top Cover Bar */}
         <header className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-10 pt-5 sm:pt-7 pb-2 flex items-center justify-between gap-4 shrink-0">
           <div className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0">
-            <img
-              src="/assets/maloxie-logo-white.png"
-              alt=""
-              aria-hidden="true"
-              className="h-5 w-auto object-contain select-none pointer-events-none shrink-0"
-            />
-            <span className="font-display text-[21px] font-bold tracking-[-0.035em] text-white">
+            <span aria-hidden="true" className="maloxie-logo-mark h-5 w-6 shrink-0" />
+            <span className="font-display text-[21px] font-bold tracking-[-0.035em] text-[#261A66]">
               Maloxie
             </span>
           </div>
@@ -165,7 +177,7 @@ export function IntroSplash({
                 : 'opacity-0 translate-y-3'
             }`}
           >
-            {/* Centered Interactive MetallicPaint Emblem */}
+            {/* Centered Interactive MetallicPaint Emblem (no background disc, brighter, enlarged) */}
             <div
               role="button"
               tabIndex={0}
@@ -178,27 +190,24 @@ export function IntroSplash({
               }}
               title="Tap emblem to pour again"
               aria-label="Replay Maloxie Metallic Emblem"
-              className="group relative w-[168px] h-[142px] sm:w-[210px] sm:h-[176px] flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4B86A] rounded-3xl mb-3 sm:mb-4"
+              className="group relative w-[200px] h-[170px] sm:w-[254px] sm:h-[214px] flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EF5F18] rounded-3xl mb-3 sm:mb-4"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-1 rounded-full bg-[radial-gradient(circle,rgba(232,155,60,0.28)_0%,rgba(140,82,16,0.12)_52%,transparent_76%)] transition-transform duration-500 group-hover:scale-105"
-              />
               <div className="relative w-full h-full">
                 <MetallicPaint
                   imageSrc="/assets/maloxie-logo-mask.png"
-                  color="#f4b86a"
+                  color="#5440cc"
                   backgroundColor="transparent"
-                  density={2.35}
-                  softness={0.12}
+                  lightMode
+                  density={2.15}
+                  softness={0.14}
                   dispersion={0.32}
                   distortion={0.08}
                   edgeBend={0.68}
                   angle={68}
                   speed={1.0}
-                  scale={0.86}
+                  scale={0.94}
                   mouseTilt={0.75}
-                  dpr={1.15}
+                  dpr={1.5}
                   replayKey={replayKey}
                   intro
                 />
@@ -207,23 +216,23 @@ export function IntroSplash({
 
             {/* Centered Two-Line Display Headline */}
             <h1 className="font-display font-bold tracking-[-0.035em] leading-[1.04] text-balance text-[clamp(2.35rem,5.4vw,4.15rem)] max-w-2xl">
-              <span className="block text-white">Heavy iron,</span>
-              <span className="block text-[#F4B86A]">measured daily.</span>
+              <span className="block text-[#261A66]">Heavy iron,</span>
+              <span className="block text-[#EF5F18]">measured daily.</span>
             </h1>
 
             {/* Subtitle */}
-            <p className="mt-4 text-sm sm:text-base text-zinc-300/85 max-w-xl leading-relaxed text-balance">
+            <p className="mt-4 text-sm sm:text-base text-[#5B528C] max-w-xl leading-relaxed text-balance">
               Sign in to sync your working sets, RPE, rest timers, sleep, and body metrics across
               devices—then enter your focused Maloxie workspace.
             </p>
 
             {/* Signed-In Status Notice (when authenticated) */}
             {user && (
-              <div className="mt-4 inline-flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs text-zinc-300">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
+              <div className="mt-4 inline-flex items-center gap-2.5 rounded-xl border border-[#261A66]/15 bg-[#FFFFFF]/90 px-3.5 py-2 text-xs text-[#5B528C] shadow-sm">
+                <span className="h-2 w-2 rounded-full bg-[#EF5F18] shrink-0" aria-hidden="true" />
                 <span>
                   Signed in as{' '}
-                  <strong className="font-medium text-white">
+                  <strong className="font-medium text-[#261A66]">
                     {user.email || user.displayName || 'Athlete'}
                   </strong>
                 </span>
@@ -232,7 +241,7 @@ export function IntroSplash({
 
             {/* Action Error Notice */}
             {actionError && (
-              <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-200 flex items-center justify-between gap-3 max-w-md w-full text-left">
+              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 flex items-center justify-between gap-3 max-w-md w-full text-left">
                 <span>{actionError}</span>
                 {onClearError && (
                   <MaloxieButton variant="subtle" size="xs" onClick={onClearError}>
@@ -306,7 +315,7 @@ export function IntroSplash({
             </div>
 
             {/* Quiet Helper Line */}
-            <p className="mt-3.5 text-[11px] text-zinc-200/80 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <p className="mt-3.5 text-[11px] text-[#5B528C] flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
               <span>Cloud sync with Google</span>
               <span aria-hidden="true">·</span>
               <span>Guest mode saves locally</span>
@@ -314,7 +323,7 @@ export function IntroSplash({
               <button
                 type="button"
                 onClick={handleReplay}
-                className="text-white/95 hover:text-[#F4B86A] underline underline-offset-4 transition-colors cursor-pointer"
+                className="text-[#261A66] hover:text-[#C84608] underline underline-offset-4 transition-colors cursor-pointer"
               >
                 Tap emblem to pour again
               </button>
@@ -322,35 +331,35 @@ export function IntroSplash({
           </div>
 
           {/* Editorial 3-Column Feature Strip */}
-          <div className="w-full mt-10 sm:mt-12 pt-7 border-t border-white/[0.1] grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 text-left">
+          <div className="w-full mt-10 sm:mt-12 pt-7 border-t border-[#261A66]/[0.12] grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 text-left">
             <div className="space-y-1.5">
-              <p className="text-xs font-mono tabular-nums text-[#F4B86A]">01.</p>
-              <h2 className="text-sm font-display font-semibold text-white">
+              <p className="text-xs font-mono tabular-nums text-[#C84608]">01.</p>
+              <h2 className="text-sm font-display font-semibold text-[#261A66]">
                 Set-by-set overload logging
               </h2>
-              <p className="text-xs text-zinc-300/85 leading-relaxed">
+              <p className="text-xs text-[#5B528C] leading-relaxed">
                 Track working sets, reps, RPE 1–10, rest timers with alerts, and previous-session
                 deltas in real time.
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <p className="text-xs font-mono tabular-nums text-[#F4B86A]">02.</p>
-              <h2 className="text-sm font-display font-semibold text-white">
+              <p className="text-xs font-mono tabular-nums text-[#261A66]">02.</p>
+              <h2 className="text-sm font-display font-semibold text-[#261A66]">
                 PR &amp; readiness analytics
               </h2>
-              <p className="text-xs text-zinc-300/85 leading-relaxed">
+              <p className="text-xs text-[#5B528C] leading-relaxed">
                 Inspect weekly tonnage, Epley 1RM trends, sleep quality, and body metrics with
                 offline local caching.
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <p className="text-xs font-mono tabular-nums text-[#F4B86A]">03.</p>
-              <h2 className="text-sm font-display font-semibold text-white">
+              <p className="text-xs font-mono tabular-nums text-[#C84608]">03.</p>
+              <h2 className="text-sm font-display font-semibold text-[#261A66]">
                 Maloxie AI Crystal Ball
               </h2>
-              <p className="text-xs text-zinc-300/85 leading-relaxed">
+              <p className="text-xs text-[#5B528C] leading-relaxed">
                 Ask coaching questions grounded in your training history or build periodized
                 multi-week and deload blocks.
               </p>
@@ -359,20 +368,15 @@ export function IntroSplash({
         </main>
 
         {/* Minimal Centered Footer */}
-        <footer className="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-10 pb-7 pt-2 flex flex-col items-center gap-2 text-center text-xs text-zinc-300 shrink-0">
-          <div className="inline-flex items-center gap-2 text-white font-medium">
-            <img
-              src="/assets/maloxie-logo-white.png"
-              alt=""
-              aria-hidden="true"
-              className="h-3.5 w-auto object-contain opacity-95 select-none pointer-events-none shrink-0"
-            />
+        <footer className="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-10 pb-7 pt-2 flex flex-col items-center gap-2 text-center text-xs text-[#5B528C] shrink-0">
+          <div className="inline-flex items-center gap-2 text-[#261A66] font-medium">
+            <span aria-hidden="true" className="maloxie-logo-mark h-3.5 w-4 shrink-0" />
             <span className="font-display tracking-tight">Maloxie</span>
           </div>
-          <p className="text-[11px] text-zinc-300/85">
+          <p className="text-[11px] text-[#5B528C]">
             Heavy iron, measured daily · Strength Log &amp; AI Training Studio
           </p>
-          <p className="text-[10px] text-zinc-400/70">
+          <p className="text-[10px] text-[#5B528C]/75">
             Components from React Bits and React Drops
           </p>
         </footer>

@@ -30,8 +30,8 @@ export default defineConfig(() => {
           short_name: 'Maloxie',
           description:
             'High-contrast strength training log, progressive overload tracker, body metrics studio, and Maloxie AI Crystal Ball coach.',
-          theme_color: '#08080A',
-          background_color: '#08080A',
+          theme_color: '#FFFFFF',
+          background_color: '#FFFFFF',
           display: 'standalone',
           start_url: '/',
           scope: '/',

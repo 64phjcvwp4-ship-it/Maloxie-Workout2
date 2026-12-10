@@ -36,11 +36,11 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#08080A] text-[#F5F5F7] flex items-center justify-center p-6">
+        <div className="min-h-screen bg-[#FFFFFF] text-[#261A66] flex items-center justify-center p-6">
           <div className="max-w-lg w-full maloxie-block p-8 space-y-4">
-            <p className="text-xs font-medium tracking-[0.08em] uppercase text-[#E89B3C]">Application Recovery</p>
-            <h1 className="text-2xl font-display font-semibold tracking-[-0.025em]">Something went wrong</h1>
-            <p className="text-sm text-[#9A9AA6] leading-relaxed break-words">
+            <p className="text-xs font-medium tracking-[0.08em] uppercase text-[#C84608]">Application Recovery</p>
+            <h1 className="text-2xl font-display font-semibold tracking-[-0.025em] text-[#261A66]">Something went wrong</h1>
+            <p className="text-sm text-[#5B528C] leading-relaxed break-words">
               {this.state.errorMessage}
             </p>
             <MaloxieButton

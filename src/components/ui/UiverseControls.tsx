@@ -51,7 +51,7 @@ export const GlassRadioSelector: React.FC<GlassRadioSelectorProps> = ({
               >
                 <span>{opt.label}</span>
                 {opt.sublabel && (
-                  <span className="text-[11px] font-sans font-normal text-[#A1A1AA]">
+                  <span className="text-[11px] font-sans font-normal text-[#5B528C]">
                     {opt.sublabel}
                   </span>
                 )}

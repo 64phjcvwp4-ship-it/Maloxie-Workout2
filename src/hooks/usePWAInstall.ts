@@ -5,10 +5,14 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+export type PWAInstallPlatform = 'android' | 'ios' | 'desktop';
+
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
+  const [isAndroid, setIsAndroid] = useState(false);
+  const [isInIframe, setIsInIframe] = useState(false);
 
   useEffect(() => {
     const isStandalone =
@@ -16,10 +20,19 @@ export function usePWAInstall() {
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
     setIsInstalled(isStandalone);
 
+    try {
+      setIsInIframe(window.self !== window.top);
+    } catch {
+      setIsInIframe(true);
+    }
+
     const ua = window.navigator.userAgent.toLowerCase();
+    const isAndroidDevice = /android/.test(ua);
     const isIOSDevice =
-      /iphone|ipad|ipod/.test(ua) ||
-      (ua.includes('mac') && 'ontouchend' in document);
+      !isAndroidDevice &&
+      (/iphone|ipad|ipod/.test(ua) ||
+        (ua.includes('mac') && 'ontouchend' in document));
+    setIsAndroid(isAndroidDevice);
     setIsIOS(isIOSDevice);
 
     const handleBeforeInstallPrompt = (e: Event) => {
@@ -53,10 +66,19 @@ export function usePWAInstall() {
     return false;
   };
 
+  const platform: PWAInstallPlatform = isAndroid
+    ? 'android'
+    : isIOS
+      ? 'ios'
+      : 'desktop';
+
   return {
     isInstallable: Boolean(deferredPrompt),
     isInstalled,
     isIOS,
+    isAndroid,
+    isInIframe,
+    platform,
     install,
   };
 }

@@ -455,7 +455,7 @@ export const ProgressAnalyticsView: React.FC = () => {
   const renderStrengthSvg = () => {
     if (exerciseSeries.length === 0) {
       return (
-        <div className="h-56 flex items-center justify-center text-xs text-[#A1A1AA]">
+        <div className="h-56 flex items-center justify-center text-xs text-[#5B528C]">
           Log at least 1 session with {activeExercise} to chart strength progression.
         </div>
       );
@@ -504,8 +504,8 @@ export const ProgressAnalyticsView: React.FC = () => {
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-56 overflow-visible">
         <defs>
           <linearGradient id="maloxieChartFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#e89b3c" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#e89b3c" stopOpacity="0" />
+            <stop offset="0%" stopColor="#ef5f18" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#ef5f18" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -519,14 +519,14 @@ export const ProgressAnalyticsView: React.FC = () => {
                 y1={y}
                 x2={width - rightPad}
                 y2={y}
-                stroke="rgba(255,255,255,0.07)"
+                stroke="rgba(38,26,102,0.08)"
                 strokeDasharray="3 3"
               />
               <text
                 x={leftPad - 8}
                 y={y + 4}
                 textAnchor="end"
-                fill="#A1A1AA"
+                fill="#5B528C"
                 fontSize="10"
                 fontFamily="IBM Plex Mono, monospace"
               >
@@ -540,7 +540,7 @@ export const ProgressAnalyticsView: React.FC = () => {
         <path
           d={linePath}
           fill="none"
-          stroke="#e89b3c"
+          stroke="#ef5f18"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -548,12 +548,12 @@ export const ProgressAnalyticsView: React.FC = () => {
 
         {coords.map((c, idx) => (
           <g key={idx}>
-            <circle cx={c.x} cy={c.y} r={4.2} fill="#08080A" stroke="#f4b86a" strokeWidth="2.1" />
+            <circle cx={c.x} cy={c.y} r={4.2} fill="#FFFFFF" stroke="#261A66" strokeWidth="2.1" />
             <text
               x={c.x}
               y={c.y - 10}
               textAnchor="middle"
-              fill="#F5F5F7"
+              fill="#261A66"
               fontSize="10"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -563,7 +563,7 @@ export const ProgressAnalyticsView: React.FC = () => {
               x={c.x}
               y={height - 8}
               textAnchor="middle"
-              fill="#71717A"
+              fill="#5B528C"
               fontSize="9.5"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -622,14 +622,14 @@ export const ProgressAnalyticsView: React.FC = () => {
                 y1={y}
                 x2={width - rightPad}
                 y2={y}
-                stroke="rgba(255,255,255,0.06)"
+                stroke="rgba(38,26,102,0.08)"
                 strokeDasharray="3 3"
               />
               <text
                 x={leftPad - 8}
                 y={y + 4}
                 textAnchor="end"
-                fill="#A1A1AA"
+                fill="#5B528C"
                 fontSize="10"
                 fontFamily="IBM Plex Mono, monospace"
               >
@@ -641,19 +641,19 @@ export const ProgressAnalyticsView: React.FC = () => {
         <path
           d={pathD}
           fill="none"
-          stroke="#f4b86a"
+          stroke="#261A66"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         {pts.map((p, idx) => (
           <g key={idx}>
-            <circle cx={p.x} cy={p.y} r={4} fill="#08080A" stroke="#f4b86a" strokeWidth="2" />
+            <circle cx={p.x} cy={p.y} r={4} fill="#FFFFFF" stroke="#ef5f18" strokeWidth="2" />
             <text
               x={p.x}
               y={p.y - 8}
               textAnchor="middle"
-              fill="#F5F5F7"
+              fill="#261A66"
               fontSize="9.5"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -663,7 +663,7 @@ export const ProgressAnalyticsView: React.FC = () => {
               x={p.x}
               y={height - 6}
               textAnchor="middle"
-              fill="#71717A"
+              fill="#5B528C"
               fontSize="9"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -687,10 +687,10 @@ export const ProgressAnalyticsView: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.07] pb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#261A66]/[0.1] pb-6">
         <div>
-          <p className="text-xs font-medium text-[#F4B86A]">Strength &amp; Volume Analytics</p>
-          <h1 className="text-3xl font-display font-bold tracking-[-0.03em] text-white mt-1">
+          <p className="text-xs font-medium text-[#C84608]">Strength &amp; Volume Analytics</p>
+          <h1 className="text-3xl font-display font-bold tracking-[-0.03em] text-[#261A66] mt-1">
             Progressive Overload, PRs &amp; Body Metrics
           </h1>
         </div>
@@ -698,11 +698,11 @@ export const ProgressAnalyticsView: React.FC = () => {
         {/* Deload Week Tracker Control */}
         <div className="flex items-center gap-3 maloxie-block px-5 py-3.5">
           <div>
-            <p className="text-xs font-medium text-white">
+            <p className="text-xs font-medium text-[#261A66]">
               Deload Week Tracker · 14d Avg RPE{' '}
               <span className="font-mono tabular-nums">{volumeSummaries.avg14Rpe || '—'}</span>
             </p>
-            <p className="text-[11px] text-zinc-400">
+            <p className="text-[11px] text-[#5B528C]">
               {profile?.activeDeloadWeek
                 ? 'Active: Target -40% volume & RPE 6–6.5'
                 : volumeSummaries.deloadSuggested
@@ -724,8 +724,8 @@ export const ProgressAnalyticsView: React.FC = () => {
       <div className="maloxie-block p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <HugeiconsIcon icon={ChartLineData01Icon} size={19} className="text-[#E89B3C]" />
-            <h2 className="text-lg font-display font-semibold text-white">
+            <HugeiconsIcon icon={ChartLineData01Icon} size={19} className="text-[#EF5F18]" />
+            <h2 className="text-lg font-display font-semibold text-[#261A66]">
               Strength Progress Over Time
             </h2>
             <select
@@ -766,16 +766,16 @@ export const ProgressAnalyticsView: React.FC = () => {
         {renderStrengthSvg()}
 
         {overloadDeltaKg !== null && exerciseSeries.length > 1 && (
-          <div className="flex flex-wrap items-center gap-6 pt-3 border-t border-white/[0.06] text-xs font-mono tabular-nums text-zinc-400">
+          <div className="flex flex-wrap items-center gap-6 pt-3 border-t border-[#261A66]/[0.08] text-xs font-mono tabular-nums text-[#5B528C]">
             <span>
               First e1RM ({firstPoint.date}):{' '}
-              <strong className="text-white">{formatWeight(firstPoint.e1rmKg, unit)}</strong>
+              <strong className="text-[#261A66]">{formatWeight(firstPoint.e1rmKg, unit)}</strong>
             </span>
             <span>
               Latest e1RM ({latestPoint.date}):{' '}
-              <strong className="text-white">{formatWeight(latestPoint.e1rmKg, unit)}</strong>
+              <strong className="text-[#261A66]">{formatWeight(latestPoint.e1rmKg, unit)}</strong>
             </span>
-            <span className={overloadDeltaKg >= 0 ? 'text-emerald-400' : 'text-[#F4B86A]'}>
+            <span className={overloadDeltaKg >= 0 ? 'text-[#261A66]' : 'text-[#C84608]'}>
               Progressive Overload: {overloadDeltaKg >= 0 ? '+' : ''}
               {fromKg(overloadDeltaKg, unit)} {unit}
             </span>
@@ -787,25 +787,25 @@ export const ProgressAnalyticsView: React.FC = () => {
       <div className="maloxie-block p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-[#F4B86A]">Multi-Session Progression</p>
-            <h2 className="text-lg font-display font-semibold text-white">
+            <p className="text-xs font-medium text-[#C84608]">Multi-Session Progression</p>
+            <h2 className="text-lg font-display font-semibold text-[#261A66]">
               Progressive Overload Tracker
             </h2>
           </div>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-[#5B528C]">
             Click any lift row to chart its curve above
           </p>
         </div>
 
         {overloadTrackerRows.length === 0 ? (
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-[#5B528C]">
             Log workouts to track top-weight gains, volume progression, and relative strength ratios.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-white/[0.08] font-medium text-zinc-400">
+                <tr className="border-b border-[#261A66]/[0.1] font-medium text-[#5B528C]">
                   <th className="py-2.5 pr-4">Exercise</th>
                   <th className="py-2.5 px-3">Muscle</th>
                   <th className="py-2.5 px-3 text-right">Sessions</th>
@@ -816,45 +816,45 @@ export const ProgressAnalyticsView: React.FC = () => {
                   <th className="py-2.5 pl-3 text-right">Rel. Strength</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-[#261A66]/[0.06]">
                 {overloadTrackerRows.map((row) => (
                   <tr
                     key={row.exerciseName}
                     onClick={() => setSelectedExercise(row.exerciseName)}
                     className={`cursor-pointer transition-colors ${
                       activeExercise.toLowerCase() === row.exerciseName.toLowerCase()
-                        ? 'bg-[#E89B3C]/10'
-                        : 'hover:bg-white/[0.03]'
+                        ? 'bg-[#EF5F18]/10'
+                        : 'hover:bg-[#261A66]/[0.03]'
                     }`}
                   >
-                    <td className="py-2.5 pr-4 font-medium text-white">{row.exerciseName}</td>
-                    <td className="py-2.5 px-3 text-zinc-400">{row.muscleGroup}</td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-zinc-400">
+                    <td className="py-2.5 pr-4 font-medium text-[#261A66]">{row.exerciseName}</td>
+                    <td className="py-2.5 px-3 text-[#5B528C]">{row.muscleGroup}</td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#5B528C]">
                       {row.sessions}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-zinc-400">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#5B528C]">
                       {formatWeight(row.firstTopWeightKg, unit)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-white">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#261A66]">
                       {formatWeight(row.latestTopWeightKg, unit)}
                     </td>
                     <td
                       className={`py-2.5 px-3 text-right font-mono tabular-nums ${
                         row.weightDeltaKg > 0
-                          ? 'text-emerald-400'
+                          ? 'text-[#261A66]'
                           : row.weightDeltaKg < 0
-                            ? 'text-[#F4B86A]'
-                            : 'text-zinc-400'
+                            ? 'text-[#C84608]'
+                            : 'text-[#5B528C]'
                       }`}
                     >
                       {row.sessions < 2
                         ? 'Baseline'
                         : `${row.weightDeltaKg >= 0 ? '+' : ''}${fromKg(row.weightDeltaKg, unit)} ${unit} (${row.weightDeltaPct >= 0 ? '+' : ''}${row.weightDeltaPct}%)`}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#F4B86A]">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#C84608]">
                       {formatVolume(row.latestVolKg, unit)}
                     </td>
-                    <td className="py-2.5 pl-3 text-right font-mono tabular-nums text-zinc-400">
+                    <td className="py-2.5 pl-3 text-right font-mono tabular-nums text-[#5B528C]">
                       {row.relativeStrength !== null ? `${row.relativeStrength}× BW` : '—'}
                     </td>
                   </tr>
@@ -869,8 +869,8 @@ export const ProgressAnalyticsView: React.FC = () => {
       <div className="maloxie-block p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-medium text-[#F4B86A]">Session-to-Session Delta</p>
-            <h2 className="text-lg font-display font-semibold text-white">
+            <p className="text-xs font-medium text-[#C84608]">Session-to-Session Delta</p>
+            <h2 className="text-lg font-display font-semibold text-[#261A66]">
               Current vs Previous Workout Comparison
             </h2>
           </div>
@@ -889,7 +889,7 @@ export const ProgressAnalyticsView: React.FC = () => {
                   </option>
                 ))}
               </select>
-              <span className="text-zinc-500">vs</span>
+              <span className="text-[#5B528C]">vs</span>
               <select
                 value={workoutB.id}
                 onChange={(e) => setCompareBId(e.target.value)}
@@ -907,21 +907,21 @@ export const ProgressAnalyticsView: React.FC = () => {
         </div>
 
         {!workoutComparison || !workoutA || !workoutB ? (
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-[#5B528C]">
             Log at least 2 workouts to compare current vs previous session volume, RPE, energy, sleep, and exercise lifts.
           </p>
         ) : (
           <div className="space-y-5">
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 py-3 border-y border-white/[0.06] text-xs font-mono tabular-nums">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 py-3 border-y border-[#261A66]/[0.08] text-xs font-mono tabular-nums">
               <div>
-                <p className="font-sans font-medium text-zinc-400">Total Volume</p>
-                <p className="text-sm text-white mt-0.5">
+                <p className="font-sans font-medium text-[#5B528C]">Total Volume</p>
+                <p className="text-sm text-[#261A66] mt-0.5">
                   {formatVolume(workoutA.totalVolumeKg, unit)}{' '}
-                  <span className="text-zinc-500">vs {formatVolume(workoutB.totalVolumeKg, unit)}</span>
+                  <span className="text-[#5B528C]">vs {formatVolume(workoutB.totalVolumeKg, unit)}</span>
                 </p>
                 <p
                   className={
-                    workoutComparison.volDeltaKg >= 0 ? 'text-emerald-400' : 'text-[#F4B86A]'
+                    workoutComparison.volDeltaKg >= 0 ? 'text-[#261A66]' : 'text-[#C84608]'
                   }
                 >
                   {workoutComparison.volDeltaKg >= 0 ? '+' : ''}
@@ -932,34 +932,34 @@ export const ProgressAnalyticsView: React.FC = () => {
                 </p>
               </div>
               <div>
-                <p className="font-sans font-medium text-zinc-400">Working Sets</p>
-                <p className="text-sm text-white mt-0.5">
-                  {workoutA.totalSets} <span className="text-zinc-500">vs {workoutB.totalSets}</span>
+                <p className="font-sans font-medium text-[#5B528C]">Working Sets</p>
+                <p className="text-sm text-[#261A66] mt-0.5">
+                  {workoutA.totalSets} <span className="text-[#5B528C]">vs {workoutB.totalSets}</span>
                 </p>
-                <p className="text-[#F4B86A]">
+                <p className="text-[#C84608]">
                   {workoutComparison.setsDelta >= 0 ? '+' : ''}
                   {workoutComparison.setsDelta} sets
                 </p>
               </div>
               <div>
-                <p className="font-sans font-medium text-zinc-400">Avg Session RPE</p>
-                <p className="text-sm text-white mt-0.5">
+                <p className="font-sans font-medium text-[#5B528C]">Avg Session RPE</p>
+                <p className="text-sm text-[#261A66] mt-0.5">
                   {workoutComparison.rpeA || '—'}{' '}
-                  <span className="text-zinc-500">vs {workoutComparison.rpeB || '—'}</span>
+                  <span className="text-[#5B528C]">vs {workoutComparison.rpeB || '—'}</span>
                 </p>
               </div>
               <div>
-                <p className="font-sans font-medium text-zinc-400">Energy Level</p>
-                <p className="text-sm text-white mt-0.5">
+                <p className="font-sans font-medium text-[#5B528C]">Energy Level</p>
+                <p className="text-sm text-[#261A66] mt-0.5">
                   {workoutA.energyLevel}/10{' '}
-                  <span className="text-zinc-500">vs {workoutB.energyLevel}/10</span>
+                  <span className="text-[#5B528C]">vs {workoutB.energyLevel}/10</span>
                 </p>
               </div>
               <div>
-                <p className="font-sans font-medium text-zinc-400">Sleep Previous Night</p>
-                <p className="text-sm text-white mt-0.5">
+                <p className="font-sans font-medium text-[#5B528C]">Sleep Previous Night</p>
+                <p className="text-sm text-[#261A66] mt-0.5">
                   {workoutA.sleepHours}h ({workoutA.sleepQuality}/10){' '}
-                  <span className="text-zinc-500">
+                  <span className="text-[#5B528C]">
                     vs {workoutB.sleepHours}h ({workoutB.sleepQuality}/10)
                   </span>
                 </p>
@@ -969,7 +969,7 @@ export const ProgressAnalyticsView: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-white/[0.08] font-medium text-zinc-400">
+                  <tr className="border-b border-[#261A66]/[0.1] font-medium text-[#5B528C]">
                     <th className="py-2 pr-3">Exercise</th>
                     <th className="py-2 px-3 text-right">Current Top</th>
                     <th className="py-2 px-3 text-right">Previous Top</th>
@@ -978,29 +978,29 @@ export const ProgressAnalyticsView: React.FC = () => {
                     <th className="py-2 pl-3 text-right">Volume Delta</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.05]">
+                <tbody className="divide-y divide-[#261A66]/[0.06]">
                   {workoutComparison.exerciseRows.map((row) => (
                     <tr key={row.name}>
-                      <td className="py-2 pr-3 font-medium text-white">{row.name}</td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums text-white">
+                      <td className="py-2 pr-3 font-medium text-[#261A66]">{row.name}</td>
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#261A66]">
                         {row.hasA ? formatWeight(row.topA, unit) : '—'}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums text-zinc-400">
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#5B528C]">
                         {row.hasB ? formatWeight(row.topB, unit) : '—'}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#F4B86A]">
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#C84608]">
                         {row.hasA ? formatVolume(row.volA, unit) : '—'}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums text-zinc-400">
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#5B528C]">
                         {row.hasB ? formatVolume(row.volB, unit) : '—'}
                       </td>
                       <td
                         className={`py-2 pl-3 text-right font-mono tabular-nums ${
                           row.volDeltaKg === null
-                            ? 'text-zinc-500'
+                            ? 'text-[#5B528C]'
                             : row.volDeltaKg >= 0
-                              ? 'text-emerald-400'
-                              : 'text-[#F4B86A]'
+                              ? 'text-[#261A66]'
+                              : 'text-[#C84608]'
                         }`}
                       >
                         {row.volDeltaKg === null
@@ -1023,8 +1023,8 @@ export const ProgressAnalyticsView: React.FC = () => {
         {/* Weekly Volume Summary & Muscle Breakdown */}
         <div className="lg:col-span-6 maloxie-block p-6 space-y-5">
           <div>
-            <p className="text-xs font-medium text-zinc-400">6-Week Trend</p>
-            <h2 className="text-lg font-display font-semibold text-white">
+            <p className="text-xs font-medium text-[#5B528C]">6-Week Trend</p>
+            <h2 className="text-lg font-display font-semibold text-[#261A66]">
               Weekly Training Volume Summary
             </h2>
           </div>
@@ -1033,21 +1033,21 @@ export const ProgressAnalyticsView: React.FC = () => {
               const pct = Math.max(6, Math.round((wk.volumeKg / maxWeeklyVol) * 100));
               return (
                 <div key={wk.label} className="flex flex-col items-center justify-end h-full gap-1.5">
-                  <span className="text-[10px] font-mono tabular-nums text-zinc-400">
+                  <span className="text-[10px] font-mono tabular-nums text-[#5B528C]">
                     {wk.volumeKg > 0 ? Math.round(fromKg(wk.volumeKg, unit)) : 0}
                   </span>
                   <div
                     style={{ height: `${pct}%` }}
-                    className="w-full max-w-[36px] rounded-t-lg bg-gradient-to-t from-[#E89B3C]/50 to-[#F4B86A]"
+                    className="w-full max-w-[36px] rounded-t-lg bg-gradient-to-t from-[#EF5F18]/75 to-[#EF5F18]"
                   />
-                  <span className="text-[10px] font-mono text-zinc-500">{wk.label}</span>
+                  <span className="text-[10px] font-mono text-[#5B528C]">{wk.label}</span>
                 </div>
               );
             })}
           </div>
 
-          <div className="pt-4 border-t border-white/[0.06] space-y-2">
-            <p className="text-xs font-medium text-zinc-400">30-Day Volume by Muscle Group</p>
+          <div className="pt-4 border-t border-[#261A66]/[0.08] space-y-2">
+            <p className="text-xs font-medium text-[#5B528C]">30-Day Volume by Muscle Group</p>
             {MUSCLE_GROUPS.map((mg) => {
               const entry = volumeSummaries.muscleMap[mg];
               const share =
@@ -1057,15 +1057,15 @@ export const ProgressAnalyticsView: React.FC = () => {
               return (
                 <div key={mg} className="space-y-1">
                   <div className="flex justify-between text-xs font-mono tabular-nums">
-                    <span className="text-zinc-200 font-sans">{mg}</span>
-                    <span className="text-zinc-400">
+                    <span className="text-[#261A66] font-sans">{mg}</span>
+                    <span className="text-[#5B528C]">
                       {entry.sets} sets · {formatVolume(entry.volumeKg, unit)} ({share}%)
                     </span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-white/[0.05] overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-[#261A66]/[0.08] overflow-hidden">
                     <div
                       style={{ width: `${share}%` }}
-                      className="h-full bg-[#E89B3C] rounded-full"
+                      className="h-full bg-gradient-to-r from-[#EF5F18] to-[#261A66] rounded-full"
                     />
                   </div>
                 </div>
@@ -1078,28 +1078,28 @@ export const ProgressAnalyticsView: React.FC = () => {
         <div className="lg:col-span-6 maloxie-block p-6 space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-zinc-400">Monthly Progress Overview</p>
-              <h2 className="text-lg font-display font-semibold text-white">
+              <p className="text-xs font-medium text-[#5B528C]">Monthly Progress Overview</p>
+              <h2 className="text-lg font-display font-semibold text-[#261A66]">
                 {monthCalendar.monthLabel}
               </h2>
             </div>
-            <HugeiconsIcon icon={Calendar03Icon} size={19} className="text-[#E89B3C]" />
+            <HugeiconsIcon icon={Calendar03Icon} size={19} className="text-[#261A66]" />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-y border-white/[0.06] font-mono tabular-nums">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-y border-[#261A66]/[0.08] font-mono tabular-nums">
             <div>
-              <p className="text-[11px] font-sans font-medium text-zinc-400">Sessions</p>
-              <p className="text-lg font-semibold text-white">{monthCalendar.monthSessions}</p>
+              <p className="text-[11px] font-sans font-medium text-[#5B528C]">Sessions</p>
+              <p className="text-lg font-semibold text-[#261A66]">{monthCalendar.monthSessions}</p>
             </div>
             <div>
-              <p className="text-[11px] font-sans font-medium text-zinc-400">Monthly Volume</p>
-              <p className="text-lg font-semibold text-[#F4B86A]">
+              <p className="text-[11px] font-sans font-medium text-[#5B528C]">Monthly Volume</p>
+              <p className="text-lg font-semibold text-[#EF5F18]">
                 {formatVolume(monthCalendar.monthVolumeKg, unit)}
               </p>
               {monthCalendar.momDeltaPct !== null && (
                 <p
                   className={`text-[10px] ${
-                    monthCalendar.momDeltaPct >= 0 ? 'text-emerald-400' : 'text-[#F4B86A]'
+                    monthCalendar.momDeltaPct >= 0 ? 'text-[#261A66]' : 'text-[#C84608]'
                   }`}
                 >
                   {monthCalendar.momDeltaPct >= 0 ? '+' : ''}
@@ -1108,18 +1108,18 @@ export const ProgressAnalyticsView: React.FC = () => {
               )}
             </div>
             <div>
-              <p className="text-[11px] font-sans font-medium text-zinc-400">PRs Hit</p>
-              <p className="text-lg font-semibold text-white">{monthCalendar.monthPrsCount}</p>
+              <p className="text-[11px] font-sans font-medium text-[#5B528C]">PRs Hit</p>
+              <p className="text-lg font-semibold text-[#261A66]">{monthCalendar.monthPrsCount}</p>
             </div>
             <div>
-              <p className="text-[11px] font-sans font-medium text-zinc-400">Deload Days</p>
-              <p className="text-lg font-semibold text-sky-300">
+              <p className="text-[11px] font-sans font-medium text-[#5B528C]">Deload Days</p>
+              <p className="text-lg font-semibold text-[#261A66]">
                 {monthCalendar.monthDeloadSessions}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium text-zinc-500">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium text-[#5B528C]">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
               <div key={d}>{d}</div>
             ))}
@@ -1138,15 +1138,19 @@ export const ProgressAnalyticsView: React.FC = () => {
                   }
                   className={`h-11 rounded-xl border flex flex-col items-center justify-center text-xs font-mono tabular-nums ${
                     cell.data?.isDeload
-                      ? 'bg-sky-500/12 border-sky-400/35 text-sky-200'
+                      ? 'bg-[#261A66] border-[#261A66] text-white'
                       : trained
-                        ? 'bg-[#E89B3C]/16 border-[#E89B3C]/45 text-white font-semibold'
-                        : 'bg-white/[0.035] border-white/[0.05] text-zinc-500'
+                        ? 'bg-[#EF5F18]/16 border-[#EF5F18]/55 text-[#261A66] font-semibold'
+                        : 'bg-[#F7F6FC] border-[#261A66]/[0.08] text-[#5B528C]'
                   }`}
                 >
                   <span>{cell.day}</span>
                   {trained && (
-                    <span className="text-[9px] text-[#F4B86A] leading-none mt-0.5">
+                    <span
+                      className={`text-[9px] leading-none mt-0.5 ${
+                        cell.data?.isDeload ? 'text-white' : 'text-[#C84608]'
+                      }`}
+                    >
                       {cell.data?.isDeload ? 'DL' : 'OK'}
                     </span>
                   )}
@@ -1154,8 +1158,8 @@ export const ProgressAnalyticsView: React.FC = () => {
               );
             })}
           </div>
-          <p className="text-xs text-zinc-400">
-            Amber tiles indicate completed training days; sky-blue tiles mark deload sessions.
+          <p className="text-xs text-[#5B528C]">
+            Orange tiles indicate completed training days; Scarlet Bikini tiles mark deload sessions.
           </p>
         </div>
       </div>
@@ -1164,23 +1168,23 @@ export const ProgressAnalyticsView: React.FC = () => {
       <div className="maloxie-block p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-[#F4B86A]">Auto-Updated Benchmarks</p>
-            <h2 className="text-lg font-display font-semibold text-white">
+            <p className="text-xs font-medium text-[#C84608]">Auto-Updated Benchmarks</p>
+            <h2 className="text-lg font-display font-semibold text-[#261A66]">
               Personal Records (PR) Tracker
             </h2>
           </div>
-          <HugeiconsIcon icon={Award01Icon} size={19} className="text-[#E89B3C]" />
+          <HugeiconsIcon icon={Award01Icon} size={19} className="text-[#EF5F18]" />
         </div>
 
         {prs.length === 0 ? (
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-[#5B528C]">
             Personal Records update automatically whenever you log a new heaviest lift, estimated 1RM, or set volume.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-white/[0.08] font-medium text-zinc-400">
+                <tr className="border-b border-[#261A66]/[0.1] font-medium text-[#5B528C]">
                   <th className="py-2.5 pr-4">Exercise</th>
                   <th className="py-2.5 px-3">Muscle</th>
                   <th className="py-2.5 px-3 text-right">Best Lift</th>
@@ -1189,21 +1193,21 @@ export const ProgressAnalyticsView: React.FC = () => {
                   <th className="py-2.5 pl-3 text-right">Achieved</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-[#261A66]/[0.06]">
                 {prs.map((pr) => (
-                  <tr key={pr.id} className="hover:bg-white/[0.02]">
-                    <td className="py-2.5 pr-4 font-medium text-white">{pr.exerciseName}</td>
-                    <td className="py-2.5 px-3 text-zinc-400">{pr.muscleGroup}</td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#F4B86A]">
+                  <tr key={pr.id} className="hover:bg-[#261A66]/[0.025]">
+                    <td className="py-2.5 pr-4 font-medium text-[#261A66]">{pr.exerciseName}</td>
+                    <td className="py-2.5 px-3 text-[#5B528C]">{pr.muscleGroup}</td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#C84608]">
                       {formatWeight(pr.bestWeightKg, unit)} × {pr.bestWeightReps}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-white">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#261A66]">
                       {formatWeight(pr.bestEstimated1RMKg, unit)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-zinc-400">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#5B528C]">
                       {formatVolume(pr.bestSetVolumeKg, unit)}
                     </td>
-                    <td className="py-2.5 pl-3 text-right font-mono tabular-nums text-zinc-400">
+                    <td className="py-2.5 pl-3 text-right font-mono tabular-nums text-[#5B528C]">
                       {pr.achievedAt}
                     </td>
                   </tr>
@@ -1218,17 +1222,17 @@ export const ProgressAnalyticsView: React.FC = () => {
       <div className="maloxie-block p-6 space-y-5">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-zinc-400">Linked Anthropometrics</p>
-            <h2 className="text-lg font-display font-semibold text-white">
+            <p className="text-xs font-medium text-[#5B528C]">Linked Anthropometrics</p>
+            <h2 className="text-lg font-display font-semibold text-[#261A66]">
               Weight &amp; Body Measurements Log
             </h2>
           </div>
-          <HugeiconsIcon icon={BodyWeightIcon} size={19} className="text-[#E89B3C]" />
+          <HugeiconsIcon icon={BodyWeightIcon} size={19} className="text-[#261A66]" />
         </div>
 
         <form onSubmit={handleAddMeasurement} className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 items-end">
           <div>
-            <label className="block text-[11px] font-medium text-zinc-400 mb-1">Date</label>
+            <label className="block text-[11px] font-medium text-[#5B528C] mb-1">Date</label>
             <input
               type="date"
               value={mDate}
@@ -1238,7 +1242,7 @@ export const ProgressAnalyticsView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+            <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
               Weight ({unit})
             </label>
             <input
@@ -1252,7 +1256,7 @@ export const ProgressAnalyticsView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-zinc-400 mb-1">Body Fat %</label>
+            <label className="block text-[11px] font-medium text-[#5B528C] mb-1">Body Fat %</label>
             <input
               type="number"
               step="0.1"
@@ -1263,7 +1267,7 @@ export const ProgressAnalyticsView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+            <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
               Waist ({lengthUnitLabel(unit)})
             </label>
             <input
@@ -1275,7 +1279,7 @@ export const ProgressAnalyticsView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+            <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
               Chest ({lengthUnitLabel(unit)})
             </label>
             <input
@@ -1287,7 +1291,7 @@ export const ProgressAnalyticsView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+            <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
               Arms ({lengthUnitLabel(unit)})
             </label>
             <input
@@ -1299,7 +1303,7 @@ export const ProgressAnalyticsView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+            <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
               Thighs ({lengthUnitLabel(unit)})
             </label>
             <input
@@ -1311,7 +1315,7 @@ export const ProgressAnalyticsView: React.FC = () => {
             />
           </div>
           <div className="col-span-2 sm:col-span-3 lg:col-span-6">
-            <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+            <label className="block text-[11px] font-medium text-[#5B528C] mb-1">
               Check-In Notes
             </label>
             <input
@@ -1320,7 +1324,7 @@ export const ProgressAnalyticsView: React.FC = () => {
               onChange={(e) => setMNotes(e.target.value)}
               placeholder="Morning fasted weigh-in, hydration, recovery notes..."
               maxLength={400}
-              className="w-full maloxie-input px-3 py-1.5 text-xs placeholder:text-zinc-500"
+              className="w-full maloxie-input px-3 py-1.5 text-xs placeholder:text-[#5B528C]/65"
             />
           </div>
           <div className="col-span-2 sm:col-span-1 lg:col-span-2">
@@ -1337,9 +1341,9 @@ export const ProgressAnalyticsView: React.FC = () => {
         </form>
 
         {measurements.length > 0 && (
-          <div className="space-y-4 pt-2 border-t border-white/[0.06]">
+          <div className="space-y-4 pt-2 border-t border-[#261A66]/[0.08]">
             <div>
-              <p className="text-xs font-medium text-zinc-400 mb-2">
+              <p className="text-xs font-medium text-[#5B528C] mb-2">
                 Bodyweight Trend ({unit})
               </p>
               {renderBodyweightSvg()}
@@ -1348,7 +1352,7 @@ export const ProgressAnalyticsView: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-white/[0.08] font-medium text-zinc-400">
+                  <tr className="border-b border-[#261A66]/[0.1] font-medium text-[#5B528C]">
                     <th className="py-2 pr-3">Date</th>
                     <th className="py-2 px-3 text-right">Weight</th>
                     <th className="py-2 px-3 text-right">BF %</th>
@@ -1360,29 +1364,29 @@ export const ProgressAnalyticsView: React.FC = () => {
                     <th className="py-2 pl-3"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.05]">
+                <tbody className="divide-y divide-[#261A66]/[0.06]">
                   {measurements.map((m) => (
                     <tr key={m.id}>
-                      <td className="py-2 pr-3 font-mono text-white">{m.date}</td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#F4B86A]">
+                      <td className="py-2 pr-3 font-mono text-[#261A66]">{m.date}</td>
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#C84608]">
                         {formatWeight(m.bodyweightKg, unit)}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums text-zinc-400">
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#5B528C]">
                         {m.bodyFatPct ? `${m.bodyFatPct}%` : '—'}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums text-zinc-400">
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#5B528C]">
                         {m.waistCm ? `${fromCm(m.waistCm, unit)} ${lengthUnitLabel(unit)}` : '—'}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums text-zinc-400">
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#5B528C]">
                         {m.chestCm ? `${fromCm(m.chestCm, unit)} ${lengthUnitLabel(unit)}` : '—'}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums text-zinc-400">
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#5B528C]">
                         {m.armsCm ? `${fromCm(m.armsCm, unit)} ${lengthUnitLabel(unit)}` : '—'}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums text-zinc-400">
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[#5B528C]">
                         {m.thighsCm ? `${fromCm(m.thighsCm, unit)} ${lengthUnitLabel(unit)}` : '—'}
                       </td>
-                      <td className="py-2 px-3 text-zinc-400 max-w-[200px] truncate">
+                      <td className="py-2 px-3 text-[#5B528C] max-w-[200px] truncate">
                         {m.notes || '—'}
                       </td>
                       <td className="py-2 pl-3 text-right">
@@ -1391,7 +1395,7 @@ export const ProgressAnalyticsView: React.FC = () => {
                           aria-label="Delete measurement"
                           title="Delete measurement"
                           onClick={() => deleteMeasurement(m.id)}
-                          className="hover:!text-red-400"
+                          className="hover:!text-red-600"
                         >
                           <HugeiconsIcon icon={Delete02Icon} size={14} />
                         </MaloxieIconButton>
@@ -1409,33 +1413,33 @@ export const ProgressAnalyticsView: React.FC = () => {
       <div className="maloxie-block p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-zinc-400">Recovery &amp; Joint Monitoring</p>
-            <h2 className="text-lg font-display font-semibold text-white">
+            <p className="text-xs font-medium text-[#5B528C]">Recovery &amp; Joint Monitoring</p>
+            <h2 className="text-lg font-display font-semibold text-[#261A66]">
               Injury &amp; Pain Notes History
             </h2>
           </div>
-          <HugeiconsIcon icon={Activity01Icon} size={19} className="text-[#E89B3C]" />
+          <HugeiconsIcon icon={Activity01Icon} size={19} className="text-[#EF5F18]" />
         </div>
 
         {injuryHistory.length === 0 ? (
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-[#5B528C]">
             No pain or injury flags recorded. Any joint tightness or pain notes entered in the workout logger will appear here chronologically.
           </p>
         ) : (
-          <div className="divide-y divide-white/[0.06]">
+          <div className="divide-y divide-[#261A66]/[0.08]">
             {injuryHistory.map((item) => (
               <div
                 key={item.id}
                 className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
               >
                 <div className="space-y-0.5">
-                  <p className="font-medium text-white">
+                  <p className="font-medium text-[#261A66]">
                     {item.title}
                     {item.isDeload ? ' · Deload' : ''}
                   </p>
-                  <p className="text-[#F4B86A]">{item.injuryNotes}</p>
+                  <p className="text-[#C84608]">{item.injuryNotes}</p>
                 </div>
-                <p className="font-mono tabular-nums text-zinc-400 shrink-0">
+                <p className="font-mono tabular-nums text-[#5B528C] shrink-0">
                   {item.date} · Avg RPE {item.avgRpe || '—'} · Sleep {item.sleepHours}h
                 </p>
               </div>

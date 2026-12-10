@@ -156,8 +156,10 @@ void main() {
   float diagBLtoTR = rotatedUV.x - rotatedUV.y;
   float diagTLtoBR = rotatedUV.x + rotatedUV.y;
 
-  vec3 color1 = mix(vec3(0.98, 0.98, 1.0), vec3(0.9, 0.9, 0.93), u_light);
-  vec3 color2 = vec3(0.1, 0.1, 0.1 + 0.1 * smoothstep(0.7, 1.3, diagTLtoBR));
+  vec3 color1 = mix(vec3(0.98, 0.98, 1.0), vec3(1.0, 1.0, 1.0), u_light);
+  vec3 darkMetal = vec3(0.1, 0.1, 0.1 + 0.1 * smoothstep(0.7, 1.3, diagTLtoBR));
+  vec3 brightMetal = vec3(0.46, 0.44, 0.52 + 0.12 * smoothstep(0.7, 1.3, diagTLtoBR));
+  vec3 color2 = mix(darkMetal, brightMetal, u_light);
 
   vec2 gradUV = uv - 0.5 - u_tilt * vec2(0.18, -0.12);
   float dist = length(gradUV + vec2(0.0, 0.2 * diagBLtoTR));
@@ -212,22 +214,23 @@ void main() {
 
   vec3 w = vec3(thinStrip1 * cycleWidth, thinStrip2 * cycleWidth, wideStrip);
   w[1] -= 0.02 * smoothstep(0.0, 1.0, edge + bump);
+  vec3 effTint = mix(u_colorTint.rgb, mix(u_colorTint.rgb, vec3(1.0), 0.24), u_light);
   float stripeR = fract(direction + dispersionRed);
-  float r = getColorChanges(color1.r, color2.r, stripeR, w, blur + fwidth(stripeR) + rExtraBlur, bump, u_colorTint.r);
+  float r = getColorChanges(color1.r, color2.r, stripeR, w, blur + fwidth(stripeR) + rExtraBlur, bump, effTint.r);
   float stripeG = fract(direction);
-  float g = getColorChanges(color1.g, color2.g, stripeG, w, blur + fwidth(stripeG) + gExtraBlur, bump, u_colorTint.g);
+  float g = getColorChanges(color1.g, color2.g, stripeG, w, blur + fwidth(stripeG) + gExtraBlur, bump, effTint.g);
   float stripeB = fract(direction - dispersionBlue);
-  float b = getColorChanges(color1.b, color2.b, stripeB, w, blur + fwidth(stripeB), bump, u_colorTint.b);
+  float b = getColorChanges(color1.b, color2.b, stripeB, w, blur + fwidth(stripeB), bump, effTint.b);
 
-  vec3 sheen = mix(vec3(1.0), u_colorTint.rgb, 0.45 * u_colorTint.a);
+  vec3 sheen = mix(vec3(1.0), effTint, mix(0.45, 0.22, u_light) * u_colorTint.a);
   r *= sheen.r;
   g *= sheen.g;
   b *= sheen.b;
 
   float rim = smoothstep(0.78, 1.0, depth) * u_light;
-  r *= 1.0 - rim * 0.62;
-  g *= 1.0 - rim * 0.62;
-  b *= 1.0 - rim * 0.58;
+  r *= 1.0 - rim * 0.22;
+  g *= 1.0 - rim * 0.22;
+  b *= 1.0 - rim * 0.20;
 
   float pour = u_reveal * 1.25 - 0.1;
   opacity *= smoothstep(1.0 - pour, 1.15 - pour, depth) * smoothstep(0.0, 0.25, u_reveal);

@@ -11,9 +11,9 @@ export const OfflineIndicator: React.FC = () => {
       role="status"
       aria-live="polite"
       data-testid="offline-indicator"
-      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl border border-[#E89B3C]/45 bg-[#16120B]/96 px-3.5 py-2 text-xs font-medium text-[#F4B86A] shadow-xl"
+      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl border border-[#EF5F18]/50 bg-[#FFFFFF]/96 px-3.5 py-2 text-xs font-medium text-[#261A66] shadow-[0_14px_32px_-10px_rgba(38,26,102,0.22)]"
     >
-      <span className="h-2 w-2 rounded-full bg-[#F4B86A] animate-pulse shrink-0" />
+      <span className="h-2 w-2 rounded-full bg-[#EF5F18] animate-pulse shrink-0" />
       <span>Offline Mode — Cached studio &amp; local sync queue active</span>
     </div>
   );

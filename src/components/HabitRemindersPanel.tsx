@@ -189,17 +189,17 @@ export const HabitRemindersPanel: React.FC = () => {
       <div className="maloxie-block p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <HugeiconsIcon icon={BellDotIcon} size={18} className="text-[#E89B3C]" />
-            <h2 className="text-lg font-display font-semibold text-white">
+            <HugeiconsIcon icon={BellDotIcon} size={18} className="text-[#EF5F18]" />
+            <h2 className="text-lg font-display font-semibold text-[#261A66]">
               Training &amp; Habit Alerts
             </h2>
             <span
               className={`rounded-md px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider border ${
                 pushStatus === 'active'
-                  ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                   : pushStatus === 'blocked'
-                    ? 'bg-red-500/15 border-red-400/35 text-red-300'
-                    : 'bg-white/[0.05] border-white/[0.1] text-zinc-300'
+                    ? 'bg-red-50 border-red-200 text-red-800'
+                    : 'bg-[#261A66]/[0.05] border-[#261A66]/[0.12] text-[#261A66]'
               }`}
             >
               {pushStatus === 'active'
@@ -213,7 +213,7 @@ export const HabitRemindersPanel: React.FC = () => {
                       : 'Background Push Off'}
             </span>
           </div>
-          <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
+          <p className="text-xs text-[#5B528C] max-w-2xl leading-relaxed">
             {pushStatus === 'active'
               ? 'Server-backed Web Push is active. Scheduled habit check-ins and workout rest timers fire even when the browser is completely closed.'
               : pushStatus === 'ios-install-required'
@@ -258,8 +258,8 @@ export const HabitRemindersPanel: React.FC = () => {
       </div>
 
       {statusMessage && (
-        <div className="rounded-xl bg-[#E89B3C]/10 border border-[#E89B3C]/30 px-4 py-2.5 text-xs text-[#F4B86A] flex items-center gap-2">
-          <HugeiconsIcon icon={CheckmarkCircle02Icon} size={15} />
+        <div className="rounded-xl bg-[#F7F6FC] border border-[#261A66]/15 px-4 py-2.5 text-xs text-[#261A66] flex items-center gap-2">
+          <HugeiconsIcon icon={CheckmarkCircle02Icon} size={15} className="text-[#EF5F18]" />
           <span>{statusMessage}</span>
         </div>
       )}
@@ -271,14 +271,14 @@ export const HabitRemindersPanel: React.FC = () => {
           className="lg:col-span-5 maloxie-block p-6 space-y-4"
         >
           <div className="flex items-center gap-2">
-            <HugeiconsIcon icon={AlarmClockIcon} size={18} className="text-[#E89B3C]" />
-            <h3 className="text-base font-display font-semibold text-white">
+            <HugeiconsIcon icon={AlarmClockIcon} size={18} className="text-[#EF5F18]" />
+            <h3 className="text-base font-display font-semibold text-[#261A66]">
               New Habit Reminder
             </h3>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-[#5B528C] mb-1">
               Reminder Title
             </label>
             <input
@@ -293,7 +293,7 @@ export const HabitRemindersPanel: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-[#5B528C] mb-1">
               Prompt Note
             </label>
             <input
@@ -308,7 +308,7 @@ export const HabitRemindersPanel: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">
+              <label className="block text-xs font-medium text-[#5B528C] mb-1">
                 Time of Day
               </label>
               <input
@@ -320,7 +320,7 @@ export const HabitRemindersPanel: React.FC = () => {
               />
             </div>
             <div>
-              <span className="block text-xs font-medium text-zinc-400 mb-1">
+              <span className="block text-xs font-medium text-[#5B528C] mb-1">
                 Repeat Days
               </span>
               <div className="flex flex-wrap gap-1">
@@ -333,8 +333,8 @@ export const HabitRemindersPanel: React.FC = () => {
                       onClick={() => toggleDay(w.day)}
                       className={`px-2 py-1.5 rounded-lg text-[11px] font-mono transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#E89B3C]/25 border border-[#E89B3C]/50 text-[#F4B86A]'
-                          : 'bg-white/[0.04] border border-white/[0.08] text-zinc-400 hover:text-white'
+                          ? 'bg-[#EF5F18] border border-[#EF5F18] text-white font-semibold'
+                          : 'bg-[#F7F6FC] border border-[#261A66]/15 text-[#5B528C] hover:text-[#261A66]'
                       }`}
                     >
                       {w.label}
@@ -364,19 +364,19 @@ export const HabitRemindersPanel: React.FC = () => {
             >
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="font-mono text-sm font-semibold text-[#F4B86A] tabular-nums">
+                  <span className="font-mono text-sm font-semibold text-[#C84608] tabular-nums">
                     {rem.time}
                   </span>
-                  <h4 className="text-sm font-display font-semibold text-white truncate">
+                  <h4 className="text-sm font-display font-semibold text-[#261A66] truncate">
                     {rem.title}
                   </h4>
                 </div>
-                <p className="text-xs text-zinc-400 leading-relaxed">{rem.message}</p>
+                <p className="text-xs text-[#5B528C] leading-relaxed">{rem.message}</p>
                 <div className="flex flex-wrap items-center gap-1 pt-1">
                   {WEEKDAYS.filter((w) => rem.days.includes(w.day)).map((w) => (
                     <span
                       key={w.day}
-                      className="rounded-md bg-white/[0.05] border border-white/[0.07] px-1.5 py-0.5 text-[10px] font-mono text-zinc-300"
+                      className="rounded-md bg-[#261A66]/[0.05] border border-[#261A66]/[0.12] px-1.5 py-0.5 text-[10px] font-mono text-[#261A66]"
                     >
                       {w.label}
                     </span>
@@ -397,7 +397,7 @@ export const HabitRemindersPanel: React.FC = () => {
                   aria-label={`Delete ${rem.title}`}
                   title="Delete reminder"
                   onClick={() => deleteReminder(rem.id)}
-                  className="hover:!text-red-400"
+                  className="hover:!text-red-600"
                 >
                   <HugeiconsIcon icon={Delete02Icon} size={15} />
                 </MaloxieIconButton>

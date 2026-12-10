@@ -169,16 +169,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="maloxie-block p-6 lg:p-8 space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
-              <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#F4B86A]">
+              <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#C84608]">
                 Strength Intelligence &amp; Training Studio ·{' '}
                 {profile?.activeDeloadWeek ? 'Deload Protocol Active' : 'Accumulation Phase'}
               </p>
-              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-display font-bold tracking-[-0.035em] leading-[1.06] text-white text-balance">
+              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-display font-bold tracking-[-0.035em] leading-[1.06] text-[#261A66] text-balance">
                 {user
                   ? `Welcome back, ${profile?.displayName?.split(' ')[0] || 'Athlete'}`
                   : 'Every set measured. Every overload earned.'}
               </h1>
-              <p className="text-sm sm:text-[15px] text-zinc-400 max-w-2xl leading-relaxed">
+              <p className="text-sm sm:text-[15px] text-[#5B528C] max-w-2xl leading-relaxed">
                 {workouts.length === 0
                   ? 'Log sets, reps, RPE, rest timers, sleep, and body measurements in one workspace—then consult the Maloxie Crystal Ball to build multi-week blocks and deloads.'
                   : `${workouts.length} logged sessions · ${prs.length} tracked Personal Records · Avg 14d RPE ${metrics.avgRpe || '—'}`}
@@ -211,27 +211,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 }}
                 title="Replay metallic reveal"
                 aria-label="Maloxie Metallic Paint Emblem"
-                className="relative w-full h-[270px] cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-[#F4B86A]"
+                className="relative w-full h-[296px] sm:h-[316px] cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-[#EF5F18]"
               >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(232,155,60,0.22)_0%,rgba(180,100,20,0.08)_48%,transparent_74%)]"
-                />
                 <MetallicPaint
                   imageSrc="/assets/maloxie-logo-mask.png"
-                  color="#f4b86a"
+                  color="#ff6d24"
                   backgroundColor="transparent"
-                  density={2.35}
-                  softness={0.12}
+                  density={2.15}
+                  softness={0.14}
                   dispersion={0.32}
                   distortion={0.08}
                   edgeBend={0.68}
                   angle={68}
                   speed={1.0}
-                  scale={0.82}
+                  scale={0.9}
                   mouseTilt={0.75}
-                  dpr={1.15}
+                  dpr={1.5}
                   replayKey={emblemReplayKey}
+                  lightMode
                   intro
                 />
               </div>
@@ -239,7 +236,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {!user && (
-            <div className="pt-5 border-t border-white/[0.06] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="pt-5 border-t border-[#261A66]/[0.08] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {[
                 {
                   index: '01',
@@ -263,11 +260,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 },
               ].map((item) => (
                 <div key={item.title} className="space-y-1.5">
-                  <p className="text-[11px] font-mono tabular-nums text-[#E89B3C]">{item.index}</p>
-                  <h2 className="text-sm font-display font-semibold text-white tracking-tight">
+                  <p className="text-[11px] font-mono tabular-nums text-[#C84608]">{item.index}</p>
+                  <h2 className="text-sm font-display font-semibold text-[#261A66] tracking-tight">
                     {item.title}
                   </h2>
-                  <p className="text-xs text-zinc-400 leading-relaxed">{item.desc}</p>
+                  <p className="text-xs text-[#5B528C] leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -281,25 +278,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <MagicBentoCard className="lg:col-span-2 p-6 flex flex-col justify-between min-h-[200px]">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-medium text-zinc-400">7-Day Volume Summary</p>
-              <p className="text-3xl sm:text-4xl font-mono font-semibold tabular-nums text-white mt-2">
+              <p className="text-xs font-medium text-[#5B528C]">7-Day Volume Summary</p>
+              <p className="text-3xl sm:text-4xl font-mono font-semibold tabular-nums text-[#261A66] mt-2">
                 {dataLoading ? '—' : formatVolume(metrics.weekVolumeKg, unit)}
               </p>
             </div>
-            <HugeiconsIcon icon={ChartLineData01Icon} size={20} className="text-[#E89B3C]" />
+            <HugeiconsIcon icon={ChartLineData01Icon} size={20} className="text-[#EF5F18]" />
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-zinc-400 pt-5 border-t border-white/[0.06] mt-4">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#5B528C] pt-5 border-t border-[#261A66]/[0.08] mt-4">
             <span className="font-mono tabular-nums">
               {metrics.weekSessions} sessions this week
             </span>
-            <span aria-hidden="true" className="text-zinc-600">·</span>
+            <span aria-hidden="true" className="text-[#261A66]/35">·</span>
             <span className="font-mono tabular-nums">{metrics.weekSets} working sets</span>
             {metrics.volumeDeltaPct !== null && (
               <>
-                <span aria-hidden="true" className="text-zinc-600">·</span>
+                <span aria-hidden="true" className="text-[#261A66]/35">·</span>
                 <span
                   className={`font-mono tabular-nums ${
-                    metrics.volumeDeltaPct >= 0 ? 'text-emerald-400' : 'text-[#F4B86A]'
+                    metrics.volumeDeltaPct >= 0 ? 'text-[#261A66]' : 'text-[#C84608]'
                   }`}
                 >
                   {metrics.volumeDeltaPct >= 0 ? '+' : ''}
@@ -317,16 +314,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         >
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-medium text-zinc-400">Monthly Progress</p>
-              <p className="text-3xl font-mono font-semibold tabular-nums text-white mt-2">
-                {metrics.monthSessions} <span className="text-sm font-sans text-zinc-400 font-normal">sessions</span>
+              <p className="text-xs font-medium text-[#5B528C]">Monthly Progress</p>
+              <p className="text-3xl font-mono font-semibold tabular-nums text-[#261A66] mt-2">
+                {metrics.monthSessions} <span className="text-sm font-sans text-[#5B528C] font-normal">sessions</span>
               </p>
             </div>
-            <HugeiconsIcon icon={Calendar03Icon} size={19} className="text-[#E89B3C]" />
+            <HugeiconsIcon icon={Calendar03Icon} size={19} className="text-[#261A66]" />
           </div>
-          <div className="space-y-1 pt-4 border-t border-white/[0.06]">
-            <p className="text-xs text-zinc-400">Monthly Tonnage</p>
-            <p className="text-sm font-mono tabular-nums text-white">
+          <div className="space-y-1 pt-4 border-t border-[#261A66]/[0.08]">
+            <p className="text-xs text-[#5B528C]">Monthly Tonnage</p>
+            <p className="text-sm font-mono tabular-nums text-[#261A66]">
               {formatVolume(metrics.monthVolumeKg, unit)}
             </p>
           </div>
@@ -339,8 +336,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         >
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-medium text-zinc-400">Readiness &amp; Deload</p>
-              <p className="text-2xl font-display font-semibold text-white mt-2">
+              <p className="text-xs font-medium text-[#5B528C]">Readiness &amp; Deload</p>
+              <p className="text-2xl font-display font-semibold text-[#261A66] mt-2">
                 {profile?.activeDeloadWeek
                   ? 'Deload Active'
                   : metrics.avgRpe >= 8.8
@@ -348,9 +345,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     : 'Ready to Push'}
               </p>
             </div>
-            <HugeiconsIcon icon={Moon02Icon} size={19} className="text-[#F4B86A]" />
+            <HugeiconsIcon icon={Moon02Icon} size={19} className="text-[#261A66]" />
           </div>
-          <div className="flex items-center justify-between text-xs text-zinc-400 pt-4 border-t border-white/[0.06]">
+          <div className="flex items-center justify-between text-xs text-[#5B528C] pt-4 border-t border-[#261A66]/[0.08]">
             <span className="font-mono tabular-nums">
               Sleep {metrics.latestWorkout ? `${metrics.latestWorkout.sleepHours}h (${metrics.latestWorkout.sleepQuality}/10)` : '—'}
             </span>
@@ -367,32 +364,32 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         >
           <div className="flex items-center justify-between mb-4">
             <div>
-              <p className="text-xs font-medium text-zinc-400">Personal Records</p>
-              <h2 className="text-lg font-display font-semibold text-white">
+              <p className="text-xs font-medium text-[#5B528C]">Personal Records</p>
+              <h2 className="text-lg font-display font-semibold text-[#261A66]">
                 Top Tracked Lifts
               </h2>
             </div>
-            <HugeiconsIcon icon={Award01Icon} size={19} className="text-[#E89B3C]" />
+            <HugeiconsIcon icon={Award01Icon} size={19} className="text-[#EF5F18]" />
           </div>
           {prs.length === 0 ? (
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-[#5B528C]">
               Log exercises to automatically track best weight, reps, and estimated 1RM.
             </p>
           ) : (
-            <div className="divide-y divide-white/[0.06]">
+            <div className="divide-y divide-[#261A66]/[0.08]">
               {prs.slice(0, 3).map((pr) => (
                 <div key={pr.id} className="py-2.5 flex items-center justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-white truncate">{pr.exerciseName}</p>
-                    <p className="text-xs text-zinc-400">
+                    <p className="text-sm font-medium text-[#261A66] truncate">{pr.exerciseName}</p>
+                    <p className="text-xs text-[#5B528C]">
                       {pr.muscleGroup} · <span className="font-mono">{pr.achievedAt}</span>
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-sm font-mono tabular-nums text-[#F4B86A] font-semibold">
+                    <p className="text-sm font-mono tabular-nums text-[#C84608] font-semibold">
                       {formatWeight(pr.bestWeightKg, unit)} × {pr.bestWeightReps}
                     </p>
-                    <p className="text-[11px] font-mono tabular-nums text-zinc-400">
+                    <p className="text-[11px] font-mono tabular-nums text-[#5B528C]">
                       e1RM {formatWeight(pr.bestEstimated1RMKg, unit)}
                     </p>
                   </div>
@@ -409,40 +406,40 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         >
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-medium text-zinc-400">Primary Goal</p>
-              <h2 className="text-base font-display font-semibold text-white mt-1 line-clamp-2">
+              <p className="text-xs font-medium text-[#5B528C]">Primary Goal</p>
+              <h2 className="text-base font-display font-semibold text-[#261A66] mt-1 line-clamp-2">
                 {primaryGoal ? primaryGoal.title : 'Set a Strength Goal'}
               </h2>
             </div>
-            <HugeiconsIcon icon={Target01Icon} size={19} className="text-[#E89B3C]" />
+            <HugeiconsIcon icon={Target01Icon} size={19} className="text-[#EF5F18]" />
           </div>
           {primaryGoal ? (
             <div className="space-y-2 mt-4">
-              <div className="flex justify-between text-xs font-mono tabular-nums text-zinc-400">
+              <div className="flex justify-between text-xs font-mono tabular-nums text-[#5B528C]">
                 <span>{fromKg(goalStats.currentKg, unit)} {unit}</span>
-                <span className="text-white">{fromKg(primaryGoal.targetValue, unit)} {unit}</span>
+                <span className="text-[#261A66]">{fromKg(primaryGoal.targetValue, unit)} {unit}</span>
               </div>
-              <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+              <div className="h-1.5 rounded-full bg-[#261A66]/[0.08] overflow-hidden">
                 <div
                   style={{ width: `${goalStats.pct}%` }}
-                  className="h-full bg-gradient-to-r from-[#E89B3C] to-[#F4B86A] rounded-full transition-all"
+                  className="h-full bg-gradient-to-r from-[#EF5F18] to-[#261A66] rounded-full transition-all"
                 />
               </div>
-              <p className="text-[11px] font-mono text-zinc-400">
+              <p className="text-[11px] font-mono text-[#5B528C]">
                 {goalStats.pct}% complete · Target {primaryGoal.targetDate}
               </p>
             </div>
           ) : (
-            <p className="text-xs text-zinc-400 mt-4">
+            <p className="text-xs text-[#5B528C] mt-4">
               Example: &ldquo;Bench 100kg by March&rdquo;
             </p>
           )}
-          <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs">
-            <span className="text-zinc-400 flex items-center gap-1.5">
+          <div className="pt-3 border-t border-[#261A66]/[0.08] flex items-center justify-between text-xs">
+            <span className="text-[#5B528C] flex items-center gap-1.5">
               <HugeiconsIcon icon={BodyWeightIcon} size={14} />
               Bodyweight
             </span>
-            <span className="font-mono tabular-nums text-white">
+            <span className="font-mono tabular-nums text-[#261A66]">
               {metrics.latestWeight ? formatWeight(metrics.latestWeight, unit) : 'Not logged'}
             </span>
           </div>
@@ -452,10 +449,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <MagicBentoCard className="p-5 flex flex-col justify-between min-h-[220px]">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-[#F4B86A]">Maloxie AI</p>
-              <h2 className="text-base font-display font-semibold text-white">Crystal Ball</h2>
+              <p className="text-xs font-medium text-[#C84608]">Maloxie AI</p>
+              <h2 className="text-base font-display font-semibold text-[#261A66]">Crystal Ball</h2>
             </div>
-            <HugeiconsIcon icon={AiBrain01Icon} size={19} className="text-[#E89B3C]" />
+            <HugeiconsIcon icon={AiBrain01Icon} size={19} className="text-[#EF5F18]" />
           </div>
           <div
             onClick={() => onNavigate('ai')}
@@ -464,9 +461,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           >
             <Strands
               glass
+              lightMode
               glassSize={1.05}
               energy={0.7}
-              colors={['#e89b3c', '#f4b86a', '#ffe8c2', '#93f1ff', '#3569fa']}
+              colors={['#ef5f18', '#ff7a33', '#d44807', '#ffffff', '#6d5cd6', '#3c2a96', '#261a66']}
               count={3}
               maxDevicePixelRatio={1.25}
             />
@@ -477,7 +475,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               value={quickPrompt}
               onChange={(e) => setQuickPrompt(e.target.value)}
               placeholder="Ask about your program..."
-              className="flex-1 min-w-0 maloxie-input px-3.5 py-2 text-xs placeholder:text-zinc-500"
+              className="flex-1 min-w-0 maloxie-input px-3.5 py-2 text-xs placeholder:text-[#5B528C]/65"
             />
             <MaloxieButton
               type="submit"
@@ -493,10 +491,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Progress Showcase: InfiniteSpiral + Recent Sessions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div className="lg:col-span-5 relative maloxie-block overflow-hidden min-h-[420px] flex flex-col">
-          <div className="relative z-30 p-5 border-b border-white/[0.06] flex items-center justify-between">
+          <div className="relative z-30 p-5 border-b border-[#261A66]/[0.08] flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-[#F4B86A]">Analytics Orbit</p>
-              <h2 className="text-lg font-display font-semibold text-white">
+              <p className="text-xs font-medium text-[#C84608]">Analytics Orbit</p>
+              <h2 className="text-lg font-display font-semibold text-[#261A66]">
                 Training Graphs &amp; Charts
               </h2>
             </div>
@@ -534,17 +532,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               layers={1}
               exponential
               zIndex={20}
-              tint="rgba(15, 15, 21, 0.88)"
+              tint="rgba(255, 255, 255, 0.92)"
             />
           </div>
         </div>
 
         {/* Recent Workouts Ledger — Single Elevation with Hairline Dividers */}
         <div className="lg:col-span-7 relative maloxie-block overflow-hidden flex flex-col min-h-[420px]">
-          <div className="p-5 border-b border-white/[0.06] flex items-center justify-between gap-4">
+          <div className="p-5 border-b border-[#261A66]/[0.08] flex items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-medium text-zinc-400">Training Feed</p>
-              <h2 className="text-lg font-display font-semibold text-white">
+              <p className="text-xs font-medium text-[#5B528C]">Training Feed</p>
+              <h2 className="text-lg font-display font-semibold text-[#261A66]">
                 Recent Sessions
               </h2>
             </div>
@@ -560,9 +558,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="relative flex-1 overflow-y-auto max-h-[360px]">
             {workouts.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center py-12 px-6 space-y-3">
-                <HugeiconsIcon icon={Activity01Icon} size={26} className="text-[#E89B3C]" />
-                <p className="text-sm font-medium text-white">No workouts logged yet</p>
-                <p className="text-xs text-zinc-400 max-w-sm">
+                <HugeiconsIcon icon={Activity01Icon} size={26} className="text-[#EF5F18]" />
+                <p className="text-sm font-medium text-[#261A66]">No workouts logged yet</p>
+                <p className="text-xs text-[#5B528C] max-w-sm">
                   Start with a Push, Pull, Legs, or Full Body template to track your sets, RPE, and progressive overload.
                 </p>
                 <MaloxieButton
@@ -574,30 +572,30 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </MaloxieButton>
               </div>
             ) : (
-              <div className="divide-y divide-white/[0.06]">
+              <div className="divide-y divide-[#261A66]/[0.08]">
                 {workouts.slice(0, 6).map((w) => (
                   <div
                     key={w.id}
                     onClick={() => onNavigate('logger')}
-                    className="px-5 py-4 hover:bg-white/[0.025] transition-colors cursor-pointer"
+                    className="px-5 py-4 hover:bg-[#261A66]/[0.025] transition-colors cursor-pointer"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-sm font-semibold text-white">
+                        <p className="text-sm font-semibold text-[#261A66]">
                           {w.title}
                           {w.isDeload ? ' · Deload' : ''}
                         </p>
-                        <p className="text-xs text-zinc-400 mt-0.5">
+                        <p className="text-xs text-[#5B528C] mt-0.5">
                           <span className="font-mono tabular-nums">{w.date}</span> ·{' '}
                           <span className="font-mono tabular-nums">{w.exercises.length}</span> exercises ·{' '}
                           <span className="font-mono tabular-nums">{w.totalSets}</span> sets
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-mono tabular-nums text-[#F4B86A] font-semibold">
+                        <p className="text-sm font-mono tabular-nums text-[#C84608] font-semibold">
                           {formatVolume(w.totalVolumeKg, unit)}
                         </p>
-                        <p className="text-[11px] font-mono tabular-nums text-zinc-400 mt-0.5">
+                        <p className="text-[11px] font-mono tabular-nums text-[#5B528C] mt-0.5">
                           Energy {w.energyLevel}/10 · Sleep {w.sleepHours}h
                         </p>
                       </div>
@@ -613,7 +611,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               layers={1}
               exponential
               zIndex={20}
-              tint="rgba(15, 15, 21, 0.88)"
+              tint="rgba(255, 255, 255, 0.92)"
             />
           </div>
         </div>
