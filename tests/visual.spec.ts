@@ -117,14 +117,29 @@ test.describe('Maloxie visual regression & PWA checks', () => {
     await page.waitForTimeout(450);
 
     await assertNoHorizontalOverflow(page, `${testInfo.project.name}-dashboard`);
+    // Verify Visual Quick-Start Guide images on empty Dashboard load cleanly
+    const dashImgsLoaded = await page.evaluate(() => {
+      const imgs = Array.from(document.querySelectorAll('img'));
+      return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+    });
+    expect(dashImgsLoaded, 'Dashboard visual guide images must load with naturalWidth > 0').toBe(true);
     await expect(page).toHaveScreenshot(`${testInfo.project.name}-dashboard.png`, {
       fullPage: false,
     });
 
-    // Navigate to Workout Log & verify Rest Timer notification controls
+    // Navigate to Workout Log & verify Rest Timer notification controls + blank new-user inputs + visual guides
     await page.getByRole('button', { name: 'Workout Log' }).first().click();
     await page.getByRole('heading', { name: /Log Sets, RPE/i }).waitFor({ state: 'visible' });
     await expect(page.getByRole('button', { name: /Enable Alerts|Alerts On|Muted/i })).toBeVisible();
+    await expect(page.getByPlaceholder(/Heavy Upper Push/i)).toHaveValue('');
+    await expect(page.getByPlaceholder('Hours')).toHaveValue('');
+    await expect(page.getByPlaceholder('1–10').first()).toHaveValue('');
+    await expect(page.getByPlaceholder('1–10').nth(1)).toHaveValue('');
+    const loggerImgsLoaded = await page.evaluate(() => {
+      const imgs = Array.from(document.querySelectorAll('img'));
+      return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+    });
+    expect(loggerImgsLoaded, 'Workout Log visual guide images must load cleanly').toBe(true);
     await page.waitForTimeout(300);
 
     await assertNoHorizontalOverflow(page, `${testInfo.project.name}-logger`);
@@ -132,12 +147,32 @@ test.describe('Maloxie visual regression & PWA checks', () => {
       fullPage: false,
     });
 
-    // Navigate to Library & open Reminders tab
+    // Navigate to Progress Analytics & verify Body Measurement guide image + blank numeric inputs
+    await page.getByRole('button', { name: 'Progress' }).first().click();
+    await page.getByRole('heading', { name: /Progressive Overload, PRs/i }).waitFor({ state: 'visible' });
+    await page.waitForTimeout(250);
+    await assertNoHorizontalOverflow(page, `${testInfo.project.name}-progress`);
+    const progressImgsLoaded = await page.evaluate(() => {
+      const imgs = Array.from(document.querySelectorAll('img'));
+      return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+    });
+    expect(progressImgsLoaded, 'Progress body-measurement guide image must load cleanly').toBe(true);
+
+    // Navigate to Library & verify Goals empty state + guide image, then Reminders tab
     await page.getByRole('button', { name: 'Library' }).first().click();
+    await page.getByRole('heading', { name: /Goals, Exercise Library/i }).waitFor({ state: 'visible' });
+    await page.waitForTimeout(200);
+    const goalsImgsLoaded = await page.evaluate(() => {
+      const imgs = Array.from(document.querySelectorAll('img'));
+      return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+    });
+    expect(goalsImgsLoaded, 'Library & Goals guide image must load cleanly').toBe(true);
+
     await page.getByRole('button', { name: 'Reminders' }).click();
     await page.getByRole('heading', { name: /Training & Habit Alerts/i }).waitFor({
       state: 'visible',
     });
+    await expect(page.getByPlaceholder(/Afternoon Pull Session/i)).toHaveValue('');
     await page.waitForTimeout(250);
 
     await assertNoHorizontalOverflow(page, `${testInfo.project.name}-reminders`);
@@ -148,6 +183,11 @@ test.describe('Maloxie visual regression & PWA checks', () => {
     // Navigate to Maloxie AI Crystal Ball
     await page.getByRole('button', { name: 'Maloxie AI' }).first().click();
     await page.waitForTimeout(300);
+    const aiImgsLoaded = await page.evaluate(() => {
+      const imgs = Array.from(document.querySelectorAll('img'));
+      return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+    });
+    expect(aiImgsLoaded, 'Maloxie AI guide image must load cleanly').toBe(true);
     await assertNoHorizontalOverflow(page, `${testInfo.project.name}-ai`);
     await expect(page).toHaveScreenshot(`${testInfo.project.name}-ai.png`, {
       fullPage: false,

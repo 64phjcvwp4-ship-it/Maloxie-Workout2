@@ -139,13 +139,13 @@ export function playTimerChime(): void {
 }
 
 export function loadHabitReminders(): HabitReminder[] {
-  if (typeof window === 'undefined') return DEFAULT_HABIT_REMINDERS;
+  if (typeof window === 'undefined') return [];
   try {
     const raw = window.localStorage.getItem(REMINDERS_STORAGE_KEY);
-    if (!raw) return DEFAULT_HABIT_REMINDERS;
+    if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed) || parsed.length === 0) {
-      return DEFAULT_HABIT_REMINDERS;
+      return [];
     }
     return parsed.filter(
       (item): item is HabitReminder =>
@@ -157,7 +157,7 @@ export function loadHabitReminders(): HabitReminder[] {
         Array.isArray((item as HabitReminder).days)
     );
   } catch {
-    return DEFAULT_HABIT_REMINDERS;
+    return [];
   }
 }
 

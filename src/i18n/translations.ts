@@ -243,6 +243,46 @@ export interface TranslationSchema {
     clickToPulse: string;
     readingHistory: string;
   };
+  guides: {
+    showGuide: string;
+    hideGuide: string;
+    newAthleteTitle: string;
+    newAthleteDesc: string;
+    rpeKicker: string;
+    rpeTitle: string;
+    rpeDesc: string;
+    rpeLight: string;
+    rpeModerate: string;
+    rpeOptimal: string;
+    rpeHeavy: string;
+    rpeMax: string;
+    rpeRirUnit: string;
+    volumeKicker: string;
+    volumeTitle: string;
+    volumeDesc: string;
+    deloadKicker: string;
+    deloadTitle: string;
+    deloadDesc: string;
+    deloadWeekPrefix: string;
+    deloadOverloadLabel: string;
+    deloadLabel: string;
+    deloadRecoveryLabel: string;
+    measurementsKicker: string;
+    measurementsTitle: string;
+    measurementsDesc: string;
+    goalsKicker: string;
+    goalsTitle: string;
+    goalsDesc: string;
+    aiPushKicker: string;
+    aiPushTitle: string;
+    aiPushDesc: string;
+    emptySessionTitle: string;
+    emptySessionDesc: string;
+    emptyRemindersTitle: string;
+    emptyRemindersDesc: string;
+    loadExampleReminders: string;
+    loadStarterWarmup: string;
+  };
 }
 
 const en: TranslationSchema = {
@@ -477,6 +517,46 @@ const en: TranslationSchema = {
     coachingLog: 'Crystal Ball Coaching Log',
     clickToPulse: 'Click the Crystal Ball to pulse',
     readingHistory: 'Maloxie AI is reading your training history...',
+  },
+  guides: {
+    showGuide: 'Show Visual Guide',
+    hideGuide: 'Hide Visual Guide',
+    newAthleteTitle: 'Visual Quick-Start Guide',
+    newAthleteDesc: 'All fields start blank so you can enter your own lifts, readiness, goals, and measurements.',
+    rpeKicker: 'Effort Scale (RPE 1–10)',
+    rpeTitle: 'How to Rate RPE (Reps in Reserve)',
+    rpeDesc: 'RPE measures how hard a set felt based on how many clean reps you still had left in the tank.',
+    rpeLight: 'Warm-up / Deload',
+    rpeModerate: 'Moderate',
+    rpeOptimal: 'Target Working',
+    rpeHeavy: 'Hard Top Set',
+    rpeMax: 'Max Effort',
+    rpeRirUnit: 'RIR',
+    volumeKicker: 'Volume & 1RM Formula',
+    volumeTitle: 'How Sets × Reps × Weight & Est. 1RM Work',
+    volumeDesc: 'Multiply sets × reps × load to track total tonnage, while Estimated 1RM predicts your max single from submaximal working sets.',
+    deloadKicker: 'Fatigue & Recovery Cycle',
+    deloadTitle: 'When to Trigger a Deload Week',
+    deloadDesc: 'After 3–6 weeks of pushing overload, drop volume by ~40% at RPE 6 for one week so joints recover and strength rebounds higher.',
+    deloadWeekPrefix: 'W',
+    deloadOverloadLabel: 'Overload (+Weight / Sets)',
+    deloadLabel: 'Deload (-40% Vol · RPE 6)',
+    deloadRecoveryLabel: 'Supercompensation',
+    measurementsKicker: 'Tape Landmarks',
+    measurementsTitle: 'Where to Measure Chest, Waist, Arms & Thighs',
+    measurementsDesc: 'Measure at the same time each morning at the sternum (chest), navel (waist), mid-bicep (arm), and mid-thigh for consistent trends.',
+    goalsKicker: 'Splits & Targets',
+    goalsTitle: 'How Training Splits Feed Your Strength Goals',
+    goalsDesc: 'Organize Push, Pull, and Lower sessions around your primary goal so every PR automatically moves your progress bar forward.',
+    aiPushKicker: 'AI & Background Alerts',
+    aiPushTitle: 'How Maloxie AI & Web Push Work Together',
+    aiPushDesc: 'Your logged workouts feed the Crystal Ball coach and mesocycle builder, while Web Push delivers rest timers and habit alerts even when closed.',
+    emptySessionTitle: 'Build your session from scratch',
+    emptySessionDesc: 'Enter your session title, pick energy & sleep readiness, then add exercises from the library or select a quick split.',
+    emptyRemindersTitle: 'No reminders scheduled yet',
+    emptyRemindersDesc: 'Create a custom training or hydration alert with your own time and days, or load optional starter schedules below.',
+    loadExampleReminders: 'Load Example Schedules',
+    loadStarterWarmup: 'Load Starter Warm-up',
   },
 };
 
@@ -713,6 +793,46 @@ const fr: TranslationSchema = {
     clickToPulse: 'Cliquez sur la sphère pour lancer l’onde',
     readingHistory: 'Maloxie IA analyse votre historique...',
   },
+  guides: {
+    showGuide: 'Afficher le guide visuel',
+    hideGuide: 'Masquer le guide visuel',
+    newAthleteTitle: 'Guide visuel de démarrage',
+    newAthleteDesc: 'Tous les champs commencent vides pour que vous puissiez saisir vos propres charges, sommeil, objectifs et mesures.',
+    rpeKicker: 'Échelle d’effort (RPE 1–10)',
+    rpeTitle: 'Comment évaluer le RPE (Répétitions en réserve)',
+    rpeDesc: 'Le RPE indique la difficulté d’une série selon le nombre de répétitions propres qu’il vous restait en réserve.',
+    rpeLight: 'Échauffement / Deload',
+    rpeModerate: 'Modéré',
+    rpeOptimal: 'Zone de travail',
+    rpeHeavy: 'Série intense',
+    rpeMax: 'Effort maximal',
+    rpeRirUnit: 'RIR',
+    volumeKicker: 'Formule Volume & 1RM',
+    volumeTitle: 'Calcul Séries × Répétitions × Charge & 1RM',
+    volumeDesc: 'Multipliez séries × reps × charge pour suivre le tonnage total ; la 1RM estimée suit votre force maximale.',
+    deloadKicker: 'Cycle Fatigue & Récupération',
+    deloadTitle: 'Quand activer une semaine de Deload',
+    deloadDesc: 'Après 3 à 6 semaines de surcharge progressive, réduisez le volume de ~40 % à RPE 6 pendant une semaine pour récupérer.',
+    deloadWeekPrefix: 'S',
+    deloadOverloadLabel: 'Surcharge (+Charge / Séries)',
+    deloadLabel: 'Deload (-40% Vol · RPE 6)',
+    deloadRecoveryLabel: 'Surcompensation',
+    measurementsKicker: 'Repères de mesure',
+    measurementsTitle: 'Où mesurer Poitrine, Taille, Bras et Cuisses',
+    measurementsDesc: 'Prenez vos mesures à jeun au niveau du sternum (poitrine), du nombril (taille), du biceps et de la mi-cuisse.',
+    goalsKicker: 'Splits & Objectifs',
+    goalsTitle: 'Comment vos séances alimentent vos objectifs',
+    goalsDesc: 'Reliez vos séances Push, Pull et Jambes à un objectif précis pour voir votre barre de progression avancer à chaque record.',
+    aiPushKicker: 'IA & Alertes en arrière-plan',
+    aiPushTitle: 'Fonctionnement de Maloxie IA et des notifications Push',
+    aiPushDesc: 'Vos séances nourrissent le coach IA et les blocs d’entraînement, tandis que le Push envoie vos rappels même navigateur fermé.',
+    emptySessionTitle: 'Créez votre séance sur mesure',
+    emptySessionDesc: 'Saisissez le titre, votre niveau d’énergie et votre sommeil, puis ajoutez vos exercices ou choisissez un split.',
+    emptyRemindersTitle: 'Aucun rappel planifié',
+    emptyRemindersDesc: 'Créez une alerte d’entraînement ou d’hydratation à votre horaire, ou chargez des exemples ci-dessous.',
+    loadExampleReminders: 'Charger des exemples',
+    loadStarterWarmup: 'Charger un échauffement type',
+  },
 };
 
 const es: TranslationSchema = {
@@ -947,6 +1067,46 @@ const es: TranslationSchema = {
     coachingLog: 'Registro del Coach IA',
     clickToPulse: 'Toca la esfera para pulsar',
     readingHistory: 'Maloxie IA está analizando tu historial...',
+  },
+  guides: {
+    showGuide: 'Ver guía visual',
+    hideGuide: 'Ocultar guía visual',
+    newAthleteTitle: 'Guía visual de inicio rápido',
+    newAthleteDesc: 'Todos los campos empiezan vacíos para que ingreses tus propios pesos, energía, metas y medidas.',
+    rpeKicker: 'Escala de esfuerzo (RPE 1–10)',
+    rpeTitle: 'Cómo medir el RPE (Repeticiones en reserva)',
+    rpeDesc: 'El RPE mide qué tan dura fue una serie según cuántas repeticiones limpias te quedaban en reserva.',
+    rpeLight: 'Calentamiento / Descarga',
+    rpeModerate: 'Moderado',
+    rpeOptimal: 'Trabajo óptimo',
+    rpeHeavy: 'Serie pesada',
+    rpeMax: 'Esfuerzo máximo',
+    rpeRirUnit: 'RIR',
+    volumeKicker: 'Fórmula de Volumen y 1RM',
+    volumeTitle: 'Cómo funcionan Series × Reps × Peso y 1RM Est.',
+    volumeDesc: 'Multiplica series × reps × peso para seguir tu tonelaje total, mientras el 1RM estimado predice tu fuerza máxima.',
+    deloadKicker: 'Ciclo de fatiga y recuperación',
+    deloadTitle: 'Cuándo activar una semana de descarga',
+    deloadDesc: 'Tras 3–6 semanas de sobrecarga progresiva, reduce el volumen ~40% a RPE 6 durante una semana para recuperar y superar marcas.',
+    deloadWeekPrefix: 'S',
+    deloadOverloadLabel: 'Sobrecarga (+Peso / Series)',
+    deloadLabel: 'Descarga (-40% Vol · RPE 6)',
+    deloadRecoveryLabel: 'Supercompensación',
+    measurementsKicker: 'Puntos de cinta',
+    measurementsTitle: 'Dónde medir Pecho, Cintura, Brazos y Muslos',
+    measurementsDesc: 'Mídete por la mañana en el esternón (pecho), ombligo (cintura), bíceps medio y muslo medio para mantener precisión.',
+    goalsKicker: 'Splits y Metas',
+    goalsTitle: 'Cómo tus rutinas impulsan tus objetivos',
+    goalsDesc: 'Vincula sesiones Push, Pull y Pierna a una meta concreta para ver tu barra de progreso avanzar con cada récord.',
+    aiPushKicker: 'IA y Alertas en segundo plano',
+    aiPushTitle: 'Cómo colaboran Maloxie IA y las alertas Web Push',
+    aiPushDesc: 'Tus entrenamientos alimentan al entrenador IA y al generador de bloques, y Web Push envía alertas incluso con la app cerrada.',
+    emptySessionTitle: 'Arma tu sesión desde cero',
+    emptySessionDesc: 'Escribe el título, elige tu nivel de energía y sueño, y añade ejercicios de la biblioteca o un split rápido.',
+    emptyRemindersTitle: 'Aún no hay recordatorios',
+    emptyRemindersDesc: 'Crea alertas personalizadas con tu horario y días preferidos, o carga ejemplos opcionales abajo.',
+    loadExampleReminders: 'Cargar horarios de ejemplo',
+    loadStarterWarmup: 'Cargar calentamiento base',
   },
 };
 
@@ -1183,6 +1343,46 @@ const pt: TranslationSchema = {
     clickToPulse: 'Clique na esfera para pulsar',
     readingHistory: 'Maloxie IA está lendo seu histórico...',
   },
+  guides: {
+    showGuide: 'Mostrar guia visual',
+    hideGuide: 'Ocultar guia visual',
+    newAthleteTitle: 'Guia visual de início rápido',
+    newAthleteDesc: 'Todos os campos começam em branco para você inserir suas próprias cargas, energia, metas e medidas.',
+    rpeKicker: 'Escala de esforço (RPE 1–10)',
+    rpeTitle: 'Como avaliar o RPE (Repetições na reserva)',
+    rpeDesc: 'O RPE indica o esforço de uma série com base em quantas repetições limpas ainda restavam no tanque.',
+    rpeLight: 'Aquecimento / Deload',
+    rpeModerate: 'Moderado',
+    rpeOptimal: 'Zona ideal',
+    rpeHeavy: 'Série pesada',
+    rpeMax: 'Esforço máximo',
+    rpeRirUnit: 'RIR',
+    volumeKicker: 'Fórmula de Volume e 1RM',
+    volumeTitle: 'Como funcionam Séries × Reps × Carga e 1RM Est.',
+    volumeDesc: 'Multiplique séries × repetições × carga para acompanhar a tonelagem e estime sua carga máxima pela 1RM.',
+    deloadKicker: 'Ciclo de fadiga e recuperação',
+    deloadTitle: 'Quando ativar uma semana de Deload',
+    deloadDesc: 'Após 3 a 6 semanas de sobrecarga progressiva, reduza o volume em ~40% com RPE 6 por uma semana para recuperar e evoluir.',
+    deloadWeekPrefix: 'S',
+    deloadOverloadLabel: 'Sobrecarga (+Carga / Séries)',
+    deloadLabel: 'Deload (-40% Vol · RPE 6)',
+    deloadRecoveryLabel: 'Supercompensação',
+    measurementsKicker: 'Pontos de medição',
+    measurementsTitle: 'Onde medir Peito, Cintura, Braços e Coxas',
+    measurementsDesc: 'Meça em jejum no esterno (peito), umbigo (cintura), meio do bíceps e meio da coxa para manter consistência.',
+    goalsKicker: 'Divisões e Metas',
+    goalsTitle: 'Como suas divisões alimentam suas metas',
+    goalsDesc: 'Organize treinos Push, Pull e Pernas em torno de um objetivo para acompanhar cada recorde na barra de progresso.',
+    aiPushKicker: 'IA e Alertas em segundo plano',
+    aiPushTitle: 'Como a Maloxie IA e o Web Push funcionam juntos',
+    aiPushDesc: 'Seus registros orientam a Bola de Cristal e seus blocos, enquanto o Web Push envia alertas mesmo com o navegador fechado.',
+    emptySessionTitle: 'Monte seu treino do zero',
+    emptySessionDesc: 'Defina o título, registre energia e sono, e adicione exercícios da biblioteca ou escolha uma divisão rápida.',
+    emptyRemindersTitle: 'Nenhum lembrete agendado',
+    emptyRemindersDesc: 'Crie alertas com seus próprios horários e dias, ou carregue exemplos opcionais abaixo.',
+    loadExampleReminders: 'Carregar horários de exemplo',
+    loadStarterWarmup: 'Carregar aquecimento padrão',
+  },
 };
 
 const ja: TranslationSchema = {
@@ -1418,6 +1618,46 @@ const ja: TranslationSchema = {
     clickToPulse: 'クリスタルボールをクリックして操作',
     readingHistory: 'トレーニング履歴を分析中...',
   },
+  guides: {
+    showGuide: 'ビジュアルガイドを表示',
+    hideGuide: 'ビジュアルガイドを隠す',
+    newAthleteTitle: 'ビジュアル・クイックスタートガイド',
+    newAthleteDesc: 'すべての入力欄は空欄から始まります。ご自身の重量・体調・目標・体型データを直接ご入力ください。',
+    rpeKicker: '主観的運動強度 (RPE 1–10)',
+    rpeTitle: 'RPE（余力レップ数 RIR）の付け方',
+    rpeDesc: 'あと何回正しいフォームで挙げられたか（RIR）を基準にセットの強度を記録します。',
+    rpeLight: 'アップ / ディロード',
+    rpeModerate: '中強度',
+    rpeOptimal: '最適ゾーン',
+    rpeHeavy: '高強度セット',
+    rpeMax: '限界・最大負荷',
+    rpeRirUnit: '余力',
+    volumeKicker: 'ボリューム＆推定1RM式',
+    volumeTitle: 'セット×レップ×重量と推定1RMの仕組み',
+    volumeDesc: 'セット数×レップ数×重量で総負荷量を算出し、記録から推定最大挙上重量（1RM）を自動計算します。',
+    deloadKicker: '疲労と回復サイクル',
+    deloadTitle: 'ディロード週を入れるタイミング',
+    deloadDesc: '3〜6週間の漸進性過負荷のあと、1週間だけボリュームを約40%減らしRPE 6で回復すると次の伸びに繋がります。',
+    deloadWeekPrefix: 'W',
+    deloadOverloadLabel: '過負荷期 (+重量 / セット)',
+    deloadLabel: 'ディロード (-40%負荷 · RPE 6)',
+    deloadRecoveryLabel: '超回復',
+    measurementsKicker: 'メジャー計測位置',
+    measurementsTitle: '胸囲・腹囲・腕・太ももの正確な測り方',
+    measurementsDesc: '朝一番に胸骨ライン（胸）、へそ周り（腹囲）、上腕中央（腕）、太もも中央を同じ位置で計測してください。',
+    goalsKicker: '分割メニューと目標',
+    goalsTitle: '分割法（Split）と目標達成のつながり',
+    goalsDesc: 'Push・Pull・Legsの各セッションが自動的にPRを集計し、目標達成バーを進めます。',
+    aiPushKicker: 'AIコーチ＆バックグラウンド通知',
+    aiPushTitle: 'Maloxie AIとWeb Push通知の連携',
+    aiPushDesc: '記録データがAIの分析やプログラム生成に使われ、Web Pushが休憩や習慣リマインダーをバックグラウンドで届けます。',
+    emptySessionTitle: 'ゼロからセッションを作成',
+    emptySessionDesc: 'タイトル・エネルギー・睡眠を入力し、下のライブラリや分割メニューから種目を追加してください。',
+    emptyRemindersTitle: 'リマインダーはまだありません',
+    emptyRemindersDesc: '希望の時刻と曜日でカスタム通知を作成するか、下のサンプルを読み込んでカスタマイズできます。',
+    loadExampleReminders: 'サンプル予定を読み込む',
+    loadStarterWarmup: '基本ウォームアップを追加',
+  },
 };
 
 const id: TranslationSchema = {
@@ -1652,6 +1892,46 @@ const id: TranslationSchema = {
     coachingLog: 'Catatan Konsultasi AI',
     clickToPulse: 'Klik Bola Kristal untuk berdenyut',
     readingHistory: 'Maloxie AI sedang membaca riwayat latihan Anda...',
+  },
+  guides: {
+    showGuide: 'Tampilkan Panduan Visual',
+    hideGuide: 'Sembunyikan Panduan Visual',
+    newAthleteTitle: 'Panduan Visual Mulai Cepat',
+    newAthleteDesc: 'Semua kolom dimulai kosong agar Anda dapat mengisi beban, kesiapan, target, dan ukuran tubuh Anda sendiri.',
+    rpeKicker: 'Skala Usaha (RPE 1–10)',
+    rpeTitle: 'Cara Menilai RPE (Sisa Repetisi)',
+    rpeDesc: 'RPE mengukur seberapa berat satu set berdasarkan berapa banyak repetisi bersih yang masih tersisa.',
+    rpeLight: 'Pemanasan / Deload',
+    rpeModerate: 'Sedang',
+    rpeOptimal: 'Zona Kerja Optimal',
+    rpeHeavy: 'Set Berat',
+    rpeMax: 'Usaha Maksimal',
+    rpeRirUnit: 'Sisa Rep',
+    volumeKicker: 'Rumus Volume & 1RM',
+    volumeTitle: 'Cara Kerja Set × Rep × Beban & Est. 1RM',
+    volumeDesc: 'Kalikan set × repetisi × beban untuk melacak total tonase, sementara Est. 1RM memperkirakan angkatan maksimal Anda.',
+    deloadKicker: 'Siklus Kelelahan & Pemulihan',
+    deloadTitle: 'Kapan Mengambil Pekan Deload',
+    deloadDesc: 'Setelah 3–6 minggu latihan progresif, turunkan volume ~40% di RPE 6 selama seminggu agar sendi pulih dan kekuatan meningkat.',
+    deloadWeekPrefix: 'M',
+    deloadOverloadLabel: 'Overload (+Beban / Set)',
+    deloadLabel: 'Deload (-40% Vol · RPE 6)',
+    deloadRecoveryLabel: 'Superkompensasi',
+    measurementsKicker: 'Titik Ukur Pita',
+    measurementsTitle: 'Cara Mengukur Dada, Pinggang, Lengan & Paha',
+    measurementsDesc: 'Ukur setiap pagi di tulang dada, pusar (pinggang), tengah bisep, dan tengah paha untuk tren yang konsisten.',
+    goalsKicker: 'Split & Target',
+    goalsTitle: 'Bagaimana Jadwal Split Mendorong Target Anda',
+    goalsDesc: 'Atur sesi Push, Pull, dan Kaki sesuai target utama Anda agar setiap rekor PR otomatis mengisi bilah progres.',
+    aiPushKicker: 'AI & Notifikasi Latar',
+    aiPushTitle: 'Cara Kerja Maloxie AI & Web Push',
+    aiPushDesc: 'Catatan latihan Anda memberi data ke Bola Kristal dan pembuat blok, sementara Web Push mengirim pengingat walau browser ditutup.',
+    emptySessionTitle: 'Susun sesi latihan Anda sendiri',
+    emptySessionDesc: 'Isi judul latihan, energi & tidur, lalu tambahkan gerakan dari pustaka atau pilih split cepat.',
+    emptyRemindersTitle: 'Belum ada pengingat terjadwal',
+    emptyRemindersDesc: 'Buat jadwal pengingat latihan atau hidrasi dengan waktu pilihan Anda, atau muat contoh jadwal di bawah.',
+    loadExampleReminders: 'Muat Contoh Jadwal',
+    loadStarterWarmup: 'Muat Pemanasan Dasar',
   },
 };
 

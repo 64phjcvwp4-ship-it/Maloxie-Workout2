@@ -7,8 +7,10 @@ import {
   Delete02Icon,
 } from '@hugeicons/core-free-icons';
 import { MaloxieButton, MaloxieIconButton } from './ui/MaloxieButton';
+import { VisualGuideCard } from './ui/VisualGuideCard';
 import { useLanguage } from '../context/LanguageContext';
 import {
+  DEFAULT_HABIT_REMINDERS,
   getNotificationPermission,
   loadHabitReminders,
   requestNotificationPermission,
@@ -49,8 +51,8 @@ export const HabitRemindersPanel: React.FC = () => {
 
   const [newTitle, setNewTitle] = useState('');
   const [newMessage, setNewMessage] = useState('');
-  const [newTime, setNewTime] = useState('17:30');
-  const [newDays, setNewDays] = useState<number[]>([1, 3, 5]);
+  const [newTime, setNewTime] = useState('');
+  const [newDays, setNewDays] = useState<number[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -159,7 +161,10 @@ export const HabitRemindersPanel: React.FC = () => {
 
   const handleAddReminder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTitle.trim() || newDays.length === 0) return;
+    if (!newTitle.trim() || !newTime || newDays.length === 0) {
+      setStatusMessage('Please enter a reminder title, choose a time of day, and select at least one repeat day.');
+      return;
+    }
 
     const created: HabitReminder = {
       id: `rem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -167,7 +172,7 @@ export const HabitRemindersPanel: React.FC = () => {
       message:
         newMessage.trim().slice(0, 180) ||
         'Open Maloxie Studio to log your session and keep momentum.',
-      time: newTime || '18:00',
+      time: newTime,
       days: [...newDays].sort((a, b) => a - b),
       enabled: true,
     };
@@ -182,7 +187,15 @@ export const HabitRemindersPanel: React.FC = () => {
 
     setNewTitle('');
     setNewMessage('');
+    setNewTime('');
+    setNewDays([]);
     setStatusMessage(`Scheduled "${created.title}" at ${created.time}.`);
+  };
+
+  const handleLoadExampleReminders = () => {
+    const starter = DEFAULT_HABIT_REMINDERS.map((r) => ({ ...r }));
+    persist(starter);
+    setStatusMessage('Starter reminder schedules loaded. Customize or enable whichever ones fit your routine.');
   };
 
   return (
@@ -358,54 +371,81 @@ export const HabitRemindersPanel: React.FC = () => {
         </form>
 
         {/* Saved Reminders List */}
-        <div className="lg:col-span-7 space-y-3">
-          {reminders.map((rem) => (
-            <div
-              key={rem.id}
-              className="maloxie-block p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-            >
-              <div className="space-y-1.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="font-mono text-sm font-semibold text-[#C84608] tabular-nums">
-                    {rem.time}
-                  </span>
-                  <h4 className="text-sm font-display font-semibold text-[#261A66] truncate">
-                    {rem.title}
-                  </h4>
-                </div>
-                <p className="text-xs text-[#5B528C] leading-relaxed">{rem.message}</p>
-                <div className="flex flex-wrap items-center gap-1 pt-1">
-                  {WEEKDAYS.filter((w) => rem.days.includes(w.day)).map((w) => (
-                    <span
-                      key={w.day}
-                      className="rounded-md bg-[#261A66]/[0.05] border border-[#261A66]/[0.12] px-1.5 py-0.5 text-[10px] font-mono text-[#261A66]"
-                    >
-                      {w.label}
-                    </span>
-                  ))}
-                </div>
-              </div>
+        <div className="lg:col-span-7 space-y-4">
+          <VisualGuideCard
+            illustration="ai-push"
+            kicker={t.guides.aiPushKicker}
+            title={t.guides.aiPushTitle}
+            description={t.guides.aiPushDesc}
+            collapsible
+            defaultOpen={reminders.length === 0}
+            toggleShowLabel={t.guides.showGuide}
+            toggleHideLabel={t.guides.hideGuide}
+          />
 
-              <div className="flex items-center gap-2 shrink-0">
-                <MaloxieButton
-                  variant={rem.enabled ? 'primary' : 'secondary'}
-                  size="xs"
-                  onClick={() => void toggleReminder(rem.id)}
-                >
-                  {rem.enabled ? t.reminders.active : t.reminders.paused}
-                </MaloxieButton>
-                <MaloxieIconButton
-                  variant="subtle"
-                  aria-label={`Delete ${rem.title}`}
-                  title="Delete reminder"
-                  onClick={() => deleteReminder(rem.id)}
-                  className="hover:!text-red-600"
-                >
-                  <HugeiconsIcon icon={Delete02Icon} size={15} />
-                </MaloxieIconButton>
-              </div>
+          {reminders.length === 0 ? (
+            <div className="maloxie-block p-8 text-center space-y-3">
+              <p className="text-sm font-medium text-[#261A66]">{t.guides.emptyRemindersTitle}</p>
+              <p className="text-xs text-[#5B528C] max-w-md mx-auto leading-relaxed">
+                {t.guides.emptyRemindersDesc}
+              </p>
+              <MaloxieButton
+                variant="secondary"
+                size="sm"
+                onClick={handleLoadExampleReminders}
+              >
+                {t.guides.loadExampleReminders}
+              </MaloxieButton>
             </div>
-          ))}
+          ) : (
+            reminders.map((rem) => (
+              <div
+                key={rem.id}
+                className="maloxie-block p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="font-mono text-sm font-semibold text-[#C84608] tabular-nums">
+                      {rem.time}
+                    </span>
+                    <h4 className="text-sm font-display font-semibold text-[#261A66] truncate">
+                      {rem.title}
+                    </h4>
+                  </div>
+                  <p className="text-xs text-[#5B528C] leading-relaxed">{rem.message}</p>
+                  <div className="flex flex-wrap items-center gap-1 pt-1">
+                    {WEEKDAYS.filter((w) => rem.days.includes(w.day)).map((w) => (
+                      <span
+                        key={w.day}
+                        className="rounded-md bg-[#261A66]/[0.05] border border-[#261A66]/[0.12] px-1.5 py-0.5 text-[10px] font-mono text-[#261A66]"
+                      >
+                        {w.label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <MaloxieButton
+                    variant={rem.enabled ? 'primary' : 'secondary'}
+                    size="xs"
+                    onClick={() => void toggleReminder(rem.id)}
+                  >
+                    {rem.enabled ? t.reminders.active : t.reminders.paused}
+                  </MaloxieButton>
+                  <MaloxieIconButton
+                    variant="subtle"
+                    aria-label={`Delete ${rem.title}`}
+                    title="Delete reminder"
+                    onClick={() => deleteReminder(rem.id)}
+                    className="hover:!text-red-600"
+                  >
+                    <HugeiconsIcon icon={Delete02Icon} size={15} />
+                  </MaloxieIconButton>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

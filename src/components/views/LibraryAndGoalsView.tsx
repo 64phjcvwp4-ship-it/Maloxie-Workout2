@@ -11,6 +11,7 @@ import { useMaloxie } from '../../context/MaloxieContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { HabitRemindersPanel } from '../HabitRemindersPanel';
 import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
+import { VisualGuideCard } from '../ui/VisualGuideCard';
 import { MUSCLE_GROUPS } from '../../data/presets';
 import { fromKg, toKg } from '../../utils/units';
 import type {
@@ -47,29 +48,29 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
 
   const [section, setSection] = useState<'goals' | 'templates' | 'library' | 'reminders'>('goals');
 
-  // Goal creation state
-  const [goalTitle, setGoalTitle] = useState('Bench 100kg by March');
-  const [goalExercise, setGoalExercise] = useState('Barbell Bench Press');
+  // Goal creation state (starts blank for new users)
+  const [goalTitle, setGoalTitle] = useState('');
+  const [goalExercise, setGoalExercise] = useState('');
   const [goalMetric, setGoalMetric] = useState<TrainingGoal['metricType']>('weight');
-  const [goalTarget, setGoalTarget] = useState('100');
-  const [goalStart, setGoalStart] = useState('80');
-  const [goalDate, setGoalDate] = useState('2027-03-31');
+  const [goalTarget, setGoalTarget] = useState('');
+  const [goalStart, setGoalStart] = useState('');
+  const [goalDate, setGoalDate] = useState('');
+  const [goalError, setGoalError] = useState<string | null>(null);
 
   // Exercise library state
   const [exFilterMuscle, setExFilterMuscle] = useState<'All' | MuscleGroup>('All');
   const [exSearch, setExSearch] = useState('');
   const [newExName, setNewExName] = useState('');
   const [newExMuscle, setNewExMuscle] = useState<MuscleGroup>('Chest');
-  const [newExEquip, setNewExEquip] = useState('Barbell');
+  const [newExEquip, setNewExEquip] = useState('');
   const [newExCues, setNewExCues] = useState('');
 
   // Custom template builder state
   const [tplName, setTplName] = useState('');
   const [tplSplit, setTplSplit] = useState<SplitType>('Custom');
   const [tplDesc, setTplDesc] = useState('');
-  const [tplExercises, setTplExercises] = useState<TemplateExercise[]>([
-    { name: 'Barbell Bench Press', muscleGroup: 'Chest', targetSets: 4, targetReps: '6-8', restSeconds: 150 },
-  ]);
+  const [tplExercises, setTplExercises] = useState<TemplateExercise[]>([]);
+  const [tplError, setTplError] = useState<string | null>(null);
 
   const filteredExercises = useMemo(() => {
     return exercises.filter((ex) => {
@@ -84,45 +85,62 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
 
   const handleCreateGoal = async (e: React.FormEvent) => {
     e.preventDefault();
+    setGoalError(null);
     const tVal = Number(goalTarget);
-    const sVal = Number(goalStart);
-    if (!goalTitle.trim() || !Number.isFinite(tVal) || tVal <= 0) return;
+    const sVal = goalStart.trim() === '' ? 0 : Number(goalStart);
+    if (!goalTitle.trim() || !Number.isFinite(tVal) || tVal <= 0 || !goalDate) {
+      setGoalError('Enter a goal title, a positive target value, and a target date.');
+      return;
+    }
+    if (goalMetric !== 'bodyweight' && !goalExercise) {
+      setGoalError('Select an exercise for this lift goal.');
+      return;
+    }
     await saveGoal({
-      title: goalTitle,
-      exerciseName: goalExercise,
+      title: goalTitle.trim(),
+      exerciseName: goalMetric === 'bodyweight' ? 'Bodyweight' : goalExercise,
       metricType: goalMetric,
       targetValue: toKg(tVal, unit),
-      startValue: toKg(Number.isFinite(sVal) ? sVal : 0, unit),
+      startValue: toKg(Number.isFinite(sVal) && sVal >= 0 ? sVal : 0, unit),
       targetDate: goalDate,
     });
     setGoalTitle('');
+    setGoalTarget('');
+    setGoalStart('');
+    setGoalDate('');
   };
 
   const handleCreateExercise = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newExName.trim()) return;
+    if (!newExName.trim() || !newExEquip.trim()) return;
     await addCustomExercise({
-      name: newExName,
+      name: newExName.trim(),
       muscleGroup: newExMuscle,
-      equipment: newExEquip,
-      cues: newExCues,
+      equipment: newExEquip.trim(),
+      cues: newExCues.trim(),
     });
     setNewExName('');
+    setNewExEquip('');
     setNewExCues('');
   };
 
   const handleCreateTemplate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tplName.trim() || tplExercises.length === 0) return;
+    setTplError(null);
+    if (!tplName.trim() || tplExercises.length === 0) {
+      setTplError('Give your template a name and add at least one movement.');
+      return;
+    }
     await saveTemplate({
-      name: tplName,
+      name: tplName.trim(),
       splitType: tplSplit,
-      description: tplDesc,
+      description: tplDesc.trim(),
       source: 'custom',
       exercises: tplExercises,
     });
     setTplName('');
     setTplDesc('');
+    setTplExercises([]);
   };
 
   const computeCurrentForGoal = (g: TrainingGoal) => {
@@ -209,8 +227,10 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                   value={goalExercise}
                   onChange={(e) => setGoalExercise(e.target.value)}
                   disabled={goalMetric === 'bodyweight'}
+                  required={goalMetric !== 'bodyweight'}
                   className="w-full maloxie-input px-3 py-2 text-xs disabled:opacity-50"
                 >
+                  <option value="">Select exercise...</option>
                   {exercises.map((ex) => (
                     <option key={ex.id} value={ex.name}>{ex.name}</option>
                   ))}
@@ -225,8 +245,10 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                 <input
                   type="number"
                   step="0.5"
+                  min={0}
                   value={goalStart}
                   onChange={(e) => setGoalStart(e.target.value)}
+                  placeholder={`Current ${unit}`}
                   className="w-full maloxie-input px-3 py-2 text-xs font-mono tabular-nums"
                 />
               </div>
@@ -237,8 +259,10 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                 <input
                   type="number"
                   step="0.5"
+                  min={0.5}
                   value={goalTarget}
                   onChange={(e) => setGoalTarget(e.target.value)}
+                  placeholder={`Goal ${unit}`}
                   required
                   className="w-full maloxie-input px-3 py-2 text-xs font-mono tabular-nums"
                 />
@@ -254,6 +278,11 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                 />
               </div>
             </div>
+            {goalError && (
+              <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                {goalError}
+              </p>
+            )}
             <MaloxieButton
               type="submit"
               variant="primary"
@@ -264,10 +293,21 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
             </MaloxieButton>
           </form>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 space-y-4">
+            <VisualGuideCard
+              illustration="goals-splits"
+              kicker={t.guides.goalsKicker}
+              title={t.guides.goalsTitle}
+              description={t.guides.goalsDesc}
+              collapsible
+              defaultOpen={goals.length === 0}
+              toggleShowLabel={t.guides.showGuide}
+              toggleHideLabel={t.guides.hideGuide}
+            />
+
             {goals.length === 0 ? (
               <div className="maloxie-block p-8 text-center text-sm text-[#5B528C]">
-                No training goals yet. Add a target like &ldquo;Bench 100kg by March&rdquo; to track automated PR progress.
+                No training goals yet. Fill in your own target lift, weight, and target date on the left to start automated PR progress tracking.
               </div>
             ) : (
               goals.map((g) => {
@@ -412,73 +452,84 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
                   Add Movement
                 </MaloxieButton>
               </div>
-              {tplExercises.map((te, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-2 items-center">
-                  <select
-                    value={te.name}
-                    onChange={(e) => {
-                      const found = exercises.find((x) => x.name === e.target.value);
-                      setTplExercises((prev) =>
-                        prev.map((item, i) =>
-                          i === idx
-                            ? {
-                                ...item,
-                                name: e.target.value,
-                                muscleGroup: found?.muscleGroup || item.muscleGroup,
-                              }
-                            : item
+              {tplExercises.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-[#261A66]/20 bg-[#F7F6FC] p-3 text-xs text-[#5B528C] text-center">
+                  Click &ldquo;Add Movement&rdquo; above to choose exercises and target sets/reps for your template.
+                </p>
+              ) : (
+                tplExercises.map((te, idx) => (
+                  <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                    <select
+                      value={te.name}
+                      onChange={(e) => {
+                        const found = exercises.find((x) => x.name === e.target.value);
+                        setTplExercises((prev) =>
+                          prev.map((item, i) =>
+                            i === idx
+                              ? {
+                                  ...item,
+                                  name: e.target.value,
+                                  muscleGroup: found?.muscleGroup || item.muscleGroup,
+                                }
+                              : item
+                          )
+                        );
+                      }}
+                      className="col-span-6 maloxie-input px-2 py-1.5 text-xs"
+                    >
+                      {exercises.map((ex) => (
+                        <option key={ex.id} value={ex.name}>{ex.name}</option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      min={1}
+                      max={10}
+                      value={te.targetSets}
+                      onChange={(e) =>
+                        setTplExercises((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, targetSets: Number(e.target.value) } : item
+                          )
                         )
-                      );
-                    }}
-                    className="col-span-6 maloxie-input px-2 py-1.5 text-xs"
-                  >
-                    {exercises.map((ex) => (
-                      <option key={ex.id} value={ex.name}>{ex.name}</option>
-                    ))}
-                  </select>
-                  <input
-                    type="number"
-                    min={1}
-                    max={10}
-                    value={te.targetSets}
-                    onChange={(e) =>
-                      setTplExercises((prev) =>
-                        prev.map((item, i) =>
-                          i === idx ? { ...item, targetSets: Number(e.target.value) } : item
+                      }
+                      className="col-span-2 maloxie-input px-2 py-1.5 text-xs font-mono"
+                      title="Sets"
+                    />
+                    <input
+                      type="text"
+                      value={te.targetReps}
+                      onChange={(e) =>
+                        setTplExercises((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, targetReps: e.target.value } : item
+                          )
                         )
-                      )
-                    }
-                    className="col-span-2 maloxie-input px-2 py-1.5 text-xs font-mono"
-                    title="Sets"
-                  />
-                  <input
-                    type="text"
-                    value={te.targetReps}
-                    onChange={(e) =>
-                      setTplExercises((prev) =>
-                        prev.map((item, i) =>
-                          i === idx ? { ...item, targetReps: e.target.value } : item
-                        )
-                      )
-                    }
-                    className="col-span-3 maloxie-input px-2 py-1.5 text-xs font-mono"
-                    title="Reps"
-                  />
-                  <MaloxieIconButton
-                    variant="subtle"
-                    aria-label="Remove movement"
-                    title="Remove movement"
-                    onClick={() =>
-                      setTplExercises((prev) => prev.filter((_, i) => i !== idx))
-                    }
-                    className="col-span-1 !w-7 !h-7 hover:!text-red-600"
-                  >
-                    ×
-                  </MaloxieIconButton>
-                </div>
-              ))}
+                      }
+                      className="col-span-3 maloxie-input px-2 py-1.5 text-xs font-mono"
+                      title="Reps"
+                    />
+                    <MaloxieIconButton
+                      variant="subtle"
+                      aria-label="Remove movement"
+                      title="Remove movement"
+                      onClick={() =>
+                        setTplExercises((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="col-span-1 !w-7 !h-7 hover:!text-red-600"
+                    >
+                      ×
+                    </MaloxieIconButton>
+                  </div>
+                ))
+              )}
             </div>
 
+            {tplError && (
+              <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                {tplError}
+              </p>
+            )}
             <MaloxieButton
               type="submit"
               variant="primary"

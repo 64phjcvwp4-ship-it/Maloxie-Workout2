@@ -18,6 +18,7 @@ import InfiniteSpiral from '../InfiniteSpiral';
 import Strands from '../Strands';
 import MetallicPaint from '../MetallicPaint';
 import { MaloxieButton } from '../ui/MaloxieButton';
+import { VisualGuideCard } from '../ui/VisualGuideCard';
 import { TactilePillButton } from '../ui/UiverseControls';
 import { useSpiralChartItems } from '../SpiralChartCards';
 import { formatVolume, formatWeight, fromKg } from '../../utils/units';
@@ -487,6 +488,53 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </form>
         </MagicBentoCard>
       </MagicBento>
+
+      {!dataLoading && workouts.length === 0 && measurements.length === 0 && goals.length === 0 && (
+        <section className="maloxie-block p-6 lg:p-8 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#261A66]/[0.08] pb-4">
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-[#C84608]">{t.guides.newAthleteTitle}</p>
+              <p className="text-sm text-[#5B528C] max-w-2xl leading-relaxed">
+                {t.guides.newAthleteDesc}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <MaloxieButton variant="primary" size="sm" onClick={() => onNavigate('logger')}>
+                {t.nav.logWorkout}
+              </MaloxieButton>
+              <MaloxieButton variant="secondary" size="sm" onClick={() => onNavigate('progress')}>
+                {t.nav.progress}
+              </MaloxieButton>
+              <MaloxieButton variant="subtle" size="sm" onClick={() => onNavigate('library')}>
+                {t.library.goalsTab}
+              </MaloxieButton>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+            <VisualGuideCard
+              illustration="volume-e1rm"
+              kicker={t.guides.volumeKicker}
+              title={t.guides.volumeTitle}
+              description={t.guides.volumeDesc}
+            />
+            <VisualGuideCard
+              illustration="rpe"
+              kicker={t.guides.rpeKicker}
+              title={t.guides.rpeTitle}
+              description={t.guides.rpeDesc}
+              labels={{
+                rpeLight: t.guides.rpeLight,
+                rpeModerate: t.guides.rpeModerate,
+                rpeOptimal: t.guides.rpeOptimal,
+                rpeHeavy: t.guides.rpeHeavy,
+                rpeMax: t.guides.rpeMax,
+                rpeRirUnit: t.guides.rpeRirUnit,
+              }}
+            />
+          </div>
+        </section>
+      )}
 
       {/* Progress Showcase: InfiniteSpiral + Recent Sessions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">

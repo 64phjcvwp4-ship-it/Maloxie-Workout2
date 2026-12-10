@@ -13,6 +13,7 @@ import { useMaloxie } from '../../context/MaloxieContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { DEFAULT_WARMUP_ITEMS, MUSCLE_GROUPS } from '../../data/presets';
 import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
+import { VisualGuideCard } from '../ui/VisualGuideCard';
 import { GlassRadioSelector, TactilePillButton } from '../ui/UiverseControls';
 import {
   getNotificationPermission,
@@ -50,12 +51,41 @@ interface WorkoutLoggerViewProps {
   onClearTemplateToLoad?: () => void;
 }
 
-function createEmptySet(defaultWeightKg = 20, restSeconds = 120): WorkoutSet {
+interface DraftWorkoutSet {
+  id: string;
+  reps: number | '';
+  weightKg: number | '';
+  rpe: number | '';
+  restSeconds: number | '';
+  notes: string;
+}
+
+interface DraftWorkoutExercise {
+  id: string;
+  exerciseName: string;
+  muscleGroup: MuscleGroup;
+  sets: DraftWorkoutSet[];
+}
+
+interface QuickFillDraft {
+  sets: number | '';
+  reps: number | '';
+  weightKg: number | '';
+  rpe: number | '';
+  restSeconds: number | '';
+}
+
+function createDraftSet(
+  weightKg: number | '' = '',
+  reps: number | '' = '',
+  rpe: number | '' = '',
+  restSeconds: number | '' = ''
+): DraftWorkoutSet {
   return {
     id: `set_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-    reps: 8,
-    weightKg: defaultWeightKg,
-    rpe: 8,
+    reps,
+    weightKg,
+    rpe,
     restSeconds,
     notes: '',
   };
@@ -79,40 +109,29 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
 
   const [editingWorkoutId, setEditingWorkoutId] = useState<string | undefined>(undefined);
   const [date, setDate] = useState(todayIsoDate());
-  const [title, setTitle] = useState('Push — Strength Session');
+  const [title, setTitle] = useState('');
   const [templateName, setTemplateName] = useState('');
-  const [selectedSplitMode, setSelectedSplitMode] = useState('Push');
+  const [selectedSplitMode, setSelectedSplitMode] = useState('');
   const [isDeload, setIsDeload] = useState(Boolean(profile?.activeDeloadWeek));
-  const [energyLevel, setEnergyLevel] = useState(8);
-  const [sleepHours, setSleepHours] = useState(7.5);
-  const [sleepQuality, setSleepQuality] = useState(8);
+  const [energyLevel, setEnergyLevel] = useState<number | ''>('');
+  const [sleepHours, setSleepHours] = useState<number | ''>('');
+  const [sleepQuality, setSleepQuality] = useState<number | ''>('');
   const [injuryNotes, setInjuryNotes] = useState('');
-  const [warmupItems, setWarmupItems] = useState<WarmupItem[]>(() =>
-    DEFAULT_WARMUP_ITEMS.map((item) => ({ ...item }))
-  );
+  const [warmupItems, setWarmupItems] = useState<WarmupItem[]>([]);
   const [newWarmupText, setNewWarmupText] = useState('');
-  const [sessionExercises, setSessionExercises] = useState<WorkoutExercise[]>([
-    {
-      id: `we_${Date.now()}`,
-      exerciseName: 'Barbell Bench Press',
-      muscleGroup: 'Chest',
-      sets: [createEmptySet(60, 180), createEmptySet(60, 180), createEmptySet(60, 180)],
-    },
-  ]);
+  const [sessionExercises, setSessionExercises] = useState<DraftWorkoutExercise[]>([]);
 
   // Quick-fill state per exercise (Sets x Reps x Weight)
-  const [quickFillDrafts, setQuickFillDrafts] = useState<
-    Record<string, { sets: number; reps: number; weightKg: number; rpe: number; restSeconds: number }>
-  >({});
+  const [quickFillDrafts, setQuickFillDrafts] = useState<Record<string, QuickFillDraft>>({});
 
-  // Standalone Volume Calculator state (Sets x Reps x Weight)
-  const [calcExercise, setCalcExercise] = useState('Barbell Bench Press');
+  // Standalone Volume Calculator state (starts blank so athletes type their own numbers)
+  const [calcExercise, setCalcExercise] = useState('');
   const [calcMuscle, setCalcMuscle] = useState<MuscleGroup>('Chest');
-  const [calcSets, setCalcSets] = useState(4);
-  const [calcReps, setCalcReps] = useState(8);
-  const [calcWeightKg, setCalcWeightKg] = useState(80);
-  const [calcRpe, setCalcRpe] = useState(8);
-  const [calcRest, setCalcRest] = useState(120);
+  const [calcSets, setCalcSets] = useState<number | ''>('');
+  const [calcReps, setCalcReps] = useState<number | ''>('');
+  const [calcWeightKg, setCalcWeightKg] = useState<number | ''>('');
+  const [calcRpe, setCalcRpe] = useState<number | ''>('');
+  const [calcRest, setCalcRest] = useState<number | ''>('');
 
   // Exercise picker state
   const [pickerMuscle, setPickerMuscle] = useState<'All' | MuscleGroup>('All');
@@ -257,26 +276,27 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
     setSelectedSplitMode(tpl.splitType);
     setSessionExercises(
       tpl.exercises.map((te, idx) => {
-        // Seed initial weight from user's previous workout if logged
         const prevSession = workouts.find((w) =>
           w.exercises.some((e) => e.exerciseName.toLowerCase() === te.name.toLowerCase())
         );
         const prevEx = prevSession?.exercises.find(
           (e) => e.exerciseName.toLowerCase() === te.name.toLowerCase()
         );
-        const seedWeightKg = prevEx?.sets[0]?.weightKg ?? 40;
+        const seedWeightKg: number | '' = prevEx?.sets[0]?.weightKg ?? '';
+        const seedReps: number | '' = prevEx?.sets[0]?.reps ?? '';
+        const seedRpe: number | '' = prevEx?.sets[0]?.rpe ?? '';
         const count = Math.max(1, Math.min(8, te.targetSets));
         return {
           id: `we_${Date.now()}_${idx}`,
           exerciseName: te.name,
           muscleGroup: te.muscleGroup,
           sets: Array.from({ length: count }, () =>
-            createEmptySet(seedWeightKg, te.restSeconds || 120)
+            createDraftSet(seedWeightKg, seedReps, seedRpe, te.restSeconds || '')
           ),
         };
       })
     );
-    setSaveBanner(`Loaded template "${tpl.name}".`);
+    setSaveBanner(`Loaded template "${tpl.name}". Enter your working weights and reps.`);
   };
 
   useEffect(() => {
@@ -322,7 +342,10 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
     const prevEx = prevWorkout?.exercises.find(
       (e) => e.exerciseName.toLowerCase() === name.toLowerCase()
     );
-    const seedWeightKg = prevEx?.sets[0]?.weightKg ?? 20;
+    const seedWeightKg: number | '' = prevEx?.sets[0]?.weightKg ?? '';
+    const seedReps: number | '' = prevEx?.sets[0]?.reps ?? '';
+    const seedRpe: number | '' = prevEx?.sets[0]?.rpe ?? '';
+    const seedRest: number | '' = prevEx?.sets[0]?.restSeconds ?? '';
 
     setSessionExercises((prev) => [
       ...prev,
@@ -330,7 +353,10 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
         id: `we_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
         exerciseName: name,
         muscleGroup,
-        sets: [createEmptySet(seedWeightKg, 120), createEmptySet(seedWeightKg, 120)],
+        sets: [
+          createDraftSet(seedWeightKg, seedReps, seedRpe, seedRest),
+          createDraftSet(seedWeightKg, seedReps, seedRpe, seedRest),
+        ],
       },
     ]);
   };
@@ -348,7 +374,12 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
           ...ex,
           sets: [
             ...ex.sets,
-            createEmptySet(last?.weightKg ?? 20, last?.restSeconds ?? 120),
+            createDraftSet(
+              last ? last.weightKg : '',
+              last ? last.reps : '',
+              last ? last.rpe : '',
+              last ? last.restSeconds : ''
+            ),
           ],
         };
       })
@@ -358,7 +389,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
   const updateSetField = (
     exId: string,
     setId: string,
-    field: keyof WorkoutSet,
+    field: keyof DraftWorkoutSet,
     value: string | number
   ) => {
     setSessionExercises((prev) =>
@@ -382,7 +413,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
 
   const updateExerciseMeta = (
     exId: string,
-    patch: Partial<Pick<WorkoutExercise, 'exerciseName' | 'muscleGroup'>>
+    patch: Partial<Pick<DraftWorkoutExercise, 'exerciseName' | 'muscleGroup'>>
   ) => {
     setSessionExercises((prev) =>
       prev.map((ex) => (ex.id === exId ? { ...ex, ...patch } : ex))
@@ -393,18 +424,19 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
     const current = sessionExercises.find((e) => e.id === exId);
     if (!current) return;
     const draft = quickFillDrafts[exId] ?? {
-      sets: current.sets.length || 3,
-      reps: current.sets[0]?.reps || 8,
-      weightKg: current.sets[0]?.weightKg ?? 40,
-      rpe: current.sets[0]?.rpe || 8,
-      restSeconds: current.sets[0]?.restSeconds || 120,
+      sets: current.sets.length || '',
+      reps: current.sets[0]?.reps ?? '',
+      weightKg: current.sets[0]?.weightKg ?? '',
+      rpe: current.sets[0]?.rpe ?? '',
+      restSeconds: current.sets[0]?.restSeconds ?? '',
     };
 
-    const count = Math.max(1, Math.min(12, Math.round(draft.sets)));
-    const reps = Math.max(1, Math.min(200, Math.round(draft.reps)));
-    const weightKg = Math.max(0, draft.weightKg);
-    const rpe = Math.min(10, Math.max(1, Number(draft.rpe)));
-    const restSeconds = Math.max(0, Math.round(draft.restSeconds));
+    const count = Math.max(1, Math.min(12, Math.round(Number(draft.sets) || current.sets.length || 1)));
+    const reps: number | '' = draft.reps === '' ? '' : Math.max(1, Math.min(200, Math.round(Number(draft.reps))));
+    const weightKg: number | '' = draft.weightKg === '' ? '' : Math.max(0, Number(draft.weightKg));
+    const rpe: number | '' = draft.rpe === '' ? '' : Math.min(10, Math.max(1, Number(draft.rpe)));
+    const restSeconds: number | '' =
+      draft.restSeconds === '' ? '' : Math.max(0, Math.round(Number(draft.restSeconds)));
 
     setSessionExercises((prev) =>
       prev.map((ex) => {
@@ -424,26 +456,38 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
     );
   };
 
-  const calcTotalVolumeKg =
-    Math.max(1, calcSets) * Math.max(1, calcReps) * Math.max(0, calcWeightKg);
-  const calcEstimated1RMKg = calculateE1RM(Math.max(0, calcWeightKg), Math.max(1, calcReps));
+  const calcNumSets = typeof calcSets === 'number' && Number.isFinite(calcSets) ? Math.max(0, calcSets) : 0;
+  const calcNumReps = typeof calcReps === 'number' && Number.isFinite(calcReps) ? Math.max(0, calcReps) : 0;
+  const calcNumWeightKg = typeof calcWeightKg === 'number' && Number.isFinite(calcWeightKg) ? Math.max(0, calcWeightKg) : 0;
+  const calcTotalVolumeKg = calcNumSets * calcNumReps * calcNumWeightKg;
+  const calcEstimated1RMKg =
+    calcNumWeightKg > 0 && calcNumReps > 0 ? calculateE1RM(calcNumWeightKg, calcNumReps) : 0;
 
   const addCalculatedExerciseToSession = () => {
-    const count = Math.max(1, Math.min(12, Math.round(calcSets)));
-    const reps = Math.max(1, Math.min(200, Math.round(calcReps)));
-    const rpe = Math.min(10, Math.max(1, Number(calcRpe)));
-    const restSeconds = Math.max(0, Math.round(calcRest));
+    setErrorBanner(null);
+    if (!calcExercise.trim() || calcNumSets < 1 || calcNumReps < 1) {
+      setErrorBanner('Enter an exercise name, sets (≥1), and reps (≥1) in the Volume Calculator before adding.');
+      return;
+    }
+    const count = Math.max(1, Math.min(12, Math.round(calcNumSets)));
+    const reps = Math.max(1, Math.min(200, Math.round(calcNumReps)));
+    const rpe: number | '' =
+      typeof calcRpe === 'number' && Number.isFinite(calcRpe)
+        ? Math.min(10, Math.max(1, calcRpe))
+        : '';
+    const restSeconds: number | '' =
+      typeof calcRest === 'number' && Number.isFinite(calcRest) ? Math.max(0, Math.round(calcRest)) : '';
 
     setSessionExercises((prev) => [
       ...prev,
       {
         id: `we_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-        exerciseName: calcExercise.trim() || 'Calculated Lift',
+        exerciseName: calcExercise.trim(),
         muscleGroup: calcMuscle,
         sets: Array.from({ length: count }, (_, idx) => ({
           id: `set_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
           reps,
-          weightKg: calcWeightKg,
+          weightKg: calcNumWeightKg,
           rpe,
           restSeconds,
           notes: '',
@@ -451,7 +495,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
       },
     ]);
     setSaveBanner(
-      `Added ${calcExercise.trim() || 'Calculated Lift'} (${count}×${reps} @ ${formatWeight(calcWeightKg, unit)}).`
+      `Added ${calcExercise.trim()} (${count}×${reps} @ ${formatWeight(calcNumWeightKg, unit)}).`
     );
   };
 
@@ -466,8 +510,10 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
     let totalSets = 0;
     for (const ex of sessionExercises) {
       for (const s of ex.sets) {
-        totalVolumeKg += Math.max(0, s.weightKg) * Math.max(0, s.reps);
-        if (s.reps > 0) totalSets += 1;
+        const w = typeof s.weightKg === 'number' ? Math.max(0, s.weightKg) : 0;
+        const r = typeof s.reps === 'number' ? Math.max(0, s.reps) : 0;
+        totalVolumeKg += w * r;
+        if (r > 0) totalSets += 1;
       }
     }
     return { totalVolumeKg, totalSets };
@@ -504,25 +550,65 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
     setErrorBanner(null);
     setSaveBanner(null);
 
+    if (!title.trim()) {
+      setErrorBanner('Enter a workout title before saving.');
+      return;
+    }
+
     if (sessionExercises.length === 0) {
       setErrorBanner('Add at least one exercise before saving the workout.');
       return;
     }
+
+    const normalizedExercises: WorkoutExercise[] = [];
+    for (const ex of sessionExercises) {
+      if (!ex.exerciseName.trim()) {
+        setErrorBanner('Each exercise must have a name.');
+        return;
+      }
+      const validSets: WorkoutSet[] = ex.sets
+        .filter((s) => typeof s.reps === 'number' && s.reps >= 1 && s.weightKg !== '')
+        .map((s) => ({
+          id: s.id,
+          reps: Math.max(1, Math.round(Number(s.reps))),
+          weightKg: Math.max(0, Number(s.weightKg)),
+          rpe: s.rpe === '' ? 7 : Math.min(10, Math.max(1, Number(s.rpe))),
+          restSeconds: s.restSeconds === '' ? 90 : Math.max(0, Math.round(Number(s.restSeconds))),
+          notes: s.notes,
+        }));
+      if (validSets.length === 0) {
+        setErrorBanner(`Enter weight and reps (≥1) for at least one set of "${ex.exerciseName}".`);
+        return;
+      }
+      normalizedExercises.push({
+        id: ex.id,
+        exerciseName: ex.exerciseName.trim(),
+        muscleGroup: ex.muscleGroup,
+        sets: validSets,
+      });
+    }
+
+    const safeEnergy =
+      energyLevel === '' ? 7 : Math.min(10, Math.max(1, Math.round(Number(energyLevel))));
+    const safeSleepHours =
+      sleepHours === '' ? 7 : Math.min(24, Math.max(0, Number(sleepHours)));
+    const safeSleepQuality =
+      sleepQuality === '' ? 7 : Math.min(10, Math.max(1, Math.round(Number(sleepQuality))));
 
     setSaving(true);
     try {
       const { newPrExercises } = await saveWorkout(
         {
           date,
-          title,
+          title: title.trim(),
           templateName: templateName || undefined,
           isDeload,
-          energyLevel,
-          sleepHours,
-          sleepQuality,
+          energyLevel: safeEnergy,
+          sleepHours: safeSleepHours,
+          sleepQuality: safeSleepQuality,
           injuryNotes: injuryNotes.trim() || undefined,
           warmupItems,
-          exercises: sessionExercises,
+          exercises: normalizedExercises,
           totalVolumeKg: totals.totalVolumeKg,
           totalSets: totals.totalSets,
         },
@@ -531,10 +617,10 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
 
       if (newPrExercises.length > 0) {
         setSaveBanner(
-          `Workout saved to cloud! New Personal Record(s) unlocked: ${newPrExercises.join(', ')}`
+          `Workout saved! New Personal Record(s) unlocked: ${newPrExercises.join(', ')}`
         );
       } else {
-        setSaveBanner('Workout logged and synced to Cloud Firestore.');
+        setSaveBanner('Workout logged and saved.');
       }
       setEditingWorkoutId(undefined);
     } catch (err) {
@@ -736,7 +822,8 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   type="text"
                   value={calcExercise}
                   onChange={(e) => setCalcExercise(e.target.value)}
-                  className="w-full maloxie-input px-3 py-1.5 text-xs"
+                  placeholder="e.g., Barbell Bench Press"
+                  className="w-full maloxie-input px-3 py-1.5 text-xs placeholder:text-[#5B528C]/65"
                 />
               </div>
               <div>
@@ -761,8 +848,11 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   type="number"
                   step="0.5"
                   min={0}
-                  value={fromKg(calcWeightKg, unit)}
-                  onChange={(e) => setCalcWeightKg(toKg(Number(e.target.value), unit))}
+                  value={calcWeightKg === '' ? '' : fromKg(calcWeightKg, unit)}
+                  onChange={(e) =>
+                    setCalcWeightKg(e.target.value === '' ? '' : toKg(Number(e.target.value), unit))
+                  }
+                  placeholder={`Enter ${unit}`}
                   className="w-full maloxie-input px-3 py-1.5 text-xs font-mono tabular-nums"
                 />
               </div>
@@ -775,7 +865,10 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   min={1}
                   max={20}
                   value={calcSets}
-                  onChange={(e) => setCalcSets(Number(e.target.value))}
+                  onChange={(e) =>
+                    setCalcSets(e.target.value === '' ? '' : Number(e.target.value))
+                  }
+                  placeholder="Sets"
                   className="w-full maloxie-input px-3 py-1.5 text-xs font-mono tabular-nums"
                 />
               </div>
@@ -788,7 +881,10 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   min={1}
                   max={200}
                   value={calcReps}
-                  onChange={(e) => setCalcReps(Number(e.target.value))}
+                  onChange={(e) =>
+                    setCalcReps(e.target.value === '' ? '' : Number(e.target.value))
+                  }
+                  placeholder="Reps"
                   className="w-full maloxie-input px-3 py-1.5 text-xs font-mono tabular-nums"
                 />
               </div>
@@ -802,7 +898,10 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   min={1}
                   max={10}
                   value={calcRpe}
-                  onChange={(e) => setCalcRpe(Number(e.target.value))}
+                  onChange={(e) =>
+                    setCalcRpe(e.target.value === '' ? '' : Number(e.target.value))
+                  }
+                  placeholder="1–10"
                   className="w-full maloxie-input px-3 py-1.5 text-xs font-mono tabular-nums"
                 />
               </div>
@@ -815,7 +914,10 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   step="15"
                   min={0}
                   value={calcRest}
-                  onChange={(e) => setCalcRest(Number(e.target.value))}
+                  onChange={(e) =>
+                    setCalcRest(e.target.value === '' ? '' : Number(e.target.value))
+                  }
+                  placeholder="Seconds"
                   className="w-full maloxie-input px-3 py-1.5 text-xs font-mono tabular-nums"
                 />
               </div>
@@ -824,7 +926,7 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
             <div className="pt-3 border-t border-[#261A66]/[0.08] flex items-center justify-between gap-3">
               <div>
                 <p className="text-[11px] font-mono text-[#5B528C]">
-                  {calcSets} × {calcReps} × {fromKg(calcWeightKg, unit)} {unit}
+                  {calcNumSets} × {calcNumReps} × {fromKg(calcNumWeightKg, unit)} {unit}
                 </p>
                 <p className="text-xl font-mono tabular-nums font-bold text-[#EF5F18]">
                   {formatVolume(calcTotalVolumeKg, unit)}
@@ -842,6 +944,17 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
               </MaloxieButton>
             </div>
           </div>
+
+          <VisualGuideCard
+            illustration="volume-e1rm"
+            kicker={t.guides.volumeKicker}
+            title={t.guides.volumeTitle}
+            description={t.guides.volumeDesc}
+            collapsible
+            defaultOpen={workouts.length === 0}
+            toggleShowLabel={t.guides.showGuide}
+            toggleHideLabel={t.guides.hideGuide}
+          />
         </div>
 
         {/* Main Session Form */}
@@ -890,20 +1003,28 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[#261A66]/[0.08]">
               <div>
-                <label className="block text-xs font-medium text-[#5B528C] mb-1">
-                  {t.logger.energyLevel} (<span className="font-mono text-[#261A66]">{energyLevel}/10</span>)
+                <label className="block text-xs font-medium text-[#5B528C] mb-1.5">
+                  {t.logger.energyLevel} (<span className="font-mono text-[#261A66]">{energyLevel === '' ? '—' : energyLevel}/10</span>)
                 </label>
-                <input
-                  type="range"
-                  min={1}
-                  max={10}
-                  value={energyLevel}
-                  onChange={(e) => setEnergyLevel(Number(e.target.value))}
-                  className="w-full accent-[#EF5F18]"
-                />
+                <div className="grid grid-cols-5 gap-1">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((lvl) => (
+                    <button
+                      key={lvl}
+                      type="button"
+                      onClick={() => setEnergyLevel(lvl)}
+                      className={`py-1 rounded-lg text-[11px] font-mono transition-colors cursor-pointer ${
+                        energyLevel === lvl
+                          ? 'bg-[#EF5F18] text-white font-semibold'
+                          : 'bg-[#F7F6FC] border border-[#261A66]/15 text-[#5B528C] hover:text-[#261A66]'
+                      }`}
+                    >
+                      {lvl}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#5B528C] mb-1">
+                <label className="block text-xs font-medium text-[#5B528C] mb-1.5">
                   {t.logger.sleepPrevNight}
                 </label>
                 <div className="flex items-center gap-2">
@@ -913,8 +1034,11 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                     min={0}
                     max={24}
                     value={sleepHours}
-                    onChange={(e) => setSleepHours(Number(e.target.value))}
-                    className="w-20 maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
+                    onChange={(e) =>
+                      setSleepHours(e.target.value === '' ? '' : Number(e.target.value))
+                    }
+                    placeholder="Hours"
+                    className="w-24 maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
                   />
                   <span className="text-xs text-[#5B528C]">h ·</span>
                   <input
@@ -922,8 +1046,11 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                     min={1}
                     max={10}
                     value={sleepQuality}
-                    onChange={(e) => setSleepQuality(Number(e.target.value))}
-                    className="w-16 maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
+                    onChange={(e) =>
+                      setSleepQuality(e.target.value === '' ? '' : Number(e.target.value))
+                    }
+                    placeholder="1–10"
+                    className="w-20 maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
                   />
                   <span className="text-xs text-[#5B528C] font-mono">/10</span>
                 </div>
@@ -945,11 +1072,22 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
 
             {/* Warm-up Tracker */}
             <div className="pt-3 border-t border-[#261A66]/[0.08] space-y-2.5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-medium text-[#5B528C]">
                   {t.logger.warmupTracker} (<span className="font-mono text-[#261A66]">{warmupItems.filter((w) => w.completed).length}/{warmupItems.length}</span>)
                 </p>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {warmupItems.length === 0 && (
+                    <MaloxieButton
+                      variant="subtle"
+                      size="xs"
+                      onClick={() =>
+                        setWarmupItems(DEFAULT_WARMUP_ITEMS.map((item) => ({ ...item })))
+                      }
+                    >
+                      {t.guides.loadStarterWarmup}
+                    </MaloxieButton>
+                  )}
                   <input
                     type="text"
                     value={newWarmupText}
@@ -973,53 +1111,88 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                   </MaloxieButton>
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {warmupItems.map((wi) => (
-                  <label
-                    key={wi.id}
-                    className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 border text-xs cursor-pointer transition-colors ${
-                      wi.completed
-                        ? 'bg-[#EF5F18]/12 border-[#EF5F18]/45 text-[#261A66]'
-                        : 'bg-[#F7F6FC] border-[#261A66]/[0.12] text-[#5B528C]'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={wi.completed}
-                      onChange={() =>
-                        setWarmupItems((prev) =>
-                          prev.map((item) =>
-                            item.id === wi.id ? { ...item, completed: !item.completed } : item
+              {warmupItems.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {warmupItems.map((wi) => (
+                    <label
+                      key={wi.id}
+                      className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 border text-xs cursor-pointer transition-colors ${
+                        wi.completed
+                          ? 'bg-[#EF5F18]/12 border-[#EF5F18]/45 text-[#261A66]'
+                          : 'bg-[#F7F6FC] border-[#261A66]/[0.12] text-[#5B528C]'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={wi.completed}
+                        onChange={() =>
+                          setWarmupItems((prev) =>
+                            prev.map((item) =>
+                              item.id === wi.id ? { ...item, completed: !item.completed } : item
+                            )
                           )
-                        )
-                      }
-                      className="accent-[#EF5F18]"
-                    />
-                    <span className={wi.completed ? 'line-through opacity-80' : ''}>{wi.label}</span>
-                  </label>
-                ))}
-              </div>
+                        }
+                        className="accent-[#EF5F18]"
+                      />
+                      <span className={wi.completed ? 'line-through opacity-80' : ''}>{wi.label}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
+          <VisualGuideCard
+            illustration="rpe"
+            kicker={t.guides.rpeKicker}
+            title={t.guides.rpeTitle}
+            description={t.guides.rpeDesc}
+            collapsible
+            defaultOpen={workouts.length === 0}
+            toggleShowLabel={t.guides.showGuide}
+            toggleHideLabel={t.guides.hideGuide}
+            labels={{
+              rpeLight: t.guides.rpeLight,
+              rpeModerate: t.guides.rpeModerate,
+              rpeOptimal: t.guides.rpeOptimal,
+              rpeHeavy: t.guides.rpeHeavy,
+              rpeMax: t.guides.rpeMax,
+              rpeRirUnit: t.guides.rpeRirUnit,
+            }}
+          />
+
           {/* Exercise Set Cards + Live Overload Comparison */}
           <div className="space-y-4">
+            {sessionExercises.length === 0 && (
+              <div className="maloxie-block p-8 text-center space-y-2">
+                <p className="text-sm font-medium text-[#261A66]">{t.guides.emptySessionTitle}</p>
+                <p className="text-xs text-[#5B528C] max-w-md mx-auto leading-relaxed">
+                  {t.guides.emptySessionDesc}
+                </p>
+              </div>
+            )}
             {sessionExercises.map((ex) => {
               const exVolumeKg = ex.sets.reduce(
-                (acc, s) => acc + Math.max(0, s.weightKg) * Math.max(0, s.reps),
+                (acc, s) =>
+                  acc +
+                  Math.max(0, typeof s.weightKg === 'number' ? s.weightKg : 0) *
+                    Math.max(0, typeof s.reps === 'number' ? s.reps : 0),
                 0
               );
-              const exTopWeightKg = ex.sets.reduce((m, s) => Math.max(m, s.weightKg), 0);
+              const exTopWeightKg = ex.sets.reduce(
+                (m, s) => Math.max(m, typeof s.weightKg === 'number' ? s.weightKg : 0),
+                0
+              );
               const prevComp = findPreviousExerciseComparison(ex.exerciseName);
               const volDeltaKg = prevComp ? exVolumeKg - prevComp.prevVolKg : null;
               const weightDeltaKg = prevComp ? exTopWeightKg - prevComp.prevTopWeightKg : null;
 
-              const draft = quickFillDrafts[ex.id] ?? {
-                sets: ex.sets.length || 3,
-                reps: ex.sets[0]?.reps || 8,
-                weightKg: ex.sets[0]?.weightKg ?? 40,
-                rpe: ex.sets[0]?.rpe || 8,
-                restSeconds: ex.sets[0]?.restSeconds || 120,
+              const draft: QuickFillDraft = quickFillDrafts[ex.id] ?? {
+                sets: ex.sets.length || '',
+                reps: ex.sets[0]?.reps ?? '',
+                weightKg: ex.sets[0]?.weightKg ?? '',
+                rpe: ex.sets[0]?.rpe ?? '',
+                restSeconds: ex.sets[0]?.restSeconds ?? '',
               };
 
               return (
@@ -1109,9 +1282,13 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                         onChange={(e) =>
                           setQuickFillDrafts((prev) => ({
                             ...prev,
-                            [ex.id]: { ...draft, sets: Number(e.target.value) },
+                            [ex.id]: {
+                              ...draft,
+                              sets: e.target.value === '' ? '' : Number(e.target.value),
+                            },
                           }))
                         }
+                        placeholder="Sets"
                         title="Sets"
                         className="w-12 maloxie-input px-2 py-1"
                       />
@@ -1124,9 +1301,13 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                         onChange={(e) =>
                           setQuickFillDrafts((prev) => ({
                             ...prev,
-                            [ex.id]: { ...draft, reps: Number(e.target.value) },
+                            [ex.id]: {
+                              ...draft,
+                              reps: e.target.value === '' ? '' : Number(e.target.value),
+                            },
                           }))
                         }
+                        placeholder="Reps"
                         title="Reps"
                         className="w-14 maloxie-input px-2 py-1"
                       />
@@ -1135,13 +1316,18 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                         type="number"
                         step="0.5"
                         min={0}
-                        value={fromKg(draft.weightKg, unit)}
+                        value={draft.weightKg === '' ? '' : fromKg(draft.weightKg, unit)}
                         onChange={(e) =>
                           setQuickFillDrafts((prev) => ({
                             ...prev,
-                            [ex.id]: { ...draft, weightKg: toKg(Number(e.target.value), unit) },
+                            [ex.id]: {
+                              ...draft,
+                              weightKg:
+                                e.target.value === '' ? '' : toKg(Number(e.target.value), unit),
+                            },
                           }))
                         }
+                        placeholder={unit}
                         title={`Weight (${unit})`}
                         className="w-16 maloxie-input px-2 py-1"
                       />
@@ -1156,9 +1342,13 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                         onChange={(e) =>
                           setQuickFillDrafts((prev) => ({
                             ...prev,
-                            [ex.id]: { ...draft, rpe: Number(e.target.value) },
+                            [ex.id]: {
+                              ...draft,
+                              rpe: e.target.value === '' ? '' : Number(e.target.value),
+                            },
                           }))
                         }
+                        placeholder="1–10"
                         title="RPE 1-10"
                         className="w-12 maloxie-input px-2 py-1"
                       />
@@ -1192,7 +1382,9 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                       </thead>
                       <tbody className="divide-y divide-[#261A66]/[0.06]">
                         {ex.sets.map((s, idx) => {
-                          const setVolKg = Math.max(0, s.weightKg) * Math.max(0, s.reps);
+                          const wKg = typeof s.weightKg === 'number' ? Math.max(0, s.weightKg) : 0;
+                          const rNum = typeof s.reps === 'number' ? Math.max(0, s.reps) : 0;
+                          const setVolKg = wKg * rNum;
                           return (
                             <tr key={s.id} className="text-xs">
                               <td className="py-2 pr-2 font-mono tabular-nums text-[#5B528C]">
@@ -1203,15 +1395,18 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                                   type="number"
                                   step="0.5"
                                   min={0}
-                                  value={fromKg(s.weightKg, unit)}
+                                  value={s.weightKg === '' ? '' : fromKg(s.weightKg, unit)}
                                   onChange={(e) =>
                                     updateSetField(
                                       ex.id,
                                       s.id,
                                       'weightKg',
-                                      toKg(Number(e.target.value), unit)
+                                      e.target.value === ''
+                                        ? ''
+                                        : toKg(Number(e.target.value), unit)
                                     )
                                   }
+                                  placeholder={unit}
                                   className="w-20 maloxie-input px-2.5 py-1.5 font-mono tabular-nums"
                                 />
                               </td>
@@ -1222,8 +1417,14 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                                   max={200}
                                   value={s.reps}
                                   onChange={(e) =>
-                                    updateSetField(ex.id, s.id, 'reps', Number(e.target.value))
+                                    updateSetField(
+                                      ex.id,
+                                      s.id,
+                                      'reps',
+                                      e.target.value === '' ? '' : Number(e.target.value)
+                                    )
                                   }
+                                  placeholder="Reps"
                                   className="w-16 maloxie-input px-2.5 py-1.5 font-mono tabular-nums"
                                 />
                               </td>
@@ -1235,8 +1436,14 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                                   max={10}
                                   value={s.rpe}
                                   onChange={(e) =>
-                                    updateSetField(ex.id, s.id, 'rpe', Number(e.target.value))
+                                    updateSetField(
+                                      ex.id,
+                                      s.id,
+                                      'rpe',
+                                      e.target.value === '' ? '' : Number(e.target.value)
+                                    )
                                   }
+                                  placeholder="1–10"
                                   className="w-16 maloxie-input px-2.5 py-1.5 font-mono tabular-nums"
                                 />
                               </td>
@@ -1252,15 +1459,16 @@ export const WorkoutLoggerView: React.FC<WorkoutLoggerViewProps> = ({
                                         ex.id,
                                         s.id,
                                         'restSeconds',
-                                        Number(e.target.value)
+                                        e.target.value === '' ? '' : Number(e.target.value)
                                       )
                                     }
+                                    placeholder="Sec"
                                     className="w-16 maloxie-input px-2 py-1.5 font-mono tabular-nums"
                                   />
                                   <MaloxieButton
                                     variant="secondary"
                                     size="xs"
-                                    onClick={() => startRestTimer(s.restSeconds)}
+                                    onClick={() => startRestTimer(Number(s.restSeconds) || 90)}
                                     title="Start rest timer"
                                     className="!px-2.5"
                                   >

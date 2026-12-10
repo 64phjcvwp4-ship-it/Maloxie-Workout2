@@ -9,6 +9,7 @@ import {
 import Strands from '../Strands';
 import Crosshair from '../Crosshair';
 import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
+import { VisualGuideCard } from '../ui/VisualGuideCard';
 import { TactilePillButton } from '../ui/UiverseControls';
 import { useMaloxie } from '../../context/MaloxieContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -69,11 +70,11 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Program builder inputs
-  const [goalPrompt, setGoalPrompt] = useState('Build upper-body pressing strength while growing back and legs');
-  const [durationWeeks, setDurationWeeks] = useState(4);
-  const [daysPerWeek, setDaysPerWeek] = useState(4);
-  const [splitPreference, setSplitPreference] = useState('Upper / Lower');
+  // Program builder inputs (start blank so athletes enter their own parameters)
+  const [goalPrompt, setGoalPrompt] = useState('');
+  const [durationWeeks, setDurationWeeks] = useState<number | ''>('');
+  const [daysPerWeek, setDaysPerWeek] = useState<number | ''>('');
+  const [splitPreference, setSplitPreference] = useState('');
   const [includeDeload, setIncludeDeload] = useState(true);
   const [programStatusMsg, setProgramStatusMsg] = useState<string | null>(null);
 
@@ -192,6 +193,10 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
     if (loading) return;
     setErrorMsg(null);
     setProgramStatusMsg(null);
+    if (!goalPrompt.trim() || durationWeeks === '' || daysPerWeek === '' || !splitPreference) {
+      setErrorMsg('Please enter your training goal, block length, weekly frequency, and preferred split.');
+      return;
+    }
     setLoading(true);
 
     try {
@@ -367,7 +372,8 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                     type="text"
                     value={goalPrompt}
                     onChange={(e) => setGoalPrompt(e.target.value)}
-                    className="w-full maloxie-input px-4 py-2.5 text-sm"
+                    placeholder="e.g., Build upper-body pressing strength while growing back and legs"
+                    className="w-full maloxie-input px-4 py-2.5 text-sm placeholder:text-[#5B528C]/65"
                     required
                   />
                 </div>
@@ -376,9 +382,13 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                     <label className="block text-xs font-medium text-[#5B528C] mb-1">Weeks</label>
                     <select
                       value={durationWeeks}
-                      onChange={(e) => setDurationWeeks(Number(e.target.value))}
+                      onChange={(e) =>
+                        setDurationWeeks(e.target.value === '' ? '' : Number(e.target.value))
+                      }
+                      required
                       className="w-full maloxie-input px-3 py-2 text-sm font-mono"
                     >
+                      <option value="">Select weeks...</option>
                       {[3, 4, 6, 8].map((w) => (
                         <option key={w} value={w}>{w} Weeks</option>
                       ))}
@@ -388,9 +398,13 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                     <label className="block text-xs font-medium text-[#5B528C] mb-1">Days / Week</label>
                     <select
                       value={daysPerWeek}
-                      onChange={(e) => setDaysPerWeek(Number(e.target.value))}
+                      onChange={(e) =>
+                        setDaysPerWeek(e.target.value === '' ? '' : Number(e.target.value))
+                      }
+                      required
                       className="w-full maloxie-input px-3 py-2 text-sm font-mono"
                     >
+                      <option value="">Select days...</option>
                       {[3, 4, 5, 6].map((d) => (
                         <option key={d} value={d}>{d} Days</option>
                       ))}
@@ -401,8 +415,10 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
                     <select
                       value={splitPreference}
                       onChange={(e) => setSplitPreference(e.target.value)}
+                      required
                       className="w-full maloxie-input px-3 py-2 text-sm"
                     >
+                      <option value="">Select split...</option>
                       <option value="Push / Pull / Legs">Push / Pull / Legs</option>
                       <option value="Upper / Lower">Upper / Lower</option>
                       <option value="Full Body">Full Body</option>
@@ -446,6 +462,18 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Collapsible Visual Guide for AI & Alerts */}
+      <VisualGuideCard
+        illustration="ai-push"
+        kicker={t.guides.aiPushKicker}
+        title={t.guides.aiPushTitle}
+        description={t.guides.aiPushDesc}
+        collapsible
+        defaultOpen={workouts.length === 0 && programs.length === 0}
+        toggleShowLabel={t.guides.showGuide}
+        toggleHideLabel={t.guides.hideGuide}
+      />
 
       {/* Conversation Transcript or Generated Programs */}
       {mode === 'coach' ? (

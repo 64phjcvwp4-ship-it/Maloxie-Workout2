@@ -11,6 +11,7 @@ import {
 import { useMaloxie } from '../../context/MaloxieContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
+import { VisualGuideCard } from '../ui/VisualGuideCard';
 import { MUSCLE_GROUPS } from '../../data/presets';
 import {
   calculateE1RM,
@@ -49,7 +50,7 @@ export const ProgressAnalyticsView: React.FC = () => {
   }, [workouts]);
 
   const [selectedExercise, setSelectedExercise] = useState<string>('');
-  const activeExercise = selectedExercise || loggedExerciseNames[0] || 'Barbell Bench Press';
+  const activeExercise = selectedExercise || loggedExerciseNames[0] || '';
   const [chartMetric, setChartMetric] = useState<'e1rm' | 'weight' | 'volume'>('e1rm');
 
   // Workout comparison state (defaults to latest vs previous)
@@ -722,6 +723,24 @@ export const ProgressAnalyticsView: React.FC = () => {
         </div>
       </div>
 
+      {/* Collapsible Deload & Progressive Overload Guide */}
+      <VisualGuideCard
+        illustration="deload"
+        kicker={t.guides.deloadKicker}
+        title={t.guides.deloadTitle}
+        description={t.guides.deloadDesc}
+        collapsible
+        defaultOpen={workouts.length === 0}
+        toggleShowLabel={t.guides.showGuide}
+        toggleHideLabel={t.guides.hideGuide}
+        labels={{
+          weekLabel: t.guides.deloadWeekPrefix,
+          overloadLabel: t.guides.deloadOverloadLabel,
+          deloadLabel: t.guides.deloadLabel,
+          recoveryLabel: t.guides.deloadRecoveryLabel,
+        }}
+      />
+
       {/* Strength Progress Chart + Overload Delta */}
       <div className="maloxie-block p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -736,7 +755,7 @@ export const ProgressAnalyticsView: React.FC = () => {
               className="maloxie-input px-3.5 py-1.5 text-xs"
             >
               {loggedExerciseNames.length === 0 ? (
-                <option value="Barbell Bench Press">Barbell Bench Press</option>
+                <option value="">No exercises logged yet</option>
               ) : (
                 loggedExerciseNames.map((name) => (
                   <option key={name} value={name}>{name}</option>
@@ -1232,6 +1251,17 @@ export const ProgressAnalyticsView: React.FC = () => {
           <HugeiconsIcon icon={BodyWeightIcon} size={19} className="text-[#261A66]" />
         </div>
 
+        <VisualGuideCard
+          illustration="body-measurements"
+          kicker={t.guides.measurementsKicker}
+          title={t.guides.measurementsTitle}
+          description={t.guides.measurementsDesc}
+          collapsible
+          defaultOpen={measurements.length === 0}
+          toggleShowLabel={t.guides.showGuide}
+          toggleHideLabel={t.guides.hideGuide}
+        />
+
         <form onSubmit={handleAddMeasurement} className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 items-end">
           <div>
             <label className="block text-[11px] font-medium text-[#5B528C] mb-1">Date</label>
@@ -1250,9 +1280,11 @@ export const ProgressAnalyticsView: React.FC = () => {
             <input
               type="number"
               step="0.1"
+              min={1}
+              max={700}
               value={mWeight}
               onChange={(e) => setMWeight(e.target.value)}
-              placeholder="82.5"
+              placeholder={`Enter ${unit}`}
               required
               className="w-full maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
             />
@@ -1262,9 +1294,11 @@ export const ProgressAnalyticsView: React.FC = () => {
             <input
               type="number"
               step="0.1"
+              min={2}
+              max={75}
               value={mBodyFat}
               onChange={(e) => setMBodyFat(e.target.value)}
-              placeholder="14.2"
+              placeholder="Optional %"
               className="w-full maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
             />
           </div>
@@ -1275,8 +1309,11 @@ export const ProgressAnalyticsView: React.FC = () => {
             <input
               type="number"
               step="0.1"
+              min={10}
+              max={300}
               value={mWaist}
               onChange={(e) => setMWaist(e.target.value)}
+              placeholder="Navel"
               className="w-full maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
             />
           </div>
@@ -1287,8 +1324,11 @@ export const ProgressAnalyticsView: React.FC = () => {
             <input
               type="number"
               step="0.1"
+              min={10}
+              max={300}
               value={mChest}
               onChange={(e) => setMChest(e.target.value)}
+              placeholder="Sternum"
               className="w-full maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
             />
           </div>
@@ -1299,8 +1339,11 @@ export const ProgressAnalyticsView: React.FC = () => {
             <input
               type="number"
               step="0.1"
+              min={5}
+              max={150}
               value={mArms}
               onChange={(e) => setMArms(e.target.value)}
+              placeholder="Mid-bicep"
               className="w-full maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
             />
           </div>
@@ -1311,8 +1354,11 @@ export const ProgressAnalyticsView: React.FC = () => {
             <input
               type="number"
               step="0.1"
+              min={10}
+              max={200}
               value={mThighs}
               onChange={(e) => setMThighs(e.target.value)}
+              placeholder="Mid-thigh"
               className="w-full maloxie-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
             />
           </div>
