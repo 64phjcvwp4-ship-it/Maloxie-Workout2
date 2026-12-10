@@ -4,7 +4,8 @@ import path from 'path';
 import * as webpush from 'web-push';
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import firebaseConfig from '../../firebase-applet-config.json' with { type: 'json' };
+
+const FIREBASE_PROJECT_ID = 'maloxie-workout';
 
 export interface StoredReminder {
   id: string;
@@ -58,9 +59,9 @@ let adminAuthInstance: ReturnType<typeof getAuth> | null = null;
 function getAdminAuth() {
   if (adminAuthInstance) return adminAuthInstance;
   try {
-    const projectId = firebaseConfig?.projectId;
-    if (!projectId || projectId === 'remixed-project-id') return null;
-    const app = getApps().length ? getApp() : initializeApp({ projectId });
+    const app = getApps().length
+      ? getApp()
+      : initializeApp({ projectId: FIREBASE_PROJECT_ID });
     adminAuthInstance = getAuth(app);
     return adminAuthInstance;
   } catch {

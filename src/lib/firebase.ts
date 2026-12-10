@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app';
+import { getAnalytics, isSupported as isAnalyticsSupported } from 'firebase/analytics';
 import {
   browserLocalPersistence,
   browserSessionPersistence,
@@ -15,23 +16,38 @@ import {
   persistentMultipleTabManager,
   type Firestore,
 } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyAjMhx5enAYce9MN_drDPbauryZWfb_yAk',
+  authDomain: 'maloxie-workout.firebaseapp.com',
+  projectId: 'maloxie-workout',
+  storageBucket: 'maloxie-workout.firebasestorage.app',
+  messagingSenderId: '71913101440',
+  appId: '1:71913101440:web:d0b3c616cacfcc7673ae65',
+  measurementId: 'G-NE1GLPHP22',
+};
 
 const app = initializeApp(firebaseConfig);
 
+if (typeof window !== 'undefined') {
+  void isAnalyticsSupported()
+    .then((supported) => {
+      if (supported) {
+        getAnalytics(app);
+      }
+    })
+    .catch(() => undefined);
+}
+
 function createFirestoreInstance(): Firestore {
   try {
-    return initializeFirestore(
-      app,
-      {
-        localCache: persistentLocalCache({
-          tabManager: persistentMultipleTabManager(),
-        }),
-      },
-      firebaseConfig.firestoreDatabaseId
-    );
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    });
   } catch {
-    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+    return getFirestore(app);
   }
 }
 
