@@ -12,9 +12,11 @@ import { useLanguage } from '../../context/LanguageContext';
 import { HabitRemindersPanel } from '../HabitRemindersPanel';
 import { MaloxieButton, MaloxieIconButton } from '../ui/MaloxieButton';
 import { VisualGuideCard } from '../ui/VisualGuideCard';
+import { ExerciseFormImage, ExerciseHowToModal } from '../ExerciseVisualGuide';
 import { MUSCLE_GROUPS } from '../../data/presets';
 import { fromKg, toKg } from '../../utils/units';
 import type {
+  ExerciseItem,
   MuscleGroup,
   SplitType,
   TemplateExercise,
@@ -60,6 +62,7 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
   // Exercise library state
   const [exFilterMuscle, setExFilterMuscle] = useState<'All' | MuscleGroup>('All');
   const [exSearch, setExSearch] = useState('');
+  const [selectedExerciseForGuide, setSelectedExerciseForGuide] = useState<ExerciseItem | null>(null);
   const [newExName, setNewExName] = useState('');
   const [newExMuscle, setNewExMuscle] = useState<MuscleGroup>('Chest');
   const [newExEquip, setNewExEquip] = useState('');
@@ -681,31 +684,67 @@ export const LibraryAndGoalsView: React.FC<LibraryAndGoalsViewProps> = ({
             {filteredExercises.map((ex) => (
               <div
                 key={ex.id}
-                className="maloxie-block p-5 space-y-2"
+                className="maloxie-block p-5 flex flex-col justify-between gap-3"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-semibold text-[#261A66]">{ex.name}</h3>
-                    <p className="text-xs text-[#C84608]">
-                      {ex.muscleGroup} · {ex.equipment}
-                    </p>
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#261A66]">{ex.name}</h3>
+                      <p className="text-xs text-[#C84608]">
+                        {ex.muscleGroup} · {ex.equipment}
+                      </p>
+                    </div>
+                    {ex.isCustom && (
+                      <MaloxieIconButton
+                        variant="subtle"
+                        aria-label="Delete custom exercise"
+                        title="Delete custom exercise"
+                        onClick={() => deleteExercise(ex.id)}
+                        className="hover:!text-red-600"
+                      >
+                        <HugeiconsIcon icon={Delete02Icon} size={14} />
+                      </MaloxieIconButton>
+                    )}
                   </div>
-                  {ex.isCustom && (
-                    <MaloxieIconButton
-                      variant="subtle"
-                      aria-label="Delete custom exercise"
-                      title="Delete custom exercise"
-                      onClick={() => deleteExercise(ex.id)}
-                      className="hover:!text-red-600"
-                    >
-                      <HugeiconsIcon icon={Delete02Icon} size={14} />
-                    </MaloxieIconButton>
-                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedExerciseForGuide(ex)}
+                    className="block w-full text-left rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF5F18] cursor-pointer group"
+                    aria-label={`${t.library.viewHowTo}: ${ex.name}`}
+                  >
+                    <ExerciseFormImage
+                      exercise={ex}
+                      className="transition-transform duration-200 group-hover:scale-[1.015]"
+                    />
+                  </button>
+
+                  {ex.cues && <p className="text-xs text-[#5B528C] leading-relaxed">{ex.cues}</p>}
                 </div>
-                {ex.cues && <p className="text-xs text-[#5B528C] leading-relaxed">{ex.cues}</p>}
+
+                <MaloxieButton
+                  variant="secondary"
+                  size="xs"
+                  onClick={() => setSelectedExerciseForGuide(ex)}
+                  className="w-full"
+                >
+                  {t.library.viewHowTo}
+                </MaloxieButton>
               </div>
             ))}
           </div>
+
+          <ExerciseHowToModal
+            exercise={selectedExerciseForGuide}
+            onClose={() => setSelectedExerciseForGuide(null)}
+            labels={{
+              setupLabel: t.library.setupLabel,
+              executionLabel: t.library.executionLabel,
+              cuesLabel: t.library.cuesLabel,
+              referenceSheetLabel: t.library.referenceSheetLabel,
+              closeGuide: t.library.closeGuide,
+            }}
+          />
         </div>
       )}
 

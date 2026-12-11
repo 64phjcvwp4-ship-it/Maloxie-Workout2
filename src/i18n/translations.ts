@@ -70,6 +70,13 @@ export interface TranslationSchema {
     offlineBanner: string;
     languageLabel: string;
     chooseLanguage: string;
+    supportButton: string;
+    supportModalTitle: string;
+    supportModalDesc: string;
+    supportEmailAction: string;
+    supportCopyEmail: string;
+    supportCopied: string;
+    supportClose: string;
   };
   pwa: {
     installApp: string;
@@ -207,6 +214,12 @@ export interface TranslationSchema {
     startWorkout: string;
     addCustomExercise: string;
     searchExercises: string;
+    viewHowTo: string;
+    setupLabel: string;
+    executionLabel: string;
+    cuesLabel: string;
+    referenceSheetLabel: string;
+    closeGuide: string;
   };
   reminders: {
     title: string;
@@ -343,6 +356,14 @@ const en: TranslationSchema = {
     offlineBanner: 'Offline Mode — Cached studio & local sync queue active',
     languageLabel: 'Language',
     chooseLanguage: 'Choose Language',
+    supportButton: 'Support',
+    supportModalTitle: 'Need Help or Found an Issue?',
+    supportModalDesc:
+      'If you experience any issues, bugs, or sign-in trouble, please contact us anytime at:',
+    supportEmailAction: 'Email maloxieforge@gmail.com',
+    supportCopyEmail: 'Copy Email',
+    supportCopied: 'Copied!',
+    supportClose: 'Close',
   },
   pwa: {
     installApp: 'Install App',
@@ -482,6 +503,12 @@ const en: TranslationSchema = {
     startWorkout: 'Start Workout',
     addCustomExercise: 'Add Custom Exercise',
     searchExercises: 'Search exercises...',
+    viewHowTo: 'How to Perform',
+    setupLabel: 'Setup',
+    executionLabel: 'Execution',
+    cuesLabel: 'Key Form Cues',
+    referenceSheetLabel: 'Muscle Group Form Diagram',
+    closeGuide: 'Close',
   },
   reminders: {
     title: 'Training & Habit Alerts',
@@ -618,6 +645,14 @@ const fr: TranslationSchema = {
     offlineBanner: 'Mode hors ligne — Cache local et file de sync actifs',
     languageLabel: 'Langue',
     chooseLanguage: 'Choisir la langue',
+    supportButton: 'Support',
+    supportModalTitle: 'Un problème ou une question ?',
+    supportModalDesc:
+      'Si vous rencontrez un bug, un problème de connexion ou toute autre difficulté, contactez-nous à :',
+    supportEmailAction: 'Écrire à maloxieforge@gmail.com',
+    supportCopyEmail: 'Copier l’e-mail',
+    supportCopied: 'Copié !',
+    supportClose: 'Fermer',
   },
   pwa: {
     installApp: 'Installer l’app',
@@ -757,6 +792,12 @@ const fr: TranslationSchema = {
     startWorkout: 'Lancer la séance',
     addCustomExercise: 'Ajouter un exercice',
     searchExercises: 'Rechercher des exercices...',
+    viewHowTo: 'Voir la technique',
+    setupLabel: 'Mise en place',
+    executionLabel: 'Exécution',
+    cuesLabel: 'Points clés',
+    referenceSheetLabel: 'Schéma du groupe musculaire',
+    closeGuide: 'Fermer',
   },
   reminders: {
     title: 'Alertes & Rappels d’habitudes',
@@ -893,6 +934,14 @@ const es: TranslationSchema = {
     offlineBanner: 'Modo sin conexión — Caché local y cola de sync activas',
     languageLabel: 'Idioma',
     chooseLanguage: 'Elegir idioma',
+    supportButton: 'Soporte',
+    supportModalTitle: '¿Necesitas ayuda o encontraste un fallo?',
+    supportModalDesc:
+      'Si tienes algún problema, error o dificultad con tu cuenta, contáctanos en:',
+    supportEmailAction: 'Enviar correo a maloxieforge@gmail.com',
+    supportCopyEmail: 'Copiar correo',
+    supportCopied: '¡Copiado!',
+    supportClose: 'Cerrar',
   },
   pwa: {
     installApp: 'Instalar app',
@@ -1032,6 +1081,12 @@ const es: TranslationSchema = {
     startWorkout: 'Iniciar entrenamiento',
     addCustomExercise: 'Añadir ejercicio',
     searchExercises: 'Buscar ejercicios...',
+    viewHowTo: 'Cómo hacerlo',
+    setupLabel: 'Posición inicial',
+    executionLabel: 'Ejecución',
+    cuesLabel: 'Claves técnicas',
+    referenceSheetLabel: 'Referencia del grupo muscular',
+    closeGuide: 'Cerrar',
   },
   reminders: {
     title: 'Alertas y Recordatorios de hábitos',
@@ -1168,6 +1223,14 @@ const pt: TranslationSchema = {
     offlineBanner: 'Modo offline — Cache local e fila de sync ativos',
     languageLabel: 'Idioma',
     chooseLanguage: 'Escolher idioma',
+    supportButton: 'Suporte',
+    supportModalTitle: 'Precisa de ajuda ou encontrou algum erro?',
+    supportModalDesc:
+      'Se tiver qualquer problema, falha ou dúvida com a sua conta, entre em contato pelo e-mail:',
+    supportEmailAction: 'Enviar e-mail para maloxieforge@gmail.com',
+    supportCopyEmail: 'Copiar e-mail',
+    supportCopied: 'Copiado!',
+    supportClose: 'Fechar',
   },
   pwa: {
     installApp: 'Instalar app',
@@ -1307,6 +1370,12 @@ const pt: TranslationSchema = {
     startWorkout: 'Iniciar treino',
     addCustomExercise: 'Adicionar exercício',
     searchExercises: 'Buscar exercícios...',
+    viewHowTo: 'Como executar',
+    setupLabel: 'Posição inicial',
+    executionLabel: 'Execução',
+    cuesLabel: 'Pontos de técnica',
+    referenceSheetLabel: 'Guia visual do grupo muscular',
+    closeGuide: 'Fechar',
   },
   reminders: {
     title: 'Alertas de Treino & Hábitos',
@@ -1443,6 +1512,14 @@ const ja: TranslationSchema = {
     offlineBanner: 'オフラインモード — ローカルキャッシュと同期キューが有効です',
     languageLabel: '言語',
     chooseLanguage: '言語を選択',
+    supportButton: 'サポート',
+    supportModalTitle: 'お困りですか？不具合のご報告はこちら',
+    supportModalDesc:
+      '不具合やログインの問題などがある場合は、下記のメールアドレスまでご連絡ください：',
+    supportEmailAction: 'maloxieforge@gmail.com にメールする',
+    supportCopyEmail: 'メールをコピー',
+    supportCopied: 'コピーしました！',
+    supportClose: '閉じる',
   },
   pwa: {
     installApp: 'アプリをインストール',
@@ -1582,6 +1659,12 @@ const ja: TranslationSchema = {
     startWorkout: 'ワークアウト開始',
     addCustomExercise: 'カスタム種目を追加',
     searchExercises: '種目を検索...',
+    viewHowTo: 'フォームを見る',
+    setupLabel: 'セットアップ',
+    executionLabel: '動作手順',
+    cuesLabel: 'フォームのポイント',
+    referenceSheetLabel: '部位別フォーム図解',
+    closeGuide: '閉じる',
   },
   reminders: {
     title: 'トレーニング＆習慣リマインダー',
@@ -1718,6 +1801,14 @@ const id: TranslationSchema = {
     offlineBanner: 'Mode Offline — Cache studio & antrean sinkronisasi lokal aktif',
     languageLabel: 'Bahasa',
     chooseLanguage: 'Pilih Bahasa',
+    supportButton: 'Bantuan',
+    supportModalTitle: 'Ada Kendala atau Masalah?',
+    supportModalDesc:
+      'Jika Anda mengalami kendala, bug, atau masalah akun, silakan hubungi kami di:',
+    supportEmailAction: 'Email maloxieforge@gmail.com',
+    supportCopyEmail: 'Salin Email',
+    supportCopied: 'Tersalin!',
+    supportClose: 'Tutup',
   },
   pwa: {
     installApp: 'Pasang Aplikasi',
@@ -1857,6 +1948,12 @@ const id: TranslationSchema = {
     startWorkout: 'Mulai Latihan',
     addCustomExercise: 'Tambah Gerakan Kustom',
     searchExercises: 'Cari gerakan...',
+    viewHowTo: 'Cara Melakukan',
+    setupLabel: 'Persiapan',
+    executionLabel: 'Pelaksanaan',
+    cuesLabel: 'Panduan Teknik',
+    referenceSheetLabel: 'Diagram Bentuk Otot',
+    closeGuide: 'Tutup',
   },
   reminders: {
     title: 'Notifikasi Latihan & Kebiasaan',

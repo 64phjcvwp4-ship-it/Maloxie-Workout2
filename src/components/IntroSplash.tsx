@@ -5,6 +5,7 @@ import HoloMosaic from './HoloMosaic';
 import { MaloxieButton } from './ui/MaloxieButton';
 import { LanguageSwitcher } from './ui/LanguageSwitcher';
 import { PWAInstallButton } from './ui/PWAInstallButton';
+import { SupportContactButton } from './ui/SupportContactButton';
 import { useLanguage } from '../context/LanguageContext';
 
 interface IntroSplashProps {
@@ -405,6 +406,7 @@ export function IntroSplash({
           <p className="text-[11px] text-[#5B528C]">
             {t.cover.footerTagline}
           </p>
+          <SupportContactButton size="xs" variant="subtle" showEmailInline />
           <p className="text-[10px] text-[#5B528C]/75">
             {t.cover.footerComponents}
           </p>

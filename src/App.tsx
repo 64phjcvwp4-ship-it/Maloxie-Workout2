@@ -15,6 +15,7 @@ import { MaloxieButton } from './components/ui/MaloxieButton';
 import { LanguageSwitcher } from './components/ui/LanguageSwitcher';
 import { OfflineIndicator } from './components/ui/OfflineIndicator';
 import { PWAInstallButton } from './components/ui/PWAInstallButton';
+import { SupportContactButton } from './components/ui/SupportContactButton';
 import { useHabitReminderScheduler } from './hooks/useHabitReminderScheduler';
 import type { WorkspaceTab, WorkoutTemplate } from './types/training';
 
@@ -262,6 +263,7 @@ function MaloxieShell() {
             )}
             <LanguageSwitcher size="xs" />
             <PWAInstallButton size="xs" />
+            <SupportContactButton size="xs" />
             {user ? (
               <>
                 <MaloxieButton
@@ -356,11 +358,12 @@ function MaloxieShell() {
         </Suspense>
       </main>
 
-      <footer className="relative z-10 border-t border-[#261A66]/[0.1] py-6 px-6 flex flex-col items-center justify-center gap-1.5 text-center text-xs text-[#5B528C]">
+      <footer className="relative z-10 border-t border-[#261A66]/[0.1] py-6 px-6 flex flex-col items-center justify-center gap-2 text-center text-xs text-[#5B528C]">
         <div className="flex items-center justify-center gap-2 text-[#261A66] font-medium">
           <span aria-hidden="true" className="maloxie-logo-mark h-3.5 w-4 shrink-0" />
           <span>{user ? t.workspace.footerCloud : t.workspace.footerLocal}</span>
         </div>
+        <SupportContactButton size="xs" variant="subtle" showEmailInline />
         <p className="text-[11px] text-[#5B528C]/80">
           {t.cover.footerComponents}
         </p>
