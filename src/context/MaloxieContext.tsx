@@ -125,6 +125,85 @@ function sanitizeDocId(rawId: string | undefined, fallbackPrefix: string): strin
   return cleaned.length > 0 ? cleaned : makeId(fallbackPrefix);
 }
 
+function isOfflineOrUnavailableError(err: unknown): boolean {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return true;
+  if (!err || typeof err !== 'object') return false;
+  const code = 'code' in err ? String((err as { code?: unknown }).code) : '';
+  const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+  return (
+    code === 'unavailable' ||
+    code === 'deadline-exceeded' ||
+    msg.includes('client is offline') ||
+    msg.includes('network-request-failed') ||
+    msg.includes('unavailable')
+  );
+}
+
+/**
+ * Firestore with persistentLocalCache applies mutations immediately to IndexedDB and queues
+ * them for upload when online, but the returned Promise does not resolve until the server ACKs.
+ * Wait briefly when online so real permission errors surface immediately, and never hang UI
+ * spinners forever when offline or on flaky connections.
+ */
+async function commitOfflineSafe(
+  promise: Promise<void>,
+  operationType: OperationType,
+  path: string,
+  onDeferredError: (message: string) => void
+): Promise<void> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    promise.catch((err) => {
+      if (!isOfflineOrUnavailableError(err)) {
+        const detail = err instanceof Error ? err.message : String(err);
+        onDeferredError(`Sync error (${operationType} at ${path}): ${detail}`);
+      }
+    });
+    return;
+  }
+
+  let timeoutId: number | undefined;
+  let settled = false;
+
+  const timedOut = new Promise<'timeout'>((resolve) => {
+    if (typeof window !== 'undefined') {
+      timeoutId = window.setTimeout(() => resolve('timeout'), 2500);
+    }
+  });
+
+  const wrapped = promise.then(
+    () => {
+      settled = true;
+      return 'done' as const;
+    },
+    (err) => {
+      if (settled) {
+        if (!isOfflineOrUnavailableError(err)) {
+          const detail = err instanceof Error ? err.message : String(err);
+          onDeferredError(`Sync error (${operationType} at ${path}): ${detail}`);
+        }
+        return 'error' as const;
+      }
+      throw err;
+    }
+  );
+
+  try {
+    const outcome = await Promise.race([wrapped, timedOut]);
+    if (outcome === 'timeout') {
+      settled = true;
+    }
+  } catch (err) {
+    if (isOfflineOrUnavailableError(err)) {
+      return;
+    }
+    handleFirestoreError(err, operationType, path);
+  } finally {
+    if (timeoutId !== undefined && typeof window !== 'undefined') {
+      window.clearTimeout(timeoutId);
+    }
+  }
+}
+
 const GUEST_STORAGE_KEY = 'maloxie_guest_workspace_v1';
 const STAY_SIGNED_IN_KEY = 'maloxie_stay_signed_in_v1';
 
@@ -252,9 +331,29 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
     const uid = firebaseUser.uid;
     const userPath = `users/${uid}`;
     const userRef = doc(db, 'users', uid);
-    setCloudSyncStatus('syncing');
 
     const guest = loadGuestWorkspace();
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setProfile((prev) =>
+        prev && prev.uid === uid
+          ? prev
+          : {
+              uid,
+              displayName: (firebaseUser.displayName || 'Maloxie Athlete').slice(0, 120),
+              email: (firebaseUser.email || '').slice(0, 200),
+              preferredUnit: guest.unit === 'lbs' ? 'lbs' : 'kg',
+              activeDeloadWeek: Boolean(guest.activeDeloadWeek),
+              deloadLabel: (guest.deloadLabel || 'Standard Accumulation').slice(0, 80),
+            }
+      );
+      setProfileReadyUid(uid);
+      setCloudSyncStatus('local');
+      setDataLoading(false);
+      return;
+    }
+
+    setCloudSyncStatus('syncing');
 
     try {
       const snap = await getDoc(userRef);
@@ -468,6 +567,24 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
       setProfileReadyUid(uid);
       setCloudSyncStatus('synced');
     } catch (error) {
+      if (isOfflineOrUnavailableError(error)) {
+        setProfile((prev) =>
+          prev && prev.uid === uid
+            ? prev
+            : {
+                uid,
+                displayName: (firebaseUser.displayName || 'Maloxie Athlete').slice(0, 120),
+                email: (firebaseUser.email || '').slice(0, 200),
+                preferredUnit: guest.unit === 'lbs' ? 'lbs' : 'kg',
+                activeDeloadWeek: Boolean(guest.activeDeloadWeek),
+                deloadLabel: (guest.deloadLabel || 'Standard Accumulation').slice(0, 80),
+              }
+        );
+        setProfileReadyUid(uid);
+        setCloudSyncStatus('local');
+        setDataLoading(false);
+        return;
+      }
       setCloudSyncStatus('error');
       handleFirestoreError(error, OperationType.WRITE, userPath);
     }
@@ -551,6 +668,16 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
     };
   }, [bootstrapUserWorkspace]);
 
+  // Automatically re-sync with Firestore when connectivity returns after being offline
+  useEffect(() => {
+    if (!user || cloudSyncStatus === 'synced') return;
+    const handleOnline = () => {
+      void bootstrapUserWorkspace(user).catch(() => undefined);
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [bootstrapUserWorkspace, cloudSyncStatus, user]);
+
   // Keep reactive state synced to localStorage guest workspace when signed out or before cloud bootstrap finishes
   useEffect(() => {
     if (!authReady || (user && profileReadyUid === user.uid)) return;
@@ -585,7 +712,10 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         }
         setDataLoading(false);
       },
-      (error) => handleFirestoreError(error, OperationType.GET, `users/${uid}`)
+      (error) => {
+        if (isOfflineOrUnavailableError(error)) return;
+        handleFirestoreError(error, OperationType.GET, `users/${uid}`);
+      }
     );
 
     const unsubWorkouts = onSnapshot(
@@ -595,7 +725,11 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         list.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
         setWorkouts(list);
       },
-      (error) => handleFirestoreError(error, OperationType.LIST, `users/${uid}/workouts`)
+      (error) => {
+        if (!isOfflineOrUnavailableError(error)) {
+          handleFirestoreError(error, OperationType.LIST, `users/${uid}/workouts`);
+        }
+      }
     );
 
     const unsubTemplates = onSnapshot(
@@ -604,7 +738,11 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as WorkoutTemplate);
         setTemplates(list);
       },
-      (error) => handleFirestoreError(error, OperationType.LIST, `users/${uid}/templates`)
+      (error) => {
+        if (!isOfflineOrUnavailableError(error)) {
+          handleFirestoreError(error, OperationType.LIST, `users/${uid}/templates`);
+        }
+      }
     );
 
     const unsubExercises = onSnapshot(
@@ -614,7 +752,11 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         list.sort((a, b) => a.name.localeCompare(b.name));
         setExercises(list);
       },
-      (error) => handleFirestoreError(error, OperationType.LIST, `users/${uid}/exercises`)
+      (error) => {
+        if (!isOfflineOrUnavailableError(error)) {
+          handleFirestoreError(error, OperationType.LIST, `users/${uid}/exercises`);
+        }
+      }
     );
 
     const unsubPrs = onSnapshot(
@@ -624,7 +766,11 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         list.sort((a, b) => b.bestEstimated1RMKg - a.bestEstimated1RMKg);
         setPrs(list);
       },
-      (error) => handleFirestoreError(error, OperationType.LIST, `users/${uid}/prs`)
+      (error) => {
+        if (!isOfflineOrUnavailableError(error)) {
+          handleFirestoreError(error, OperationType.LIST, `users/${uid}/prs`);
+        }
+      }
     );
 
     const unsubMeasurements = onSnapshot(
@@ -634,7 +780,11 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         list.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
         setMeasurements(list);
       },
-      (error) => handleFirestoreError(error, OperationType.LIST, `users/${uid}/measurements`)
+      (error) => {
+        if (!isOfflineOrUnavailableError(error)) {
+          handleFirestoreError(error, OperationType.LIST, `users/${uid}/measurements`);
+        }
+      }
     );
 
     const unsubGoals = onSnapshot(
@@ -644,7 +794,11 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         list.sort((a, b) => a.targetDate.localeCompare(b.targetDate));
         setGoals(list);
       },
-      (error) => handleFirestoreError(error, OperationType.LIST, `users/${uid}/goals`)
+      (error) => {
+        if (!isOfflineOrUnavailableError(error)) {
+          handleFirestoreError(error, OperationType.LIST, `users/${uid}/goals`);
+        }
+      }
     );
 
     const unsubPrograms = onSnapshot(
@@ -653,7 +807,11 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as AiTrainingProgram);
         setPrograms(list);
       },
-      (error) => handleFirestoreError(error, OperationType.LIST, `users/${uid}/programs`)
+      (error) => {
+        if (!isOfflineOrUnavailableError(error)) {
+          handleFirestoreError(error, OperationType.LIST, `users/${uid}/programs`);
+        }
+      }
     );
 
     return () => {
@@ -724,14 +882,15 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         return;
       }
       const path = `users/${user.uid}`;
-      try {
-        await updateDoc(doc(db, 'users', user.uid), {
+      await commitOfflineSafe(
+        updateDoc(doc(db, 'users', user.uid), {
           preferredUnit: nextUnit,
           updatedAt: serverTimestamp(),
-        });
-      } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, path);
-      }
+        }),
+        OperationType.UPDATE,
+        path,
+        setActionError
+      );
     },
     [updateGuestState, user]
   );
@@ -750,15 +909,16 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         return;
       }
       const path = `users/${user.uid}`;
-      try {
-        await updateDoc(doc(db, 'users', user.uid), {
+      await commitOfflineSafe(
+        updateDoc(doc(db, 'users', user.uid), {
           activeDeloadWeek: active,
           deloadLabel: resolvedLabel,
           updatedAt: serverTimestamp(),
-        });
-      } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, path);
-      }
+        }),
+        OperationType.UPDATE,
+        path,
+        setActionError
+      );
     },
     [updateGuestState, user]
   );
@@ -906,18 +1066,17 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         cleanDoc.injuryNotes = payload.injuryNotes.trim().slice(0, 600);
       }
 
-      try {
-        if (existingId) {
-          await updateDoc(doc(db, 'users', user.uid, 'workouts', workoutId), cleanDoc);
-        } else {
-          await setDoc(doc(db, 'users', user.uid, 'workouts', workoutId), {
-            ...cleanDoc,
-            createdAt: serverTimestamp(),
-          });
-        }
-      } catch (err) {
-        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, path);
-      }
+      await commitOfflineSafe(
+        existingId
+          ? updateDoc(doc(db, 'users', user.uid, 'workouts', workoutId), cleanDoc)
+          : setDoc(doc(db, 'users', user.uid, 'workouts', workoutId), {
+              ...cleanDoc,
+              createdAt: serverTimestamp(),
+            }),
+        existingId ? OperationType.UPDATE : OperationType.CREATE,
+        path,
+        setActionError
+      );
 
       // Auto-update Personal Records (PRs) using groupedBySlug computed above
       const newPrExercises: string[] = [];
@@ -929,8 +1088,8 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
 
         if (!existingPr) {
           newPrExercises.push(agg.exerciseName);
-          try {
-            await setDoc(doc(db, 'users', user.uid, 'prs', prSlug), {
+          await commitOfflineSafe(
+            setDoc(doc(db, 'users', user.uid, 'prs', prSlug), {
               userId: user.uid,
               exerciseName: agg.exerciseName,
               muscleGroup: agg.muscleGroup,
@@ -941,10 +1100,11 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
               achievedAt: payload.date,
               workoutId,
               updatedAt: serverTimestamp(),
-            });
-          } catch (err) {
-            handleFirestoreError(err, OperationType.CREATE, prPath);
-          }
+            }),
+            OperationType.CREATE,
+            prPath,
+            setActionError
+          );
         } else {
           const beatWeight = agg.bestWeightKg > existingPr.bestWeightKg;
           const beatE1RM = agg.bestE1RMKg > existingPr.bestEstimated1RMKg;
@@ -952,8 +1112,8 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
 
           if (beatWeight || beatE1RM || beatSetVol) {
             newPrExercises.push(agg.exerciseName);
-            try {
-              await updateDoc(doc(db, 'users', user.uid, 'prs', prSlug), {
+            await commitOfflineSafe(
+              updateDoc(doc(db, 'users', user.uid, 'prs', prSlug), {
                 bestWeightKg: Number(Math.max(existingPr.bestWeightKg, agg.bestWeightKg).toFixed(2)),
                 bestWeightReps: beatWeight ? Math.round(agg.bestWeightReps) : existingPr.bestWeightReps,
                 bestEstimated1RMKg: Number(Math.max(existingPr.bestEstimated1RMKg, agg.bestE1RMKg).toFixed(2)),
@@ -961,10 +1121,11 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
                 achievedAt: payload.date,
                 workoutId,
                 updatedAt: serverTimestamp(),
-              });
-            } catch (err) {
-              handleFirestoreError(err, OperationType.UPDATE, prPath);
-            }
+              }),
+              OperationType.UPDATE,
+              prPath,
+              setActionError
+            );
           }
         }
       }
@@ -984,11 +1145,12 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         return;
       }
       const path = `users/${user.uid}/workouts/${workoutId}`;
-      try {
-        await deleteDoc(doc(db, 'users', user.uid, 'workouts', workoutId));
-      } catch (err) {
-        handleFirestoreError(err, OperationType.DELETE, path);
-      }
+      await commitOfflineSafe(
+        deleteDoc(doc(db, 'users', user.uid, 'workouts', workoutId)),
+        OperationType.DELETE,
+        path,
+        setActionError
+      );
     },
     [updateGuestState, user]
   );
@@ -1033,11 +1195,12 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
       if (payload.description && payload.description.trim()) {
         docData.description = payload.description.trim().slice(0, 300);
       }
-      try {
-        await setDoc(doc(db, 'users', user.uid, 'templates', id), docData);
-      } catch (err) {
-        handleFirestoreError(err, OperationType.CREATE, path);
-      }
+      await commitOfflineSafe(
+        setDoc(doc(db, 'users', user.uid, 'templates', id), docData),
+        OperationType.CREATE,
+        path,
+        setActionError
+      );
       return id;
     },
     [updateGuestState, user]
@@ -1053,11 +1216,12 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         return;
       }
       const path = `users/${user.uid}/templates/${templateId}`;
-      try {
-        await deleteDoc(doc(db, 'users', user.uid, 'templates', templateId));
-      } catch (err) {
-        handleFirestoreError(err, OperationType.DELETE, path);
-      }
+      await commitOfflineSafe(
+        deleteDoc(doc(db, 'users', user.uid, 'templates', templateId)),
+        OperationType.DELETE,
+        path,
+        setActionError
+      );
     },
     [updateGuestState, user]
   );
@@ -1100,11 +1264,12 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
       if (payload.cues && payload.cues.trim()) {
         docData.cues = payload.cues.trim().slice(0, 400);
       }
-      try {
-        await setDoc(doc(db, 'users', user.uid, 'exercises', id), docData);
-      } catch (err) {
-        handleFirestoreError(err, OperationType.CREATE, path);
-      }
+      await commitOfflineSafe(
+        setDoc(doc(db, 'users', user.uid, 'exercises', id), docData),
+        OperationType.CREATE,
+        path,
+        setActionError
+      );
     },
     [updateGuestState, user]
   );
@@ -1119,11 +1284,12 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         return;
       }
       const path = `users/${user.uid}/exercises/${exerciseId}`;
-      try {
-        await deleteDoc(doc(db, 'users', user.uid, 'exercises', exerciseId));
-      } catch (err) {
-        handleFirestoreError(err, OperationType.DELETE, path);
-      }
+      await commitOfflineSafe(
+        deleteDoc(doc(db, 'users', user.uid, 'exercises', exerciseId)),
+        OperationType.DELETE,
+        path,
+        setActionError
+      );
     },
     [updateGuestState, user]
   );
@@ -1166,11 +1332,12 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
       if (payload.thighsCm && payload.thighsCm > 0) docData.thighsCm = Number(payload.thighsCm.toFixed(1));
       if (payload.notes && payload.notes.trim()) docData.notes = payload.notes.trim().slice(0, 400);
 
-      try {
-        await setDoc(doc(db, 'users', user.uid, 'measurements', id), docData);
-      } catch (err) {
-        handleFirestoreError(err, OperationType.CREATE, path);
-      }
+      await commitOfflineSafe(
+        setDoc(doc(db, 'users', user.uid, 'measurements', id), docData),
+        OperationType.CREATE,
+        path,
+        setActionError
+      );
     },
     [updateGuestState, user]
   );
@@ -1185,11 +1352,12 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         return;
       }
       const path = `users/${user.uid}/measurements/${measurementId}`;
-      try {
-        await deleteDoc(doc(db, 'users', user.uid, 'measurements', measurementId));
-      } catch (err) {
-        handleFirestoreError(err, OperationType.DELETE, path);
-      }
+      await commitOfflineSafe(
+        deleteDoc(doc(db, 'users', user.uid, 'measurements', measurementId)),
+        OperationType.DELETE,
+        path,
+        setActionError
+      );
     },
     [updateGuestState, user]
   );
@@ -1225,8 +1393,8 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         return;
       }
       const path = `users/${user.uid}/goals/${id}`;
-      try {
-        await setDoc(doc(db, 'users', user.uid, 'goals', id), {
+      await commitOfflineSafe(
+        setDoc(doc(db, 'users', user.uid, 'goals', id), {
           userId: user.uid,
           title: payload.title.trim().slice(0, 120),
           exerciseName: payload.exerciseName.trim().slice(0, 100),
@@ -1237,10 +1405,11 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
           status: 'active',
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-        });
-      } catch (err) {
-        handleFirestoreError(err, OperationType.CREATE, path);
-      }
+        }),
+        OperationType.CREATE,
+        path,
+        setActionError
+      );
     },
     [updateGuestState, user]
   );
@@ -1255,14 +1424,15 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         return;
       }
       const path = `users/${user.uid}/goals/${goalId}`;
-      try {
-        await updateDoc(doc(db, 'users', user.uid, 'goals', goalId), {
+      await commitOfflineSafe(
+        updateDoc(doc(db, 'users', user.uid, 'goals', goalId), {
           status,
           updatedAt: serverTimestamp(),
-        });
-      } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, path);
-      }
+        }),
+        OperationType.UPDATE,
+        path,
+        setActionError
+      );
     },
     [updateGuestState, user]
   );
@@ -1277,11 +1447,12 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         return;
       }
       const path = `users/${user.uid}/goals/${goalId}`;
-      try {
-        await deleteDoc(doc(db, 'users', user.uid, 'goals', goalId));
-      } catch (err) {
-        handleFirestoreError(err, OperationType.DELETE, path);
-      }
+      await commitOfflineSafe(
+        deleteDoc(doc(db, 'users', user.uid, 'goals', goalId)),
+        OperationType.DELETE,
+        path,
+        setActionError
+      );
     },
     [updateGuestState, user]
   );
@@ -1308,8 +1479,8 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         return id;
       }
       const path = `users/${user.uid}/programs/${id}`;
-      try {
-        await setDoc(doc(db, 'users', user.uid, 'programs', id), {
+      await commitOfflineSafe(
+        setDoc(doc(db, 'users', user.uid, 'programs', id), {
           userId: user.uid,
           title: program.title.slice(0, 120),
           focus: program.focus.slice(0, 240),
@@ -1317,10 +1488,11 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
           deloadWeekNumber: Math.min(12, Math.max(0, Math.round(program.deloadWeekNumber))),
           weeks: program.weeks.slice(0, 12),
           createdAt: serverTimestamp(),
-        });
-      } catch (err) {
-        handleFirestoreError(err, OperationType.CREATE, path);
-      }
+        }),
+        OperationType.CREATE,
+        path,
+        setActionError
+      );
       return id;
     },
     [updateGuestState, user]
@@ -1372,11 +1544,12 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         });
         count += 1;
       }
-      try {
-        await batch.commit();
-      } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, `users/${user.uid}/templates`);
-      }
+      await commitOfflineSafe(
+        batch.commit(),
+        OperationType.WRITE,
+        `users/${user.uid}/templates`,
+        setActionError
+      );
       return count;
     },
     [updateGuestState, user]
@@ -1392,11 +1565,12 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
         return;
       }
       const path = `users/${user.uid}/programs/${programId}`;
-      try {
-        await deleteDoc(doc(db, 'users', user.uid, 'programs', programId));
-      } catch (err) {
-        handleFirestoreError(err, OperationType.DELETE, path);
-      }
+      await commitOfflineSafe(
+        deleteDoc(doc(db, 'users', user.uid, 'programs', programId)),
+        OperationType.DELETE,
+        path,
+        setActionError
+      );
     },
     [updateGuestState, user]
   );

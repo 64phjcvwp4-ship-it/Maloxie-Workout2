@@ -111,6 +111,7 @@ function getLocalTimezone(): string {
 }
 
 async function fetchServerVapidPublicKey(): Promise<string | null> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return null;
   try {
     const res = await fetch('/api/push/vapid-public-key');
     if (!res.ok) return null;
@@ -307,6 +308,7 @@ export async function enableServerPush(
 export async function restoreServerPushIfSubscribed(
   reminders: HabitReminder[] = loadHabitReminders()
 ): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
   if (!isWebPushSupported()) return false;
   if (getNotificationPermission() !== 'granted') return false;
   if (!getPushOptInPreference()) return false;
@@ -347,6 +349,7 @@ export async function restoreServerPushIfSubscribed(
 export async function syncRemindersToServer(reminders: HabitReminder[]): Promise<boolean> {
   const payloadHash = JSON.stringify({ tz: getLocalTimezone(), reminders });
   if (memorySession && payloadHash === lastSyncHash) return true;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
 
   if (!memorySession) {
     const restored = await restoreServerPushIfSubscribed(reminders);
@@ -389,6 +392,7 @@ export async function scheduleServerRestTimer(
   title: string,
   body: string
 ): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
   if (!memorySession) {
     const restored = await restoreServerPushIfSubscribed(loadHabitReminders());
     if (!restored || !memorySession) return false;
@@ -418,7 +422,7 @@ export async function scheduleServerRestTimer(
 }
 
 export async function cancelServerRestTimer(): Promise<void> {
-  if (!memorySession) return;
+  if (!memorySession || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
   try {
     const firebaseHeaders = await getFirebaseIdTokenHeader();
     await fetch('/api/push/rest-timer', {

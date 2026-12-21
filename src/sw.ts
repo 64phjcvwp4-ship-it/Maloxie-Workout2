@@ -14,6 +14,10 @@ interface PrecacheEntry {
   revision: string | null;
 }
 
+interface SWExtendableEvent extends Event {
+  waitUntil: (promise: Promise<unknown>) => void;
+}
+
 interface SWPushEvent extends Event {
   data?: {
     json: () => unknown;
@@ -42,6 +46,7 @@ interface SWWindowClient {
 interface SWGlobal {
   __WB_MANIFEST?: Array<PrecacheEntry | string>;
   location: Location;
+  caches: CacheStorage;
   skipWaiting: () => Promise<void>;
   registration: ServiceWorkerRegistration & {
     pushManager: PushManager;
@@ -64,6 +69,24 @@ declare global {
 
 const sw = self as unknown as SWGlobal;
 
+const STATIC_IMAGE_CACHE = 'maloxie-static-assets';
+const MANIFEST_CACHE = 'maloxie-manifest';
+const DEV_SHELL_CACHE = 'maloxie-dev-shell';
+const DEV_ASSETS_CACHE = 'maloxie-dev-assets';
+
+const WARM_IMAGE_URLS = [
+  '/icon.svg',
+  '/apple-touch-icon.png',
+  '/pwa-192x192.png',
+  '/pwa-512x512.png',
+  '/assets/maloxie-logo-white.png',
+  '/assets/maloxie-logo-mask.png',
+  '/src/assets/images/guide_set_volume_e1rm_1796924032800.jpg',
+  '/src/assets/images/guide_body_measurements_1796924032087.jpg',
+  '/src/assets/images/guide_goals_splits_1796924032842.jpg',
+  '/src/assets/images/guide_ai_push_coach_1796924033257.jpg',
+];
+
 void sw.skipWaiting();
 clientsClaim();
 
@@ -78,26 +101,97 @@ const hasIndexPrecached = precacheList.some((entry) =>
     : entry.url === '/index.html' || entry.url === 'index.html'
 );
 
+// Warm critical images & manifest into runtime caches so every tab works offline on first visit.
+sw.addEventListener('install', (rawEvent: Event) => {
+  const event = rawEvent as SWExtendableEvent;
+  event.waitUntil(
+    (async () => {
+      try {
+        const imgCache = await sw.caches.open(STATIC_IMAGE_CACHE);
+        await Promise.allSettled(
+          WARM_IMAGE_URLS.map(async (url) => {
+            const existing = await imgCache.match(url);
+            if (!existing) {
+              const res = await fetch(url);
+              if (res.ok) await imgCache.put(url, res);
+            }
+          })
+        );
+      } catch {
+        // Ignore offline/partial install warm failures
+      }
+      try {
+        const manifestCache = await sw.caches.open(MANIFEST_CACHE);
+        const res = await fetch('/manifest.webmanifest');
+        if (res.ok) await manifestCache.put('/manifest.webmanifest', res);
+      } catch {
+        // Ignore offline/partial install warm failures
+      }
+      if (!hasIndexPrecached) {
+        try {
+          const shellCache = await sw.caches.open(DEV_SHELL_CACHE);
+          const res = await fetch('/');
+          if (res.ok) await shellCache.put('/', res);
+        } catch {
+          // Ignore dev shell warm failure
+        }
+      }
+    })()
+  );
+});
+
+// SPA Navigation routing (production precached index.html, dev cached root shell)
 if (hasIndexPrecached) {
   registerRoute(
     new NavigationRoute(createHandlerBoundToURL('/index.html'), {
-      denylist: [/^\/api\//, /^\/__\//],
+      denylist: [/^\/api\//, /^\/__\//, /\/[^/?]+\.[^/]+$/],
     })
   );
 } else {
+  const devNavStrategy = new NetworkFirst({
+    cacheName: DEV_SHELL_CACHE,
+    networkTimeoutSeconds: 3,
+    plugins: [new CacheableResponsePlugin({ statuses: [0, 200] })],
+  });
+
   registerRoute(
     new NavigationRoute(
-      new NetworkFirst({
-        cacheName: 'maloxie-dev-shell',
-        networkTimeoutSeconds: 4,
-      }),
+      async (params) => {
+        try {
+          const response = await devNavStrategy.handle(params);
+          if (response) return response;
+        } catch {
+          // Fallback to cached root shell below
+        }
+        const cache = await sw.caches.open(DEV_SHELL_CACHE);
+        return (
+          (await cache.match('/')) ||
+          (await cache.match('/index.html')) ||
+          new Response(
+            '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maloxie Offline</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;text-align:center;color:#261A66"><h1>You are offline</h1><p>Reconnect briefly to load Maloxie once, then it will be available offline.</p></body></html>',
+            { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+          )
+        );
+      },
       {
-        denylist: [/^\/api\//, /^\/__\//],
+        denylist: [/^\/api\//, /^\/__\//, /\/[^/?]+\.[^/]+$/],
       }
     )
   );
 }
 
+// Web App Manifest
+registerRoute(
+  ({ url, sameOrigin }) => sameOrigin && url.pathname === '/manifest.webmanifest',
+  new NetworkFirst({
+    cacheName: MANIFEST_CACHE,
+    networkTimeoutSeconds: 3,
+    plugins: [new CacheableResponsePlugin({ statuses: [0, 200] })],
+  }),
+  'GET'
+);
+
+// Google Fonts stylesheets & webfonts
 registerRoute(
   /^https:\/\/fonts\.googleapis\.com\/.*/i,
   new CacheFirst({
@@ -128,13 +222,17 @@ registerRoute(
   'GET'
 );
 
+// All same-origin images & icons (including /src/assets/images/*.jpg, /assets/*, /pwa-*.png, /icon.svg)
 registerRoute(
-  /\/assets\/.*\.(?:png|jpg|jpeg|svg|webp)$/i,
+  ({ url, request, sameOrigin }) =>
+    sameOrigin &&
+    (request.destination === 'image' ||
+      /\.(?:png|jpg|jpeg|svg|webp|gif|avif|ico)$/i.test(url.pathname)),
   new CacheFirst({
-    cacheName: 'maloxie-static-assets',
+    cacheName: STATIC_IMAGE_CACHE,
     plugins: [
       new ExpirationPlugin({
-        maxEntries: 40,
+        maxEntries: 80,
         maxAgeSeconds: 60 * 60 * 24 * 30,
       }),
       new CacheableResponsePlugin({ statuses: [0, 200] }),
@@ -142,6 +240,38 @@ registerRoute(
   }),
   'GET'
 );
+
+// In dev mode (when Vite doesn't precache hashed bundles), cache same-origin modules, styles, and fonts
+// so reloading the preview offline continues to work.
+if (!hasIndexPrecached) {
+  registerRoute(
+    ({ url, request, sameOrigin }) => {
+      if (!sameOrigin) return false;
+      if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/__/')) return false;
+      if (request.headers.get('upgrade') === 'websocket') return false;
+      return (
+        request.destination === 'script' ||
+        request.destination === 'style' ||
+        request.destination === 'font' ||
+        request.destination === 'worker' ||
+        /^\/(?:src|node_modules|@vite|@fs|@react-refresh|@id)\//.test(url.pathname) ||
+        /\.(?:js|mjs|jsx|ts|tsx|css|woff|woff2|wasm)$/i.test(url.pathname)
+      );
+    },
+    new NetworkFirst({
+      cacheName: DEV_ASSETS_CACHE,
+      networkTimeoutSeconds: 3,
+      plugins: [
+        new ExpirationPlugin({
+          maxEntries: 350,
+          maxAgeSeconds: 60 * 60 * 24 * 7,
+        }),
+        new CacheableResponsePlugin({ statuses: [0, 200] }),
+      ],
+    }),
+    'GET'
+  );
+}
 
 registerRoute(
   /\/api\/health$/i,
@@ -232,7 +362,7 @@ sw.addEventListener('notificationclick', (rawEvent: Event) => {
 sw.addEventListener('pushsubscriptionchange', (rawEvent: Event) => {
   const event = rawEvent as SWPushSubscriptionChangeEvent;
   const appServerKey = event.oldSubscription?.options?.applicationServerKey;
-  if (!appServerKey) return;
+  if (!appServerKey || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
 
   event.waitUntil(
     sw.registration.pushManager

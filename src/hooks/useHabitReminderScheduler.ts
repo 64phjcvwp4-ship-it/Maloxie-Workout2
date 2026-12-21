@@ -91,13 +91,20 @@ export function useHabitReminderScheduler() {
       void checkReminders();
     };
 
+    const onOnline = () => {
+      void restoreServerPushIfSubscribed(loadHabitReminders());
+      void checkReminders();
+    };
+
     window.addEventListener('focus', onFocusOrVisible);
+    window.addEventListener('online', onOnline);
     document.addEventListener('visibilitychange', onFocusOrVisible);
     window.addEventListener(HABIT_REMINDERS_UPDATED_EVENT, onUpdated);
 
     return () => {
       window.clearInterval(interval);
       window.removeEventListener('focus', onFocusOrVisible);
+      window.removeEventListener('online', onOnline);
       document.removeEventListener('visibilitychange', onFocusOrVisible);
       window.removeEventListener(HABIT_REMINDERS_UPDATED_EVENT, onUpdated);
     };

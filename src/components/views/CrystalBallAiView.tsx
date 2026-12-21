@@ -138,22 +138,24 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
 
     try {
       let answer = '';
-      try {
-        const res = await fetch('/api/ai/coach', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            question: trimmed,
-            history: nextHistory.slice(-6),
-            trainingContext,
-          }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          answer = typeof data.answer === 'string' ? data.answer : '';
+      if (typeof navigator === 'undefined' || navigator.onLine) {
+        try {
+          const res = await fetch('/api/ai/coach', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              question: trimmed,
+              history: nextHistory.slice(-6),
+              trainingContext,
+            }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            answer = typeof data.answer === 'string' ? data.answer : '';
+          }
+        } catch {
+          // Fallback to local engine if backend is unavailable
         }
-      } catch {
-        // Fallback to local engine if backend is unavailable
       }
 
       if (!answer) {
@@ -201,25 +203,27 @@ export const CrystalBallAiView: React.FC<CrystalBallAiViewProps> = ({
 
     try {
       let generated: Omit<AiTrainingProgram, 'id' | 'userId' | 'createdAt'> | null = null;
-      try {
-        const res = await fetch('/api/ai/program', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            goalPrompt,
-            durationWeeks,
-            daysPerWeek,
-            includeDeload,
-            splitPreference,
-            trainingContext,
-          }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          generated = data.program as Omit<AiTrainingProgram, 'id' | 'userId' | 'createdAt'>;
+      if (typeof navigator === 'undefined' || navigator.onLine) {
+        try {
+          const res = await fetch('/api/ai/program', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              goalPrompt,
+              durationWeeks,
+              daysPerWeek,
+              includeDeload,
+              splitPreference,
+              trainingContext,
+            }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            generated = data.program as Omit<AiTrainingProgram, 'id' | 'userId' | 'createdAt'>;
+          }
+        } catch {
+          // Fallback to local engine if backend is unavailable
         }
-      } catch {
-        // Fallback to local engine if backend is unavailable
       }
 
       if (!generated) {
