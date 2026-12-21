@@ -133,9 +133,14 @@ function isOfflineOrUnavailableError(err: unknown): boolean {
   return (
     code === 'unavailable' ||
     code === 'deadline-exceeded' ||
+    code === 'cancelled' ||
     msg.includes('client is offline') ||
     msg.includes('network-request-failed') ||
-    msg.includes('unavailable')
+    msg.includes('failed to fetch') ||
+    msg.includes('load failed') ||
+    msg.includes('networkerror') ||
+    msg.includes('unavailable') ||
+    msg.includes('offline')
   );
 }
 

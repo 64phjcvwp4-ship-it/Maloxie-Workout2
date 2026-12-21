@@ -1,15 +1,14 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MaloxieProvider, hasStaySignedInHint, useMaloxie } from './context/MaloxieContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import HoloMosaic from './components/HoloMosaic';
 import { IntroSplash } from './components/IntroSplash';
-
-const DashboardView = lazy(() => import('./components/views/DashboardView'));
-const WorkoutLoggerView = lazy(() => import('./components/views/WorkoutLoggerView'));
-const ProgressAnalyticsView = lazy(() => import('./components/views/ProgressAnalyticsView'));
-const LibraryAndGoalsView = lazy(() => import('./components/views/LibraryAndGoalsView'));
-const CrystalBallAiView = lazy(() => import('./components/views/CrystalBallAiView'));
+import DashboardView from './components/views/DashboardView';
+import WorkoutLoggerView from './components/views/WorkoutLoggerView';
+import ProgressAnalyticsView from './components/views/ProgressAnalyticsView';
+import LibraryAndGoalsView from './components/views/LibraryAndGoalsView';
+import CrystalBallAiView from './components/views/CrystalBallAiView';
 import { SoapBubbleMaterial } from './components/soap-bubble';
 import { MaloxieButton } from './components/ui/MaloxieButton';
 import { LanguageSwitcher } from './components/ui/LanguageSwitcher';
@@ -316,13 +315,7 @@ function MaloxieShell() {
 
       {/* Main Viewport */}
       <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-6 py-8">
-        <Suspense
-          fallback={
-            <div className="maloxie-block p-12 flex items-center justify-center">
-              <span aria-hidden="true" className="maloxie-logo-mark h-6 w-7 animate-pulse" />
-            </div>
-          }
-        >
+        <ErrorBoundary compact resetKey={activeTab}>
           <div key={activeTab} className="maloxie-view-enter">
             {activeTab === 'dashboard' && (
               <DashboardView
@@ -355,7 +348,7 @@ function MaloxieShell() {
               />
             )}
           </div>
-        </Suspense>
+        </ErrorBoundary>
       </main>
 
       <footer className="relative z-10 border-t border-[#261A66]/[0.1] py-6 px-6 flex flex-col items-center justify-center gap-2 text-center text-xs text-[#5B528C]">
