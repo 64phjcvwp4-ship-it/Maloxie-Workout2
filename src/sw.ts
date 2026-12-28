@@ -79,6 +79,7 @@ const WARM_IMAGE_URLS = [
   '/apple-touch-icon.png',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
+  '/pwa-maskable-512x512.png',
   '/assets/maloxie-logo-white.png',
   '/assets/maloxie-logo-mask.png',
   '/src/assets/images/guide_set_volume_e1rm_1796924032800.jpg',
@@ -131,7 +132,10 @@ sw.addEventListener('install', (rawEvent: Event) => {
         try {
           const shellCache = await sw.caches.open(DEV_SHELL_CACHE);
           const res = await fetch('/');
-          if (res.ok) await shellCache.put('/', res);
+          if (res.ok) {
+            await shellCache.put('/', res.clone());
+            await shellCache.put('/index.html', res);
+          }
         } catch {
           // Ignore dev shell warm failure
         }
@@ -140,12 +144,32 @@ sw.addEventListener('install', (rawEvent: Event) => {
   );
 });
 
+const offlineHtmlFallback = () =>
+  new Response(
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maloxie Offline</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;text-align:center;color:#261A66"><h1>You are offline</h1><p>Reconnect briefly to load Maloxie once, then it will be available offline.</p></body></html>',
+    { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+  );
+
 // SPA Navigation routing (production precached index.html, dev cached root shell)
 if (hasIndexPrecached) {
+  const indexHandler = createHandlerBoundToURL('/index.html');
   registerRoute(
-    new NavigationRoute(createHandlerBoundToURL('/index.html'), {
-      denylist: [/^\/api\//, /^\/__\//, /\/[^/?]+\.[^/]+$/],
-    })
+    new NavigationRoute(
+      async (params) => {
+        try {
+          return await indexHandler(params);
+        } catch {
+          return (
+            (await sw.caches.match('/index.html', { ignoreSearch: true })) ||
+            (await sw.caches.match('/', { ignoreSearch: true })) ||
+            offlineHtmlFallback()
+          );
+        }
+      },
+      {
+        denylist: [/^\/api\//, /^\/__\//, /\/[^/?]+\.[^/]+$/],
+      }
+    )
   );
 } else {
   const devNavStrategy = new NetworkFirst({
@@ -165,12 +189,9 @@ if (hasIndexPrecached) {
         }
         const cache = await sw.caches.open(DEV_SHELL_CACHE);
         return (
-          (await cache.match('/')) ||
-          (await cache.match('/index.html')) ||
-          new Response(
-            '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maloxie Offline</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;text-align:center;color:#261A66"><h1>You are offline</h1><p>Reconnect briefly to load Maloxie once, then it will be available offline.</p></body></html>',
-            { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-          )
+          (await cache.match('/', { ignoreSearch: true })) ||
+          (await cache.match('/index.html', { ignoreSearch: true })) ||
+          offlineHtmlFallback()
         );
       },
       {

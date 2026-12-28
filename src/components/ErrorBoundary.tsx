@@ -30,7 +30,10 @@ export class ErrorBoundary extends Component<Props, State> {
       const lower = readable.toLowerCase();
       if (
         lower.includes('dynamically imported module') ||
+        lower.includes('importing a module script failed') ||
         lower.includes('failed to fetch') ||
+        lower.includes('load failed') ||
+        lower.includes('networkerror') ||
         lower.includes('loading chunk')
       ) {
         readable =

@@ -618,10 +618,20 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
     let active = true;
     let unsub: (() => void) | undefined;
 
+    // Never let the intro page or "Restoring session..." hang forever if Firebase Auth stalls offline.
+    const isOfflineStart = typeof navigator !== 'undefined' && !navigator.onLine;
+    const readyFallbackTimer = window.setTimeout(() => {
+      if (active) {
+        setAuthReady(true);
+        setDataLoading(false);
+      }
+    }, isOfflineStart ? 2500 : 6000);
+
     void authPersistenceReady.then(() => {
       if (!active) return;
       unsub = onAuthStateChanged(auth, async (nextUser) => {
         if (!active) return;
+        window.clearTimeout(readyFallbackTimer);
         setStaySignedInHint(Boolean(nextUser));
         setUser(nextUser);
         setProfileReadyUid(null);
@@ -669,6 +679,7 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
 
     return () => {
       active = false;
+      window.clearTimeout(readyFallbackTimer);
       unsub?.();
     };
   }, [bootstrapUserWorkspace]);
@@ -833,6 +844,12 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
 
   const runGooglePopupAuth = useCallback(async (): Promise<boolean> => {
     setActionError(null);
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setActionError(
+        "You're offline. Tap Continue as Guest to train now, or reconnect briefly to sign in with Google."
+      );
+      return false;
+    }
     try {
       await authPersistenceReady;
       await setPersistence(auth, browserLocalPersistence).catch(() => undefined);
@@ -847,6 +864,12 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
           ? String((err as { code?: unknown }).code)
           : '';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return false;
+      }
+      if (code === 'auth/network-request-failed' || isOfflineOrUnavailableError(err)) {
+        setActionError(
+          "You're offline. Tap Continue as Guest to train now, or reconnect briefly to sign in with Google."
+        );
         return false;
       }
       if (code === 'auth/popup-blocked') {

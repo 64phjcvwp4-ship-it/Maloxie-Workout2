@@ -7,6 +7,7 @@ import { LanguageSwitcher } from './ui/LanguageSwitcher';
 import { PWAInstallButton } from './ui/PWAInstallButton';
 import { SupportContactButton } from './ui/SupportContactButton';
 import { useLanguage } from '../context/LanguageContext';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
 interface IntroSplashProps {
   fadingOut?: boolean;
@@ -32,12 +33,14 @@ export function IntroSplash({
   onSignOut,
 }: IntroSplashProps) {
   const { t } = useLanguage();
+  const isOnline = useOnlineStatus();
   const [replayKey, setReplayKey] = useState(0);
   const [contentVisible, setContentVisible] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [switchingAccount, setSwitchingAccount] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [emblemReady, setEmblemReady] = useState(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setContentVisible(true), 60);
@@ -213,25 +216,39 @@ export function IntroSplash({
               aria-label={t.cover.tapToReplay}
               className="group relative w-[200px] h-[170px] sm:w-[254px] sm:h-[214px] flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EF5F18] rounded-3xl mb-3 sm:mb-4"
             >
-              <div className="relative w-full h-full">
-                <MetallicPaint
-                  imageSrc="/assets/maloxie-logo-mask.png"
-                  color="#5440cc"
-                  backgroundColor="transparent"
-                  lightMode
-                  density={2.15}
-                  softness={0.14}
-                  dispersion={0.32}
-                  distortion={0.08}
-                  edgeBend={0.68}
-                  angle={68}
-                  speed={1.0}
-                  scale={0.94}
-                  mouseTilt={0.75}
-                  dpr={1.35}
-                  replayKey={replayKey}
-                  intro
+              <div className="relative w-full h-full flex items-center justify-center">
+                {/* Instant static fallback emblem so the intro page always looks complete offline or without WebGL2 */}
+                <span
+                  aria-hidden="true"
+                  className={`maloxie-logo-mark absolute w-[124px] h-[106px] sm:w-[152px] sm:h-[130px] transition-opacity duration-500 ${
+                    emblemReady ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                  }`}
                 />
+                <div
+                  className={`absolute inset-0 transition-opacity duration-500 ${
+                    emblemReady ? 'opacity-100' : 'opacity-0'
+                  }`}
+                >
+                  <MetallicPaint
+                    imageSrc="/assets/maloxie-logo-mask.png"
+                    color="#5440cc"
+                    backgroundColor="transparent"
+                    lightMode
+                    density={2.15}
+                    softness={0.14}
+                    dispersion={0.32}
+                    distortion={0.08}
+                    edgeBend={0.68}
+                    angle={68}
+                    speed={1.0}
+                    scale={0.94}
+                    mouseTilt={0.75}
+                    dpr={1.35}
+                    replayKey={replayKey}
+                    intro
+                    onReadyChange={setEmblemReady}
+                  />
+                </div>
               </div>
             </div>
 
@@ -307,10 +324,10 @@ export function IntroSplash({
               ) : (
                 <>
                   <MaloxieButton
-                    variant="primary"
+                    variant={isOnline ? 'primary' : 'secondary'}
                     size="lg"
                     onClick={handleGoogleClick}
-                    disabled={signingIn || !authReady}
+                    disabled={signingIn || (!authReady && isOnline)}
                   >
                     <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                       <path
@@ -334,7 +351,7 @@ export function IntroSplash({
                   </MaloxieButton>
 
                   <MaloxieButton
-                    variant="secondary"
+                    variant={isOnline ? 'secondary' : 'primary'}
                     size="lg"
                     onClick={onEnter}
                   >
@@ -344,6 +361,12 @@ export function IntroSplash({
                 </>
               )}
             </div>
+
+            {!user && !isOnline && (
+              <p className="mt-3 text-xs font-medium text-[#C84608] max-w-md text-balance">
+                Offline ready — tap Continue as Guest to train now. Google Sign-In works once you reconnect.
+              </p>
+            )}
 
             {/* Quiet Helper Line */}
             <p className="mt-3.5 text-[11px] text-[#5B528C] flex flex-wrap items-center justify-center gap-x-2 gap-y-1">

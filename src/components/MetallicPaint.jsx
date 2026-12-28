@@ -525,10 +525,15 @@ const shapeCache = new Map();
 
 const getCachedShape = (cacheKey, loader) => {
   if (shapeCache.has(cacheKey)) return shapeCache.get(cacheKey);
-  const promise = loader().then(shape => {
-    if (!shape) shapeCache.delete(cacheKey);
-    return shape;
-  });
+  const promise = loader()
+    .then(shape => {
+      if (!shape) shapeCache.delete(cacheKey);
+      return shape;
+    })
+    .catch(err => {
+      shapeCache.delete(cacheKey);
+      throw err;
+    });
   if (shapeCache.size > 8) {
     const oldest = shapeCache.keys().next().value;
     shapeCache.delete(oldest);
@@ -560,7 +565,8 @@ export default function MetallicPaint({
   paused = false,
   dpr,
   className = '',
-  style
+  style,
+  onReadyChange
 }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
@@ -987,8 +993,9 @@ export default function MetallicPaint({
   useEffect(() => {
     let active = true;
     const cacheKey = text ? `text:${text}:${fontFamily}:${fontWeight}` : imageSrc ? `img:${imageSrc}` : '';
-    if (!cacheKey) {
+    if (!cacheKey || !engineRef.current) {
       engineRef.current?.setImage(null);
+      onReadyChange?.(false);
       return undefined;
     }
     engineRef.current?.setPending(true);
@@ -998,15 +1005,23 @@ export default function MetallicPaint({
       return processShape(source, () => true);
     })
       .then(shape => {
-        if (active && shape) engineRef.current?.setImage(shape);
+        if (active && shape && engineRef.current) {
+          engineRef.current.setImage(shape);
+          onReadyChange?.(true);
+        } else if (active) {
+          onReadyChange?.(false);
+        }
       })
       .catch(() => {
-        if (active) engineRef.current?.setImage(null);
+        if (active) {
+          engineRef.current?.setImage(null);
+          onReadyChange?.(false);
+        }
       });
     return () => {
       active = false;
     };
-  }, [imageSrc, text, fontFamily, fontWeight]);
+  }, [imageSrc, text, fontFamily, fontWeight, onReadyChange]);
 
   useEffect(() => {
     if (replayKey > 0) engineRef.current?.replay();

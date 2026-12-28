@@ -29,10 +29,10 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && (typeof navigator === 'undefined' || navigator.onLine)) {
   void isAnalyticsSupported()
     .then((supported) => {
-      if (supported) {
+      if (supported && (typeof navigator === 'undefined' || navigator.onLine)) {
         getAnalytics(app);
       }
     })

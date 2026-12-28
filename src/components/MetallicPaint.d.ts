@@ -24,6 +24,7 @@ export interface MetallicPaintProps {
   dpr?: number;
   className?: string;
   style?: CSSProperties;
+  onReadyChange?: (ready: boolean) => void;
 }
 
 declare const MetallicPaint: React.FC<MetallicPaintProps>;
