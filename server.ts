@@ -5,15 +5,15 @@ import { fileURLToPath } from 'url';
 import {
   generateCoachResponse,
   generateTrainingProgram,
-} from './src/services/maloxieEngine';
+} from './src/services/maloxieEngine.ts';
 import {
   normalizeTimezone,
   pushService,
   sanitizeReminders,
   validatePushSubscriptionInput,
   verifyOptionalFirebaseUid,
-} from './src/server/pushService';
-import { verifyGumroadLicense } from './src/server/licenseService';
+} from './src/server/pushService.ts';
+import { verifyGumroadLicense } from './src/server/licenseService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

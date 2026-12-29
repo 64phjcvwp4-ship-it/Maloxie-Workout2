@@ -6,7 +6,7 @@ import type {
   MuscleGroup,
   SplitType,
   WeightUnit,
-} from '../types/training';
+} from '../types/training.ts';
 
 export interface EngineWorkoutSet {
   reps: number;
