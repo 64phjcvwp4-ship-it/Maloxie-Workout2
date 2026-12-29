@@ -19,6 +19,7 @@ interface IntroSplashProps {
   onSignIn: () => Promise<boolean>;
   onSwitchAccount?: () => Promise<boolean>;
   onSignOut: () => Promise<void>;
+  onManageLicense?: () => void;
 }
 
 export function IntroSplash({
@@ -31,6 +32,7 @@ export function IntroSplash({
   onSignIn,
   onSwitchAccount,
   onSignOut,
+  onManageLicense,
 }: IntroSplashProps) {
   const { t } = useLanguage();
   const isOnline = useOnlineStatus();
@@ -182,6 +184,16 @@ export function IntroSplash({
           <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
             <LanguageSwitcher size="sm" />
             <PWAInstallButton size="sm" />
+            {onManageLicense && (
+              <MaloxieButton
+                variant="subtle"
+                size="sm"
+                onClick={onManageLicense}
+                data-testid="intro-manage-license-btn"
+              >
+                Manage / Switch License
+              </MaloxieButton>
+            )}
             <MaloxieButton
               variant="subtle"
               size="sm"

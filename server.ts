@@ -13,6 +13,7 @@ import {
   validatePushSubscriptionInput,
   verifyOptionalFirebaseUid,
 } from './src/server/pushService';
+import { verifyGumroadLicense } from './src/server/licenseService';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,6 +37,20 @@ function extractPushCredentials(req: express.Request): {
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'maloxie-api', webPushReady: true });
+});
+
+app.post('/api/verify-license', async (req, res) => {
+  try {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const result = await verifyGumroadLicense(body.licenseKey, body.isActivation);
+    res.status(result.status).json(result.body);
+  } catch {
+    res.status(503).json({
+      valid: false,
+      reason:
+        'Unable to reach Gumroad license verification right now. Please try again in a moment.',
+    });
+  }
 });
 
 app.get('/api/push/vapid-public-key', (_req, res) => {

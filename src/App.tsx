@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MaloxieProvider, hasStaySignedInHint, useMaloxie } from './context/MaloxieContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { LicenseGate, useLicense } from './components/LicenseGate';
 import HoloMosaic from './components/HoloMosaic';
 import { IntroSplash } from './components/IntroSplash';
 import DashboardView from './components/views/DashboardView';
@@ -33,6 +34,7 @@ function MaloxieShell() {
     clearActionError,
   } = useMaloxie();
   const { t } = useLanguage();
+  const { license, manageLicense } = useLicense();
 
   useHabitReminderScheduler();
 
@@ -115,6 +117,7 @@ function MaloxieShell() {
           onSignIn={signInWithGoogle}
           onSwitchAccount={handleSwitchAccount}
           onSignOut={handleSignOut}
+          onManageLicense={manageLicense}
         />
         <OfflineIndicator />
       </>
@@ -263,6 +266,15 @@ function MaloxieShell() {
             <LanguageSwitcher size="xs" />
             <PWAInstallButton size="xs" />
             <SupportContactButton size="xs" />
+            <MaloxieButton
+              variant="subtle"
+              size="xs"
+              onClick={manageLicense}
+              data-testid="manage-license-btn"
+              title={license ? `Active plan: ${license.planName}` : 'Manage / Switch License'}
+            >
+              Manage / Switch License
+            </MaloxieButton>
             {user ? (
               <>
                 <MaloxieButton
@@ -372,9 +384,11 @@ export default function App() {
     <ErrorBoundary>
       <LanguageProvider>
         <SoapBubbleMaterial environment="studio">
-          <MaloxieProvider>
-            <MaloxieShell />
-          </MaloxieProvider>
+          <LicenseGate>
+            <MaloxieProvider>
+              <MaloxieShell />
+            </MaloxieProvider>
+          </LicenseGate>
         </SoapBubbleMaterial>
       </LanguageProvider>
     </ErrorBoundary>
