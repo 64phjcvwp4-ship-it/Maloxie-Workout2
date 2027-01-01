@@ -5,6 +5,12 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { LicenseGate, useLicense } from './components/LicenseGate';
 import HoloMosaic from './components/HoloMosaic';
 import { IntroSplash } from './components/IntroSplash';
+import {
+  CustomerOnboarding,
+  hasCompletedOnboarding,
+  markOnboardingComplete,
+  type TrainingFocusId,
+} from './components/CustomerOnboarding';
 import DashboardView from './components/views/DashboardView';
 import WorkoutLoggerView from './components/views/WorkoutLoggerView';
 import ProgressAnalyticsView from './components/views/ProgressAnalyticsView';
@@ -23,8 +29,13 @@ function MaloxieShell() {
   const {
     user,
     authReady,
+    dataLoading,
     unit,
+    workouts,
+    templates,
     toggleUnit,
+    addMeasurement,
+    saveGoal,
     signInWithGoogle,
     switchAccount,
     signOut,
@@ -43,6 +54,10 @@ function MaloxieShell() {
   const [aiInitialPrompt, setAiInitialPrompt] = useState<string>('');
   const [introPhase, setIntroPhase] = useState<'visible' | 'fading' | 'done'>('visible');
   const [switchingAccount, setSwitchingAccount] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+
+  const onboardingScopeKey = user?.uid ?? 'guest';
+  const onboardingCheckedRef = useRef<string | null>(null);
 
   const hasAutoEnteredRef = useRef(false);
   const explicitSignOutRef = useRef(false);
@@ -58,6 +73,47 @@ function MaloxieShell() {
       explicitSignOutRef.current = false;
     }
   }, [authReady, user]);
+
+  // Show customer onboarding once for new users entering the workspace with no workouts yet
+  useEffect(() => {
+    if (introPhase !== 'done' || !authReady || (user && dataLoading)) return;
+    if (onboardingCheckedRef.current === onboardingScopeKey) return;
+    onboardingCheckedRef.current = onboardingScopeKey;
+    if (!hasCompletedOnboarding(onboardingScopeKey) && workouts.length === 0) {
+      setOnboardingOpen(true);
+    }
+  }, [authReady, dataLoading, introPhase, onboardingScopeKey, user, workouts.length]);
+
+  const handleCompleteOnboarding = useCallback(
+    (options: {
+      focus: TrainingFocusId;
+      preferredSplitId: string;
+      startTemplate?: WorkoutTemplate;
+    }) => {
+      markOnboardingComplete(onboardingScopeKey, {
+        focus: options.focus,
+        preferredSplitId: options.preferredSplitId,
+      });
+      setOnboardingOpen(false);
+      if (options.startTemplate) {
+        setTemplateToLoad(options.startTemplate);
+        setActiveTab('logger');
+      } else {
+        setActiveTab('dashboard');
+      }
+      window.scrollTo({ top: 0 });
+    },
+    [onboardingScopeKey]
+  );
+
+  const handleSkipOnboarding = useCallback(() => {
+    markOnboardingComplete(onboardingScopeKey, {
+      focus: 'strength',
+      preferredSplitId: 'tpl_push_strength',
+    });
+    setOnboardingOpen(false);
+    window.scrollTo({ top: 0 });
+  }, [onboardingScopeKey]);
 
   const handleEnterStudio = useCallback(() => {
     explicitSignOutRef.current = false;
@@ -121,6 +177,21 @@ function MaloxieShell() {
         />
         <OfflineIndicator />
       </>
+    );
+  }
+
+  if (onboardingOpen) {
+    return (
+      <CustomerOnboarding
+        planName={license?.planName}
+        unit={unit}
+        templates={templates}
+        onToggleUnit={toggleUnit}
+        onAddMeasurement={addMeasurement}
+        onSaveGoal={saveGoal}
+        onComplete={handleCompleteOnboarding}
+        onSkip={handleSkipOnboarding}
+      />
     );
   }
 
@@ -266,6 +337,14 @@ function MaloxieShell() {
             <LanguageSwitcher size="xs" />
             <PWAInstallButton size="xs" />
             <SupportContactButton size="xs" />
+            <MaloxieButton
+              variant="subtle"
+              size="xs"
+              onClick={() => setOnboardingOpen(true)}
+              data-testid="open-onboarding-btn"
+            >
+              Setup Guide
+            </MaloxieButton>
             <MaloxieButton
               variant="subtle"
               size="xs"
