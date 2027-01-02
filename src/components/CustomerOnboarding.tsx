@@ -328,7 +328,7 @@ export const CustomerOnboarding: React.FC<CustomerOnboardingProps> = ({
                   </h1>
                   <p className="text-sm text-[#5B528C] leading-relaxed">
                     {planName
-                      ? `Your ${planName} license is active. Let’s take 30 seconds to set up your training workspace.`
+                      ? `Your ${planName} subscription is active. Let’s take 30 seconds to set up your training workspace.`
                       : 'Let’s take 30 seconds to personalize your training workspace so your first session is ready to go.'}
                   </p>
                 </div>

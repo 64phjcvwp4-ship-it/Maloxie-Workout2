@@ -45,14 +45,16 @@ function MaloxieShell() {
     clearActionError,
   } = useMaloxie();
   const { t } = useLanguage();
-  const { license, manageLicense } = useLicense();
+  const { license, isDemoMode, exitDemoMode, openSubscriptionModal } = useLicense();
 
   useHabitReminderScheduler();
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('dashboard');
   const [templateToLoad, setTemplateToLoad] = useState<WorkoutTemplate | null>(null);
   const [aiInitialPrompt, setAiInitialPrompt] = useState<string>('');
-  const [introPhase, setIntroPhase] = useState<'visible' | 'fading' | 'done'>('visible');
+  const [introPhase, setIntroPhase] = useState<'visible' | 'fading' | 'done'>(
+    isDemoMode ? 'done' : 'visible'
+  );
   const [switchingAccount, setSwitchingAccount] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
 
@@ -62,9 +64,17 @@ function MaloxieShell() {
   const hasAutoEnteredRef = useRef(false);
   const explicitSignOutRef = useRef(false);
 
+  // Skip intro splash directly when entering free Demo Mode
+  useEffect(() => {
+    if (isDemoMode) {
+      setIntroPhase('done');
+      setOnboardingOpen(false);
+    }
+  }, [isDemoMode]);
+
   // Stay signed in automatically across page reloads & app restarts when user already has an active Firebase session
   useEffect(() => {
-    if (!authReady) return;
+    if (isDemoMode || !authReady) return;
     if (user && !hasAutoEnteredRef.current && !explicitSignOutRef.current) {
       hasAutoEnteredRef.current = true;
       setIntroPhase('done');
@@ -72,17 +82,17 @@ function MaloxieShell() {
       hasAutoEnteredRef.current = false;
       explicitSignOutRef.current = false;
     }
-  }, [authReady, user]);
+  }, [authReady, isDemoMode, user]);
 
-  // Show customer onboarding once for new users entering the workspace with no workouts yet
+  // Show customer onboarding once for new subscribed users entering the workspace with no workouts yet
   useEffect(() => {
-    if (introPhase !== 'done' || !authReady || (user && dataLoading)) return;
+    if (isDemoMode || introPhase !== 'done' || !authReady || (user && dataLoading)) return;
     if (onboardingCheckedRef.current === onboardingScopeKey) return;
     onboardingCheckedRef.current = onboardingScopeKey;
     if (!hasCompletedOnboarding(onboardingScopeKey) && workouts.length === 0) {
       setOnboardingOpen(true);
     }
-  }, [authReady, dataLoading, introPhase, onboardingScopeKey, user, workouts.length]);
+  }, [authReady, dataLoading, introPhase, isDemoMode, onboardingScopeKey, user, workouts.length]);
 
   const handleCompleteOnboarding = useCallback(
     (options: {
@@ -173,7 +183,7 @@ function MaloxieShell() {
           onSignIn={signInWithGoogle}
           onSwitchAccount={handleSwitchAccount}
           onSignOut={handleSignOut}
-          onManageLicense={manageLicense}
+          onManageLicense={openSubscriptionModal}
         />
         <OfflineIndicator />
       </>
@@ -297,17 +307,19 @@ function MaloxieShell() {
         <div className="max-w-7xl w-full mx-auto px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#5B528C]">
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-[#261A66] font-medium">
-              {user
-                ? `${user.email || user.displayName || 'Athlete'} · ${
-                    cloudSyncStatus === 'syncing'
-                      ? t.auth.syncingCloud
-                      : cloudSyncStatus === 'error'
-                        ? t.auth.syncPaused
-                        : t.auth.cloudSynced
-                  }`
-                : authReady
-                  ? t.auth.guestWorkspace
-                  : t.auth.initializingWorkspace}
+              {isDemoMode
+                ? 'Demo Mode · Sample Data (Not Saved)'
+                : user
+                  ? `${user.email || user.displayName || 'Athlete'} · ${
+                      cloudSyncStatus === 'syncing'
+                        ? t.auth.syncingCloud
+                        : cloudSyncStatus === 'error'
+                          ? t.auth.syncPaused
+                          : t.auth.cloudSynced
+                    }`
+                  : authReady
+                    ? t.auth.guestWorkspace
+                    : t.auth.initializingWorkspace}
             </span>
             <span aria-hidden="true" className="text-[#261A66]/35">·</span>
             <div className="inline-flex items-center gap-1">
@@ -325,7 +337,7 @@ function MaloxieShell() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {user && cloudSyncStatus === 'error' && (
+            {!isDemoMode && user && cloudSyncStatus === 'error' && (
               <MaloxieButton
                 variant="secondary"
                 size="xs"
@@ -337,54 +349,90 @@ function MaloxieShell() {
             <LanguageSwitcher size="xs" />
             <PWAInstallButton size="xs" />
             <SupportContactButton size="xs" />
-            <MaloxieButton
-              variant="subtle"
-              size="xs"
-              onClick={() => setOnboardingOpen(true)}
-              data-testid="open-onboarding-btn"
-            >
-              Setup Guide
-            </MaloxieButton>
-            <MaloxieButton
-              variant="subtle"
-              size="xs"
-              onClick={manageLicense}
-              data-testid="manage-license-btn"
-              title={license ? `Active plan: ${license.planName}` : 'Manage / Switch License'}
-            >
-              Manage / Switch License
-            </MaloxieButton>
-            {user ? (
+            {isDemoMode ? (
+              <MaloxieButton
+                variant="primary"
+                size="xs"
+                onClick={exitDemoMode}
+                data-testid="demo-unlock-btn"
+              >
+                Unlock / Subscribe
+              </MaloxieButton>
+            ) : (
               <>
                 <MaloxieButton
-                  variant="secondary"
+                  variant="subtle"
                   size="xs"
-                  disabled={switchingAccount}
-                  onClick={() => void handleSwitchAccount()}
-                  data-testid="switch-account-btn"
+                  onClick={() => setOnboardingOpen(true)}
+                  data-testid="open-onboarding-btn"
                 >
-                  {switchingAccount ? t.auth.switchingAccount : t.auth.switchAccount}
+                  Setup Guide
                 </MaloxieButton>
                 <MaloxieButton
                   variant="subtle"
                   size="xs"
-                  onClick={() => void handleSignOut()}
+                  onClick={openSubscriptionModal}
+                  data-testid="manage-license-btn"
+                  title={
+                    license
+                      ? `Active plan: ${license.planName}${license.priceLabel ? ` (${license.priceLabel})` : ''}`
+                      : 'Manage Subscription'
+                  }
                 >
-                  {t.auth.signOut}
+                  Manage Subscription
                 </MaloxieButton>
+                {user ? (
+                  <>
+                    <MaloxieButton
+                      variant="secondary"
+                      size="xs"
+                      disabled={switchingAccount}
+                      onClick={() => void handleSwitchAccount()}
+                      data-testid="switch-account-btn"
+                    >
+                      {switchingAccount ? t.auth.switchingAccount : t.auth.switchAccount}
+                    </MaloxieButton>
+                    <MaloxieButton
+                      variant="subtle"
+                      size="xs"
+                      onClick={() => void handleSignOut()}
+                    >
+                      {t.auth.signOut}
+                    </MaloxieButton>
+                  </>
+                ) : (
+                  <MaloxieButton
+                    variant="secondary"
+                    size="xs"
+                    onClick={signInWithGoogle}
+                  >
+                    {t.auth.signInWithGoogle}
+                  </MaloxieButton>
+                )}
               </>
-            ) : (
-              <MaloxieButton
-                variant="secondary"
-                size="xs"
-                onClick={signInWithGoogle}
-              >
-                {t.auth.signInWithGoogle}
-              </MaloxieButton>
             )}
           </div>
         </div>
       </div>
+
+      {isDemoMode && (
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-6 pt-4">
+          <div className="rounded-2xl border border-[#EF5F18]/35 bg-[#FFF7F3]/95 px-4 py-3 text-xs text-[#261A66] flex flex-wrap items-center justify-between gap-3">
+            <span>
+              <strong>Demo Mode (Sample Data)</strong> — Changes are not saved. Subscribe to a
+              monthly plan to save workouts &amp; sync to the cloud.
+            </span>
+            <MaloxieButton
+              variant="primary"
+              size="xs"
+              onClick={exitDemoMode}
+              data-testid="demo-banner-subscribe-btn"
+            >
+              Unlock / Subscribe
+            </MaloxieButton>
+          </div>
+        </div>
+      )}
 
       {actionError && (
         <div className="relative z-10 max-w-7xl w-full mx-auto px-6 pt-4">
@@ -445,7 +493,13 @@ function MaloxieShell() {
       <footer className="relative z-10 border-t border-[#261A66]/[0.1] py-6 px-6 flex flex-col items-center justify-center gap-2 text-center text-xs text-[#5B528C]">
         <div className="flex items-center justify-center gap-2 text-[#261A66] font-medium">
           <span aria-hidden="true" className="maloxie-logo-mark h-3.5 w-4 shrink-0" />
-          <span>{user ? t.workspace.footerCloud : t.workspace.footerLocal}</span>
+          <span>
+            {isDemoMode
+              ? 'Demo Mode · Sample data only (changes are not saved)'
+              : user
+                ? t.workspace.footerCloud
+                : t.workspace.footerLocal}
+          </span>
         </div>
         <SupportContactButton size="xs" variant="subtle" showEmailInline />
         <p className="text-[11px] text-[#5B528C]/80">
@@ -458,15 +512,22 @@ function MaloxieShell() {
   );
 }
 
+function LicensedApp() {
+  const { isDemoMode } = useLicense();
+  return (
+    <MaloxieProvider demoMode={isDemoMode}>
+      <MaloxieShell />
+    </MaloxieProvider>
+  );
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <LanguageProvider>
         <SoapBubbleMaterial environment="studio">
           <LicenseGate>
-            <MaloxieProvider>
-              <MaloxieShell />
-            </MaloxieProvider>
+            <LicensedApp />
           </LicenseGate>
         </SoapBubbleMaterial>
       </LanguageProvider>

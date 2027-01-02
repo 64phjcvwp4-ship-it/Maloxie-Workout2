@@ -37,6 +37,7 @@ import {
   OperationType,
 } from '../lib/firebase';
 import { PRESET_EXERCISES, PRESET_TEMPLATES } from '../data/presets';
+import { buildDemoDataset } from '../data/demoData';
 import { calculateE1RM, slugifyExercise } from '../utils/units';
 import type {
   AiProgramSession,
@@ -301,12 +302,36 @@ function persistGuestWorkspace(data: GuestWorkspaceData) {
   }
 }
 
-export function MaloxieProvider({ children }: { children: ReactNode }) {
+function buildDemoGuestWorkspace(): GuestWorkspaceData {
+  const sample = buildDemoDataset();
+  return {
+    unit: 'kg',
+    activeDeloadWeek: false,
+    deloadLabel: 'Sample Training Block',
+    workouts: sample.workouts,
+    templates: sample.templates,
+    exercises: sample.exercises,
+    prs: sample.prs,
+    measurements: sample.measurements,
+    goals: sample.goals,
+    programs: sample.programs,
+  };
+}
+
+export function MaloxieProvider({
+  children,
+  demoMode = false,
+}: {
+  children: ReactNode;
+  demoMode?: boolean;
+}) {
   const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [authReady, setAuthReady] = useState(demoMode);
   const [dataLoading, setDataLoading] = useState(false);
 
-  const [guestState, setGuestState] = useState<GuestWorkspaceData>(() => loadGuestWorkspace());
+  const [guestState, setGuestState] = useState<GuestWorkspaceData>(() =>
+    demoMode ? buildDemoGuestWorkspace() : loadGuestWorkspace()
+  );
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [workouts, setWorkouts] = useState<WorkoutLog[]>([]);
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
@@ -325,11 +350,13 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
     (updater: (prev: GuestWorkspaceData) => GuestWorkspaceData) => {
       setGuestState((prev) => {
         const next = updater(prev);
-        persistGuestWorkspace(next);
+        if (!demoMode) {
+          persistGuestWorkspace(next);
+        }
         return next;
       });
     },
-    []
+    [demoMode]
   );
 
   const bootstrapUserWorkspace = useCallback(async (firebaseUser: User) => {
@@ -615,6 +642,33 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
   }, [bootstrapUserWorkspace, user]);
 
   useEffect(() => {
+    if (demoMode) {
+      const sample = buildDemoGuestWorkspace();
+      setUser(null);
+      setProfileReadyUid(null);
+      setCloudSyncStatus('local');
+      setActionError(null);
+      setGuestState(sample);
+      setProfile({
+        uid: 'demo',
+        displayName: 'Demo Athlete',
+        email: '',
+        preferredUnit: sample.unit,
+        activeDeloadWeek: sample.activeDeloadWeek,
+        deloadLabel: sample.deloadLabel,
+      });
+      setWorkouts(sample.workouts);
+      setTemplates(sample.templates);
+      setExercises(sample.exercises);
+      setPrs(sample.prs);
+      setMeasurements(sample.measurements);
+      setGoals(sample.goals);
+      setPrograms(sample.programs);
+      setDataLoading(false);
+      setAuthReady(true);
+      return;
+    }
+
     let active = true;
     let unsub: (() => void) | undefined;
 
@@ -682,24 +736,24 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(readyFallbackTimer);
       unsub?.();
     };
-  }, [bootstrapUserWorkspace]);
+  }, [bootstrapUserWorkspace, demoMode]);
 
   // Automatically re-sync with Firestore when connectivity returns after being offline
   useEffect(() => {
-    if (!user || cloudSyncStatus === 'synced') return;
+    if (demoMode || !user || cloudSyncStatus === 'synced') return;
     const handleOnline = () => {
       void bootstrapUserWorkspace(user).catch(() => undefined);
     };
     window.addEventListener('online', handleOnline);
     return () => window.removeEventListener('online', handleOnline);
-  }, [bootstrapUserWorkspace, cloudSyncStatus, user]);
+  }, [bootstrapUserWorkspace, cloudSyncStatus, demoMode, user]);
 
-  // Keep reactive state synced to localStorage guest workspace when signed out or before cloud bootstrap finishes
+  // Keep reactive state synced to in-memory/localStorage workspace when signed out or before cloud bootstrap finishes
   useEffect(() => {
-    if (!authReady || (user && profileReadyUid === user.uid)) return;
+    if (!authReady || (!demoMode && user && profileReadyUid === user.uid)) return;
     setProfile({
-      uid: 'guest',
-      displayName: 'Athlete',
+      uid: demoMode ? 'demo' : 'guest',
+      displayName: demoMode ? 'Demo Athlete' : 'Athlete',
       email: '',
       preferredUnit: guestState.unit,
       activeDeloadWeek: guestState.activeDeloadWeek,
@@ -712,10 +766,10 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
     setMeasurements(guestState.measurements);
     setGoals(guestState.goals);
     setPrograms(guestState.programs);
-  }, [authReady, guestState, profileReadyUid, user]);
+  }, [authReady, demoMode, guestState, profileReadyUid, user]);
 
   useEffect(() => {
-    if (!authReady || !user || profileReadyUid !== user.uid) return;
+    if (demoMode || !authReady || !user || profileReadyUid !== user.uid) return;
 
     const uid = user.uid;
     setDataLoading(true);
@@ -840,10 +894,16 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
       unsubGoals();
       unsubPrograms();
     };
-  }, [authReady, profileReadyUid, user]);
+  }, [authReady, demoMode, profileReadyUid, user]);
 
   const runGooglePopupAuth = useCallback(async (): Promise<boolean> => {
     setActionError(null);
+    if (demoMode) {
+      setActionError(
+        'Google Sign-In and cloud sync require an active monthly subscription. Click Unlock / Subscribe to save your workouts.'
+      );
+      return false;
+    }
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       setActionError(
         "You're offline. Tap Continue as Guest to train now, or reconnect briefly to sign in with Google."
@@ -887,7 +947,7 @@ export function MaloxieProvider({ children }: { children: ReactNode }) {
       setActionError(message);
       return false;
     }
-  }, []);
+  }, [demoMode]);
 
   const signInWithGoogle = useCallback(async (): Promise<boolean> => {
     return runGooglePopupAuth();

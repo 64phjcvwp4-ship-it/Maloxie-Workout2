@@ -191,7 +191,7 @@ export function IntroSplash({
                 onClick={onManageLicense}
                 data-testid="intro-manage-license-btn"
               >
-                Manage / Switch License
+                Manage Subscription
               </MaloxieButton>
             )}
             <MaloxieButton

@@ -1,28 +1,28 @@
-export interface AllowedProduct {
+export interface AllowedMonthlyPlan {
   id: string;
   label: string;
-  isSubscription: boolean;
-  maxUses: number;
+  priceLabel: string;
 }
 
-export const ALLOWED_PRODUCTS: readonly AllowedProduct[] = [
+/**
+ * Monthly subscription products allowed for Maloxie Workout.
+ * Standalone Maloxie Forge keys and any unrecognised/retired IDs are rejected.
+ */
+export const ALLOWED_MONTHLY_PLANS: readonly AllowedMonthlyPlan[] = [
   {
-    id: 'g3pYZsYMlW3L_fzQonz9RA==',
-    label: 'Workout Log',
-    isSubscription: false,
-    maxUses: 3,
+    id: 'iG7SUHezE_BVTTrkgdF65g==',
+    label: 'Maloxie Workout',
+    priceLabel: '$3.33/mo',
   },
   {
     id: 'Pf_gKi4l-4WOXY_g7O4lnQ==',
     label: 'All 5 Apps Monthly',
-    isSubscription: true,
-    maxUses: 18,
+    priceLabel: '$13/mo',
   },
   {
     id: 'dZWTbmLNHnCwENImfaXOdA==',
     label: 'All-Access Monthly',
-    isSubscription: true,
-    maxUses: 21,
+    priceLabel: '$20/mo',
   },
 ];
 
@@ -40,7 +40,6 @@ interface GumroadPurchase {
 
 interface GumroadVerifyResponse {
   success?: boolean;
-  uses?: number;
   purchase?: GumroadPurchase;
   message?: string;
 }
@@ -51,8 +50,9 @@ export type LicenseCheckResult =
       body: {
         valid: true;
         planName: string;
-        isSubscription: boolean;
+        priceLabel: string;
         email: string | null;
+        cancelledButActive: boolean;
       };
     }
   | {
@@ -65,9 +65,8 @@ export type LicenseCheckResult =
 
 async function callGumroadVerify(
   productId: string,
-  licenseKey: string,
-  incrementUsesCount: boolean
-): Promise<{ httpStatus: number; data: GumroadVerifyResponse }> {
+  licenseKey: string
+): Promise<GumroadVerifyResponse> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), GUMROAD_TIMEOUT_MS);
 
@@ -75,7 +74,7 @@ async function callGumroadVerify(
     const body = new URLSearchParams({
       product_id: productId,
       license_key: licenseKey,
-      increment_uses_count: incrementUsesCount ? 'true' : 'false',
+      increment_uses_count: 'false',
     });
 
     const response = await fetch(GUMROAD_VERIFY_URL, {
@@ -92,20 +91,18 @@ async function callGumroadVerify(
       throw new Error(`Gumroad server returned HTTP ${response.status}`);
     }
 
-    const parsed = (await response.json()) as GumroadVerifyResponse;
-    return { httpStatus: response.status, data: parsed };
+    return (await response.json()) as GumroadVerifyResponse;
   } finally {
     clearTimeout(timeoutId);
   }
 }
 
-function isNonEmptyValue(value: unknown): boolean {
+function isPresentTimestamp(value: unknown): boolean {
   return value !== null && value !== undefined && String(value).trim() !== '';
 }
 
 export async function verifyGumroadLicense(
-  rawLicenseKey: unknown,
-  rawIsActivation: unknown
+  rawLicenseKey: unknown
 ): Promise<LicenseCheckResult> {
   if (typeof rawLicenseKey !== 'string') {
     return {
@@ -138,16 +135,14 @@ export async function verifyGumroadLicense(
     };
   }
 
-  const isActivation = rawIsActivation === true;
-
-  let matchedProduct: AllowedProduct | null = null;
+  let matchedPlan: AllowedMonthlyPlan | null = null;
   let matchedData: GumroadVerifyResponse | null = null;
 
-  for (const product of ALLOWED_PRODUCTS) {
+  for (const plan of ALLOWED_MONTHLY_PLANS) {
     try {
-      const { data } = await callGumroadVerify(product.id, licenseKey, false);
+      const data = await callGumroadVerify(plan.id, licenseKey);
       if (data && data.success === true) {
-        matchedProduct = product;
+        matchedPlan = plan;
         matchedData = data;
         break;
       }
@@ -157,19 +152,19 @@ export async function verifyGumroadLicense(
         body: {
           valid: false,
           reason:
-            'Unable to reach Gumroad license verification right now. Please try again in a moment.',
+            'Unable to reach Gumroad subscription verification right now. Please try again shortly.',
         },
       };
     }
   }
 
-  if (!matchedProduct || !matchedData) {
+  if (!matchedPlan || !matchedData) {
     return {
       status: 403,
       body: {
         valid: false,
         reason:
-          'Invalid license key. Please double-check the key from your Gumroad receipt email.',
+          'No active Maloxie Workout monthly subscription found for this key. Standalone Forge and unrecognised keys are not accepted—please subscribe to a monthly plan.',
       },
     };
   }
@@ -184,7 +179,7 @@ export async function verifyGumroadLicense(
       status: 403,
       body: {
         valid: false,
-        reason: 'This license key has been refunded and can no longer be used.',
+        reason: 'This subscription has been refunded. Please resubscribe to continue.',
       },
     };
   }
@@ -194,89 +189,45 @@ export async function verifyGumroadLicense(
       status: 403,
       body: {
         valid: false,
-        reason: 'This license key has a chargeback and can no longer be used.',
+        reason: 'This subscription has a chargeback. Please resubscribe to continue.',
       },
     };
   }
 
-  if (matchedProduct.isSubscription) {
-    if (isNonEmptyValue(purchase.subscription_failed_at)) {
-      return {
-        status: 403,
-        body: {
-          valid: false,
-          reason:
-            'Your subscription payment failed. Please update your billing details on Gumroad to restore access.',
-        },
-      };
-    }
-
-    if (isNonEmptyValue(purchase.subscription_ended_at)) {
-      const endedMs = new Date(String(purchase.subscription_ended_at)).getTime();
-      if (Number.isFinite(endedMs) && endedMs <= Date.now()) {
-        return {
-          status: 403,
-          body: {
-            valid: false,
-            reason:
-              'Your subscription has ended. Please renew on Gumroad to continue using Maloxie.',
-          },
-        };
-      }
-    }
+  if (isPresentTimestamp(purchase.subscription_failed_at)) {
+    return {
+      status: 403,
+      body: {
+        valid: false,
+        reason:
+          'Your monthly subscription payment failed. Please update your billing on Gumroad or resubscribe.',
+      },
+    };
   }
 
-  if (typeof matchedData.uses === 'number') {
-    const exceeded = isActivation
-      ? matchedData.uses >= matchedProduct.maxUses
-      : matchedData.uses > matchedProduct.maxUses;
-
-    if (exceeded) {
-      return {
-        status: 403,
-        body: {
-          valid: false,
-          reason: 'Activation limit reached for this license key.',
-        },
-      };
-    }
+  if (isPresentTimestamp(purchase.subscription_ended_at)) {
+    return {
+      status: 403,
+      body: {
+        valid: false,
+        reason:
+          'Your monthly subscription has ended. Please resubscribe to restore access to saved workouts.',
+      },
+    };
   }
 
-  if (isActivation) {
-    try {
-      const { data: activationData } = await callGumroadVerify(
-        matchedProduct.id,
-        licenseKey,
-        true
-      );
-      if (!activationData || activationData.success !== true) {
-        return {
-          status: 403,
-          body: {
-            valid: false,
-            reason: 'Could not activate this license key. Please contact support.',
-          },
-        };
-      }
-    } catch {
-      return {
-        status: 503,
-        body: {
-          valid: false,
-          reason:
-            'Unable to complete license activation right now. Please try again in a moment.',
-        },
-      };
-    }
-  }
+  // If subscription_cancelled_at is set while subscription_ended_at is still null/empty,
+  // allow access through the end of the current paid period.
+  const cancelledButActive = isPresentTimestamp(purchase.subscription_cancelled_at);
 
   return {
     status: 200,
     body: {
       valid: true,
-      planName: matchedProduct.label,
-      isSubscription: matchedProduct.isSubscription,
+      planName: matchedPlan.label,
+      priceLabel: matchedPlan.priceLabel,
       email: typeof purchase.email === 'string' ? purchase.email : null,
+      cancelledButActive,
     },
   };
 }

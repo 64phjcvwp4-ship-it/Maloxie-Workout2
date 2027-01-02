@@ -42,13 +42,13 @@ app.get('/api/health', (_req, res) => {
 app.post('/api/verify-license', async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
-    const result = await verifyGumroadLicense(body.licenseKey, body.isActivation);
+    const result = await verifyGumroadLicense(body.licenseKey);
     res.status(result.status).json(result.body);
   } catch {
     res.status(503).json({
       valid: false,
       reason:
-        'Unable to reach Gumroad license verification right now. Please try again in a moment.',
+        'Unable to reach Gumroad subscription verification right now. Please try again shortly.',
     });
   }
 });
